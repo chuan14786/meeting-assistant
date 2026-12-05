@@ -325,7 +325,7 @@ function gate(html){const g=$('#gate');g.innerHTML=html?`<div class="gbox"><div 
 function loginView(msg){
  gate(`<h1>登入</h1><p class="mut small">請使用公司 Email 登入${CONFIG.COMPANY_DOMAIN?`（@${h(CONFIG.COMPANY_DOMAIN)}）`:''}。</p>
  ${msg?`<p class="gerr">${h(msg)}</p>`:''}
- ${otpEmail?`<form data-form="otp" class="gform"><p class="small">登入信已寄到 <b>${h(otpEmail)}</b>。點信中的連結，或輸入信裡的 6 位數驗證碼：</p><input name="token" inputmode="numeric" autocomplete="one-time-code" placeholder="驗證碼" required maxlength="10"><button class="pri">驗證並登入</button><button type="button" class="ghost" data-act="otpBack">換一個 Email</button></form>`
+ ${otpEmail?`<form data-form="otp" class="gform"><p class="small">登入信已寄到 <b>${h(otpEmail)}</b>。點信中的連結，或輸入信裡的 6 位數驗證碼：</p>${CONFIG.COMPANY_DOMAIN&&!otpEmail.endsWith('@'+CONFIG.COMPANY_DOMAIN.toLowerCase())?`<p class="mut small">這不是公司網域的信箱，除了管理者以外，登入後需等待管理者核准。</p>`:''}<input name="token" inputmode="numeric" autocomplete="one-time-code" placeholder="驗證碼" required maxlength="10"><button class="pri">驗證並登入</button><button type="button" class="ghost" data-act="otpBack">換一個 Email</button></form>`
  :`<form data-form="email" class="gform"><input name="email" type="email" autocomplete="email" placeholder="name@${h(CONFIG.COMPANY_DOMAIN||'company.com')}" required><button class="pri">寄送登入信</button></form>
  ${CONFIG.ENABLE_GOOGLE?`<div class="gor"><span>或</span></div><button class="gbtn" data-act="google"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>使用 Google 帳號登入</button>`:''}`}
  <p class="mut small" style="margin-top:14px">第一次登入會自動建立帳號。非公司網域的帳號需由管理者核准。</p>`);
@@ -677,7 +677,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
 });
 $('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!M)return;let t=await f.text();t=t.replace(/^WEBVTT.*$/m,'').replace(/^\d+\s*$/gm,'').replace(/^[\d:.,]+\s*-->\s*[\d:.,]+.*$/gm,'').replace(/\n{2,}/g,'\n').trim();M.transcript=(M.transcript?M.transcript+'\n':'')+t;e.target.value='';force=true;render();toast('已匯入逐字稿')});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.form,v=Object.fromEntries(new FormData(f));
- if(k==='email'){const em=v.email.trim().toLowerCase();if(CONFIG.COMPANY_DOMAIN&&!em.endsWith('@'+CONFIG.COMPANY_DOMAIN.toLowerCase())&&!confirm2(em))return;const b=f.querySelector('button');b.disabled=true;
+ if(k==='email'){const em=v.email.trim().toLowerCase();const b=f.querySelector('button');b.disabled=true;
   const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});b.disabled=false;
   if(error){loginView(/rate|limit/i.test(error.message)?'寄信太頻繁，請稍候再試。':'寄送失敗：'+error.message);return}otpEmail=em;loginView();return}
  if(k==='otp'){const b=f.querySelector('button');b.disabled=true;const {error}=await sb.auth.verifyOtp({email:otpEmail,token:v.token.trim(),type:'email'});b.disabled=false;if(error)loginView('驗證碼錯誤或已過期，請重新寄送。');return}
