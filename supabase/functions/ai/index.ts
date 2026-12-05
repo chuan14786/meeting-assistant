@@ -123,8 +123,9 @@ Deno.serve(async (req) => {
   });
   const { data: { user } } = await sb.auth.getUser();
   if (!user) return json({ error: "請先登入" }, 401);
-  const { data: prof } = await sb.from("profiles").select("role").eq("id", user.id).single();
+  const { data: prof } = await sb.from("profiles").select("role, locked").eq("id", user.id).single();
   if (!prof || prof.role === "pending") return json({ error: "帳號尚未核准" }, 403);
+  if (prof.locked) return json({ error: "帳號已停用" }, 403);
   const { data: settings } = await sb.from("app_settings").select("ai").eq("id", 1).maybeSingle();
   const cfg: AiCfg = settings?.ai ?? {};
 
@@ -159,8 +160,9 @@ Deno.serve(async (req) => {
   const prompt = body?.prompt;
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 80000) return json({ error: "內容過長或空白" }, 400);
   if (kind === "insight" && !isAdmin) {
-    const { data: mgr } = await sb.from("dept_members").select("dept_id").eq("user_id", user.id).eq("role", "manager").limit(1);
-    if (!mgr || !mgr.length) return json({ error: "AI 分析僅開放管理者與部門主管" }, 403);
+    // 依角色權限判斷（權限與設定 → 角色與權限 →「AI 分析部門狀態」）
+    const { data: ok } = await sb.rpc("has_any_perm", { p: "use_ai_insight" });
+    if (!ok) return json({ error: "你的角色沒有 AI 分析權限" }, 403);
   }
   const chain = pick(kind, cfg);
   if (!chain.length) return json({ error: "尚未設定 AI 模型：請到「權限與設定 → AI 模型」新增金鑰並選擇模型" }, 500);

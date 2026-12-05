@@ -76,6 +76,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .note{background:var(--accs);border-radius:8px;padding:10px 14px;margin-bottom:18px;font-size:13px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--bg)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:820px){.cards{grid-template-columns:1fr}}
+.tblwrap{overflow-x:auto;margin:0 -4px}.perm{border-collapse:collapse;width:100%;font-size:14px}.perm th,.perm td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.perm th:first-child,.perm td:first-child{text-align:left;min-width:220px}.perm th input{min-width:96px;text-align:center;font-weight:500;padding:4px 6px;min-height:32px}.perm td input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--acc);cursor:pointer}.perm tr.pgrp td{position:static}@media(max-width:700px){.perm th:first-child,.perm td:first-child{min-width:150px;position:sticky;left:0;background:var(--bg);z-index:1}.perm th input{min-width:80px}}.perm tr.pgrp td{background:var(--side);font-weight:600;font-size:13px;color:var(--mut);text-align:left}.perm tbody tr:not(.pgrp):not(.pfoot):hover td{background:var(--hov)}
 .aigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}.aip{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--side)}.aip.on{background:var(--bg);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.aip code,.card code{font-size:12px;background:var(--hov);padding:1px 5px;border-radius:4px}
 .airow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}@media(max-width:700px){.airow{grid-template-columns:1fr 1fr}.airow>div{grid-column:1/-1}}
 .greet{text-align:center;padding:12px 0 26px}.greet p{margin:4px 0 0}.greet h1{font-size:clamp(24px,3vw,32px);font-weight:500}
@@ -209,17 +210,25 @@ const TPL={'基本':['待辦','進行中','審核中'],'產品開發':['需求',
 const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I={home:ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),check:ic('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),tick:ic('<path d="M5 12l5 5 9-10"/>'),port:ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'),rep:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),meet:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),ai:ic('<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'),gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),search:ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),menu:ic('<path d="M4 6h16M4 12h16M4 18h16"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),mic:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),file:ic('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'),list:ic('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),trash:ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),out:ic('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>')};
 
-let S={depts:[],projects:[],meetings:[],tasks:[],members:[],dmembers:[],comments:[],config:[],series:[]};
-let me={id:'',email:'',name:'',role:'admin',realRole:'admin',dept:'',depts:[],mgr:[]};
+let S={depts:[],projects:[],meetings:[],tasks:[],members:[],dmembers:[],comments:[],config:[],series:[],roles:[]};
+let me={id:'',email:'',name:'',role:'admin',realRole:'admin',dept:'',depts:[],mgr:[],perm:{}};
 let startAuth=null,sb=null,live=false,preview=false,pending=false,force=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
 let view='home',PID=null,MID=null,SID=null,ptab='list',OT=null,M=null,Q={q:'',a:'',busy:false},hTab='soon',showDone=false,partial='',listening=false,drag=null,otpEmail='';
 const PERSONA={admin:'u1',manager:'u4',member:'u5'};
-const SYS={admin:'管理者',member:'一般成員',pending:'待核准'},DROLE={manager:'主管',member:'成員'};
+const SYS={admin:'管理者',member:'一般成員',pending:'待核准'};
+/* Redmine 式權限：每個角色勾選細項權限，再到成員設定指定他在各部門的角色（管理者不受限） */
+const PERMS=[['專案',[['view_projects','檢視專案'],['add_project','新增專案'],['edit_project','編輯專案（區段、狀態更新）'],['delete_project','刪除專案']]],
+ ['任務',[['view_tasks','檢視部門任務'],['add_task','新增任務並指派給他人'],['edit_tasks','管理部門所有任務（改派、交接、進度）'],['delete_tasks','刪除任務']]],
+ ['會議記錄',[['view_meetings','檢視會議記錄'],['record_meetings','記錄會議（存成草稿）'],['confirm_meetings','確認會議並建立任務'],['manage_series','管理會議系列與名詞表']]],
+ ['AI',[['use_ai_insight','AI 分析部門狀態']]]];
+const ALLP=PERMS.flatMap(g=>g[1].map(x=>x[0]));
+const DEF_ROLES=[{id:'manager',name:'部門主管',position:10,builtin:true,permissions:ALLP.slice()},{id:'member',name:'成員',position:20,builtin:true,permissions:['view_projects','view_tasks','view_meetings','record_meetings']},{id:'viewer',name:'檢視者',position:30,builtin:true,permissions:['view_projects','view_tasks','view_meetings']}];
+const UNRE=/^[a-z0-9][a-z0-9._-]{1,31}$/;
 
 /* ---------- 示範資料（未設定 Supabase 時使用） ---------- */
 function sampleData(){
  const D=[['d1','業務部'],['d2','研發部'],['d3','行銷部'],['d4','人資部'],['d5','財務部']].map(([id,name])=>({id,name}));
- const Mb=[['u1','林總經理','admin'],['u2','李美玲','member'],['u3','陳志豪','member'],['u4','王大明','member'],['u5','張小華','member'],['u6','林設計師','member'],['u7','黃怡君','member'],['u8','吳佳穎','member'],['u9','周建宏','member'],['u10','許雅婷','member']].map(([id,name,role])=>({id,name,role,email:''}));
+ const Mb=[['u1','林總經理','admin'],['u2','李美玲','member'],['u3','陳志豪','member'],['u4','王大明','member'],['u5','張小華','member'],['u6','林設計師','member'],['u7','黃怡君','member'],['u8','吳佳穎','member'],['u9','周建宏','member'],['u10','許雅婷','member']].map(([id,name,role],i)=>({id,name,role,email:'',username:'user'+(i+1),title:['總經理','業務主任','業務專員','研發經理','工程師','設計師','行銷經理','行銷專員','人資主任','財務主任'][i]||'',phone:'',locked:false}));
  const DM=[['u2','d1','manager'],['u3','d1','member'],['u4','d2','manager'],['u4','d3','member'],['u5','d2','member'],['u6','d2','member'],['u6','d3','member'],['u7','d3','manager'],['u8','d3','member'],['u9','d4','manager'],['u10','d5','manager'],['u10','d4','member']].map(([user,dept,role])=>({id:user+'|'+dept,user,dept,role}));
  const uid=n=>(Mb.find(m=>m.name===n)||{}).id||'';
  const mk=t=>TPL[t].map((n,i)=>({id:'s'+i,name:n}));
@@ -241,7 +250,7 @@ function sampleData(){
   {id:'s2',name:'每週店長會議',dept:'d1',cadence:'每週三 09:30',context:'各分店店長回報營運：業績、排班、庫存、客訴、促銷活動。',glossary:[{term:'信義店',kind:'分店',aliases:['新義店','心義店']},{term:'板橋店',kind:'分店',aliases:['板喬店']},{term:'中壢店',kind:'分店',aliases:['中立店']},{term:'陳志豪',kind:'人名',aliases:['陳志浩']}],attendees:['u2','u3'],active:true}];
  const Mt=[{id:nid(),series:'s1',status:'confirmed',items:[],raw:'',title:'研發部週會',dept:'d2',project:'p2',date:addD(-2),people:'王大明、張小華、林工程師',summary:'推播服務以 FCM 為主、APNs 為輔，行動支付串接因金流商文件延遲恐落後兩天。',decisions:['推播採 FCM 主方案','支付測試環境週三前開通'],risks:['金流商文件延遲'],transcript:''}];
  T.forEach(t=>{if(t.project==='p2'||t.project==='p6')t.series='s1'});T[6].mentions=[{meeting:Mt[0].id,date:Mt[0].date,title:'研發部週會',note:'金流商文件仍未給齊',by:'u4',at:new Date().toISOString()}];T[6].meeting=Mt[0].id;
- return {depts:D,projects:Pj,meetings:Mt,tasks:T,members:Mb,dmembers:DM,comments:C,series:SS,config:[{id:'app',beta:true,allowed_domains:[CONFIG.COMPANY_DOMAIN],admin_emails:[]}]};
+ return {roles:JSON.parse(JSON.stringify(DEF_ROLES)),depts:D,projects:Pj,meetings:Mt,tasks:T,members:Mb,dmembers:DM,comments:C,series:SS,config:[{id:'app',beta:true,allowed_domains:[CONFIG.COMPANY_DOMAIN],admin_emails:[]}]};
 }
 const SAMPLE_TR=`王大明：我們今天主要確認行動 App 2.0 的進度。
 張曉華：推播服務我比較過了，建議 FCN 當主方案，我下週三前把測試版做出來。
@@ -254,7 +263,7 @@ const SAMPLE_TR=`王大明：我們今天主要確認行動 App 2.0 的進度。
 /* ---------- 權限與工具 ---------- */
 function fix(){
  S.projects.forEach(p=>{if(!Array.isArray(p.sections)||!p.sections.length)p.sections=TPL['基本'].map((n,i)=>({id:'s'+i,name:n}));p.color=p.color||PCOL[0];p.updates=p.updates||[]});
- S.tasks.forEach(t=>{const p=S.projects.find(x=>x.id===t.project);if(p&&!p.sections.some(s=>s.id===t.section))t.section=p.sections[0].id;t.subtasks=t.subtasks||[];t.stages=t.stages||[];t.handoffs=t.handoffs||[];t.progress=t.progress||0});S.dmembers=S.dmembers||[];S.series=S.series||[];S.meetings.forEach(m=>{m.items=m.items||[];m.status=m.status||'confirmed'});S.tasks.forEach(t=>{t.mentions=t.mentions||[]});
+ S.tasks.forEach(t=>{const p=S.projects.find(x=>x.id===t.project);if(p&&!p.sections.some(s=>s.id===t.section))t.section=p.sections[0].id;t.subtasks=t.subtasks||[];t.stages=t.stages||[];t.handoffs=t.handoffs||[];t.progress=t.progress||0});S.dmembers=S.dmembers||[];S.series=S.series||[];S.meetings.forEach(m=>{m.items=m.items||[];m.status=m.status||'confirmed'});S.tasks.forEach(t=>{t.mentions=t.mentions||[]});if(!S.roles||!S.roles.length)S.roles=JSON.parse(JSON.stringify(DEF_ROLES));S.roles.sort((a,b)=>(a.position||0)-(b.position||0));S.members.forEach(m=>{m.username=m.username||'';m.title=m.title||'';m.phone=m.phone||'';m.locked=!!m.locked});
 }
 const cfg=()=>S.config[0]||{beta:false,allowed_domains:[],admin_emails:[]};
 const dn=id=>(S.depts.find(x=>x.id===id)||{}).name||'';
@@ -264,12 +273,20 @@ const mem=id=>S.members.find(m=>m.id===id);
 const uname=id=>{const m=mem(id);return m?(m.name||m.email.split('@')[0]):''};
 const active=()=>S.members.filter(m=>m.role!=='pending').sort((a,b)=>uname(a.id).localeCompare(uname(b.id),'zh-Hant'));
 const isMine=t=>!!t.assignee&&t.assignee===me.id;
+const roleOf=id=>S.roles.find(r=>r.id===id);
+const rname=id=>(roleOf(id)||{}).name||id||'';
+const rhas=(id,p)=>!!((roleOf(id)||{}).permissions||[]).includes(p);
+const can=(p,d)=>me.role==='admin'||(!!d&&(me.perm[d]||[]).includes(p));
+const canAny=p=>me.role==='admin'||Object.values(me.perm).some(a=>a.includes(p));
+const deptsWith=p=>S.depts.filter(d=>(Array.isArray(p)?p:[p]).some(x=>can(x,d.id)));
+const VP={tasks:'view_tasks',projects:'view_projects',meetings:'view_meetings',series:'view_meetings'};
 const inScope=x=>me.role==='admin'||(!!x.dept&&me.depts.includes(x.dept));
-const vis=k=>S[k].filter(x=>k==='tasks'?inScope(x)||isMine(x):k==='projects'?inScope(x)||S.tasks.some(t=>t.project===x.id&&isMine(t)):inScope(x));
-const canEdit=dept=>me.role==='admin'||(!!dept&&me.mgr.includes(dept));
+const vis=k=>S[k].filter(x=>{const ok=VP[k]?can(VP[k],x.dept):inScope(x);return k==='tasks'?ok||isMine(x):k==='projects'?ok||S.tasks.some(t=>t.project===x.id&&isMine(t)):ok});
+const canEdit=dept=>can('edit_tasks',dept);
 const canEditTask=t=>canEdit(t.dept)||isMine(t);
 const late=t=>!t.done&&!!t.due&&t.due<today();
 const scopeLabel=()=>me.role==='admin'?'全公司':(me.depts.map(dn).filter(Boolean).join('、')||'未分派部門');
+const myRoleLabel=()=>{if(me.role==='admin')return '管理者 · 全公司';const r=preview?[]:udepts(me.id);return r.length?r.map(x=>dn(x.dept)+'・'+rname(x.role)).join('、'):`${ROLE[me.role]||''} · ${scopeLabel()}`};
 const udepts=uid=>S.dmembers.filter(x=>x.user===uid);
 const tprog=t=>t.done?100:(t.progress||0);
 const hue=s=>{let n=0;for(const c of String(s))n=(n*31+c.charCodeAt(0))>>>0;return PCOL[n%PCOL.length]};
@@ -285,10 +302,11 @@ const memOpts=(sel,blank)=>`${blank?'<option value="">未指派</option>':''}${a
 const matchMem=n=>{n=(n||'').trim();if(!n)return '';const a=active();return (a.find(m=>uname(m.id)===n)||a.find(m=>uname(m.id).includes(n)||n.includes(uname(m.id)))||{}).id||''};
 
 /* ---------- 資料層：Supabase ⇄ 畫面 ---------- */
-const TB={depts:'depts',projects:'projects',meetings:'meetings',tasks:'tasks',comments:'comments',series:'meeting_series'};
+const TB={roles:'roles',depts:'depts',projects:'projects',meetings:'meetings',tasks:'tasks',comments:'comments',series:'meeting_series'};
 const FROM={
  depts:r=>({id:r.id,name:r.name}),
- members:r=>({id:r.id,email:r.email||'',name:r.name||'',role:r.role}),
+ members:r=>({id:r.id,email:r.email||'',name:r.name||'',role:r.role,username:r.username||'',title:r.title||'',phone:r.phone||'',locked:!!r.locked}),
+ roles:r=>({id:r.id,name:r.name,position:r.position||0,permissions:r.permissions||[],builtin:!!r.builtin}),
  dmembers:r=>({id:r.user_id+'|'+r.dept_id,user:r.user_id,dept:r.dept_id,role:r.role}),
  series:r=>({id:r.id,name:r.name,dept:r.dept_id||'',cadence:r.cadence||'',context:r.context||'',glossary:r.glossary||[],attendees:r.attendees||[],active:r.active!==false}),
  projects:r=>({id:r.id,name:r.name,dept:r.dept_id||'',owner:r.owner||'',status:r.status,start:r.start_on||'',due:r.due_on||'',desc:r.descr||'',color:r.color,sections:r.sections,updates:r.updates||[]}),
@@ -297,6 +315,7 @@ const FROM={
  comments:r=>({id:r.id,task:r.task_id,by:r.author,text:r.body,at:Date.parse(r.created_at)})
 };
 const TO={
+ roles:o=>({id:o.id,name:o.name,position:o.position||0,permissions:o.permissions||[]}),
  depts:o=>({id:o.id,name:o.name}),
  series:o=>({id:o.id,name:o.name,dept_id:o.dept||null,cadence:o.cadence||'',context:o.context||'',glossary:(o.glossary||[]).filter(g=>g.term&&g.term.trim()).map(g=>({term:g.term.trim(),kind:g.kind||'其他',aliases:(g.aliases||[]).map(a=>String(a).trim()).filter(Boolean)})),attendees:o.attendees||[],active:o.active!==false}),
  projects:o=>({id:o.id,name:o.name,dept_id:o.dept||null,owner:o.owner||null,status:o.status,start_on:o.start||null,due_on:o.due||null,descr:o.desc||'',color:o.color,sections:o.sections,updates:o.updates||[]}),
@@ -320,24 +339,24 @@ const upT=(t,ch)=>put('tasks',{...t,...ch});
 let loadTimer=null;
 async function loadAll(){
  const q=t=>sb.from(t).select('*');
- const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings'),q('comments').order('created_at'),q('app_settings'),q('dept_members'),q('meeting_series')]);
+ const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings'),q('comments').order('created_at'),q('app_settings'),q('dept_members'),q('meeting_series'),q('roles').order('position')]);
  const bad=r.find(x=>x.error);if(bad){toast('讀取失敗：'+bad.error.message);return}
- const [d,pr,p,t,m,c,s,dm,ser]=r.map(x=>x.data||[]);
- S={series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
+ const [d,pr,p,t,m,c,s,dm,ser,rl]=r.map(x=>x.data||[]);
+ S={roles:rl.map(FROM.roles),series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
  fix();whoami();render();
 }
 function whoami(){const m=mem(me.id);me.name=m?uname(m.id):me.email;const rows=udepts(me.id);
- me.realRole=!m||m.role==='pending'?'pending':m.role==='admin'?'admin':rows.some(x=>x.role==='manager')?'manager':'member';
- if(!preview){me.role=me.realRole;me.depts=rows.map(x=>x.dept);me.mgr=rows.filter(x=>x.role==='manager').map(x=>x.dept);me.dept=me.mgr[0]||me.depts[0]||''}}
-async function saveMember(uid,role,rows){
- const m=mem(uid);if(m)m.role=role;S.dmembers=S.dmembers.filter(x=>x.user!==uid).concat(rows.map(r=>({id:uid+'|'+r.dept,user:uid,dept:r.dept,role:r.role})));saveLocal();whoami();render();
+ me.realRole=!m||m.role==='pending'?'pending':m.locked?'locked':m.role==='admin'?'admin':rows.some(x=>rhas(x.role,'edit_tasks'))?'manager':'member';
+ if(!preview){me.role=me.realRole;me.depts=rows.map(x=>x.dept);me.perm={};rows.forEach(x=>{me.perm[x.dept]=((roleOf(x.role)||{}).permissions||[]).slice()});me.mgr=me.depts.filter(d=>me.perm[d].includes('edit_tasks'));me.dept=me.mgr[0]||me.depts[0]||''}}
+async function saveMember(uid,o,rows){
+ const role=o.role,m=mem(uid);if(m)Object.assign(m,o);S.dmembers=S.dmembers.filter(x=>x.user!==uid).concat(rows.map(r=>({id:uid+'|'+r.dept,user:uid,dept:r.dept,role:r.role})));saveLocal();whoami();render();
  if(!live)return;
- const e1=(await sb.from('profiles').update({role}).eq('id',uid)).error;
+ const e1=(await sb.from('profiles').update({role,name:o.name,username:o.username||null,title:o.title,phone:o.phone,locked:!!o.locked}).eq('id',uid)).error;
  const keep=rows.map(r=>r.dept);
  let q=sb.from('dept_members').delete().eq('user_id',uid);if(keep.length)q=q.not('dept_id','in','('+keep.join(',')+')');
  const e2=(await q).error;
  const e3=rows.length?(await sb.from('dept_members').upsert(rows.map(r=>({user_id:uid,dept_id:r.dept,role:r.role})),{onConflict:'user_id,dept_id'})).error:null;
- const e=e1||e2||e3;if(e){toast('儲存失敗：'+e.message);loadAll()}else toast('已更新成員權限');
+ const e=e1||e2||e3;if(e){toast('儲存失敗：'+(e.code==='23505'?'這個帳號已經有人使用':e.message));loadAll()}else toast('已更新成員資料');
 }
 async function handoff(t,to,note,prog,stage){
  prog=Math.max(0,Math.min(100,prog==null?t.progress:prog));
@@ -419,8 +438,8 @@ function loginView(msg,ok){
  const dom=CONFIG.COMPANY_DOMAIN,em=h(authEmail),err=msg?`<p class="${ok?'gok':'gerr'}">${h(msg)}</p>`:'';
  const google=CONFIG.ENABLE_GOOGLE?`<div class="gor"><span>或</span></div><button class="gbtn" data-act="google">${GOOGLE_SVG}使用 Google 帳號登入</button>`:'';
  const V={
-  login:`<h1>登入</h1>${err}<form data-form="login" class="gform"><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" placeholder="name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','current-password')}<div class="grow"><span></span><button type="button" class="glink" data-act="authMode" data-id="forgot">忘記密碼？</button></div><button class="pri">登入</button></form>${google}<p class="gfoot">還沒有帳號？<button class="glink" data-act="authMode" data-id="signup">註冊</button></p>`,
-  signup:`<h1>建立帳號</h1><p class="mut small">請使用公司 Email${dom?`（@${h(dom)}）`:''}註冊。</p>${err}<form data-form="signup" class="gform"><label class="gl">姓名<input name="name" autocomplete="name" required maxlength="40" placeholder="王小明"></label><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" placeholder="name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','new-password','至少 8 個字元')}${pwField('password2','確認密碼','new-password')}<button class="pri">註冊</button></form><p class="mut small">註冊後需由管理者核准並分派部門，才能看到專案資料。</p><p class="gfoot">已經有帳號？<button class="glink" data-act="authMode" data-id="login">登入</button></p>`,
+  login:`<h1>登入</h1>${err}<form data-form="login" class="gform"><label class="gl">帳號或 Email<input name="email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" value="${em}" placeholder="帳號 或 name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','current-password')}<div class="grow"><span></span><button type="button" class="glink" data-act="authMode" data-id="forgot">忘記密碼？</button></div><button class="pri">登入</button></form>${google}<p class="gfoot">還沒有帳號？<button class="glink" data-act="authMode" data-id="signup">註冊</button></p>`,
+  signup:`<h1>建立帳號</h1><p class="mut small">請使用公司 Email${dom?`（@${h(dom)}）`:''}註冊。</p>${err}<form data-form="signup" class="gform"><label class="gl">顯示名稱（真實姓名）<input name="name" autocomplete="name" required maxlength="60" placeholder="王小明"></label><label class="gl">帳號（選填，可用來登入）<input name="username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="例：xiaoming.wang"></label><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" placeholder="name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','new-password','至少 8 個字元')}${pwField('password2','確認密碼','new-password')}<button class="pri">註冊</button></form><p class="mut small">註冊後需由管理者核准並分派部門，才能看到專案資料。</p><p class="gfoot">已經有帳號？<button class="glink" data-act="authMode" data-id="login">登入</button></p>`,
   forgot:`<h1>忘記密碼</h1><p class="mut small">輸入註冊時的 Email，我們會寄送重設密碼的連結。</p>${err}<form data-form="forgot" class="gform"><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" required></label><button class="pri">寄送重設連結</button></form><p class="gfoot"><button class="glink" data-act="authMode" data-id="login">返回登入</button></p>`,
   reset:`<h1>設定新密碼</h1>${err}<form data-form="reset" class="gform">${pwField('password','新密碼','new-password','至少 8 個字元')}${pwField('password2','確認新密碼','new-password')}<button class="pri">更新密碼並登入</button></form>`,
   sent:`<h1>請到信箱收信</h1>${err}<p class="gfoot"><button class="glink" data-act="authMode" data-id="login">返回登入</button></p>`
@@ -440,17 +459,18 @@ function shell(){
  paint($('#side'),`<div class="logo"><i></i>會議助手</div><button class="new" data-act="quick">${I.plus}新增</button>
  <a href="#home" class="${on('home')}">${I.home}首頁</a><a href="#mytasks" class="${on('mytasks')}">${I.check}我的任務</a>
  <div class="grp">洞察</div><a href="#portfolio" class="${on('portfolio')}">${I.port}專案組合</a><a href="#reports" class="${on('reports')}">${I.rep}部門報表</a>
- <div class="grp">專案${me.role!=='member'?`<button class="ghost" style="min-height:24px;padding:0 4px" data-act="newProject" aria-label="新增專案">${I.plus}</button>`:''}</div>
+ <div class="grp">專案${canAny('add_project')?`<button class="ghost" style="min-height:24px;padding:0 4px" data-act="newProject" aria-label="新增專案">${I.plus}</button>`:''}</div>
  ${ps.map(p=>`<a href="#project-${h(p.id)}" class="${view==='project'&&PID===p.id?'on':''}"><span class="sq" style="--c:${h(p.color)}"></span>${h(p.name)}</a>`).join('')||'<span class="mut small" style="padding:4px 10px">尚無專案</span>'}
- ${cfg().beta?`<div class="grp">AI 工具 <span class="beta">BETA</span></div><a href="#meetings" class="${view.startsWith('meeting')||view==='series'?'on':''}">${I.meet}會議記錄</a>${me.role!=='member'?`<a href="#insight" class="${on('insight')}">${I.ai}AI 分析</a>`:''}`:''}
+ ${cfg().beta?`<div class="grp">AI 工具 <span class="beta">BETA</span></div><a href="#meetings" class="${view.startsWith('meeting')||view==='series'?'on':''}">${I.meet}會議記錄</a>${canAny('use_ai_insight')?`<a href="#insight" class="${on('insight')}">${I.ai}AI 分析</a>`:''}`:''}
  ${me.realRole==='admin'?`<a href="#admin" class="${on('admin')}" style="margin-top:10px">${I.gear}權限與設定</a>`:''}
- <div class="who"><div class="me">${av(me.name)}<div style="flex:1"><b>${h(me.name)}</b><div class="mut small">${ROLE[me.role]} · ${h(scopeLabel())}</div></div>${live?`<button class="ghost" data-act="signout" aria-label="登出" title="登出">${I.out}</button>`:''}</div>${live?'<button class="ghost small" data-act="pwModal" style="justify-content:flex-start;padding:0 4px">修改密碼</button>':''}${roleSel}<div class="mut small">${live?'已連線 · 即時同步':'示範模式 · 尚未設定 Supabase'}</div></div>`);
+ <div class="who"><div class="me">${av(me.name)}<div style="flex:1"><b>${h(me.name)}</b><div class="mut small">${h(myRoleLabel())}</div></div>${live?`<button class="ghost" data-act="signout" aria-label="登出" title="登出">${I.out}</button>`:''}</div><button class="ghost small" data-act="account" style="justify-content:flex-start;padding:0 4px">我的帳號</button>${roleSel}<div class="mut small">${live?'已連線 · 即時同步':'示範模式 · 尚未設定 Supabase'}</div></div>`);
  paint($('#top'),`<button class="ghost burger" data-act="openNav" aria-label="選單">${I.menu}</button><div class="srch">${I.search}<input id="gs" type="search" placeholder="搜尋任務或專案" autocomplete="off" aria-label="搜尋"><div id="sr"></div></div>${av(me.name)}`);
  $('#tabs').innerHTML=[['home','首頁',I.home],['mytasks','我的任務',I.check],['portfolio','專案',I.port],['reports','報表',I.rep]].map(([k,t,i])=>`<a href="#${k}" class="${view===k||(k==='portfolio'&&view==='project')?'on':''}">${i}${t}</a>`).join('');
 }
 function render(){
  if(live&&!me.id)return;
  if(live&&me.realRole==='pending'){pendingView();return}
+ if(live&&me.realRole==='locked'){gate(`<h1>帳號已停用</h1><p>你的帳號 <b>${h(me.email)}</b> 已被管理者停用。如有疑問請聯絡系統管理者。</p><div class="acts" style="justify-content:center"><button class="ghost" data-act="signout">登出</button></div>`);return}
  gate('');shell();
  const V={home:vHome,mytasks:vMy,portfolio:vPortfolio,reports:vReports,project:vProject,meetings:vMeetings,'meeting-new':vEditor,meeting:vMeeting,series:vSeries,insight:vInsight,admin:vAdmin}[view]||vHome;
  paint($('#main'),V());paint($('#drawer'),OT?vDrawer():'');force=false;
@@ -489,13 +509,13 @@ function vHome(){
  const people=new Set(vis('tasks').map(t=>t.assignee).filter(Boolean)).size;
  const lists={soon:sortT(mine.filter(t=>!t.done&&!late(t))),late:sortT(mine.filter(late)),done:mine.filter(t=>t.done).sort((a,b)=>a.doneAt<b.doneAt?1:-1)};
  const L=lists[hTab].slice(0,8),ps=vis('projects').filter(p=>p.status!=='已結案');
- return `${banner()}${(()=>{const dr=vis('meetings').filter(m=>m.status==='draft'&&canEdit(m.dept)).length,na=vis('tasks').filter(t=>t.needsAssign&&!t.done&&canEdit(t.dept)).length;return dr||na?`<div class="note"><span>${dr?`有 ${dr} 場會議草稿等你確認。`:''}${na?`有 ${na} 項會議任務待分配負責人。`:''}</span><span class="acts">${dr?'<a class="btn" href="#meetings">確認會議</a>':''}${na?'<a class="btn" href="#mytasks">分配任務</a>':''}</span></div>`:''})()}<div class="greet"><p class="mut">${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}</p><h1>${hr<11?'早安':hr<18?'午安':'晚安'}，${h(me.name)}</h1><div class="sum"><span>本週已完成 <b>${wk}</b> 項</span><span>逾期 <b>${vis('tasks').filter(late).length}</b> 項</span><span>協作者 <b>${people}</b> 位</span></div></div>
+ return `${banner()}${(()=>{const dr=vis('meetings').filter(m=>m.status==='draft'&&can('confirm_meetings',m.dept)).length,na=vis('tasks').filter(t=>t.needsAssign&&!t.done&&can('edit_tasks',t.dept)).length;return dr||na?`<div class="note"><span>${dr?`有 ${dr} 場會議草稿等你確認。`:''}${na?`有 ${na} 項會議任務待分配負責人。`:''}</span><span class="acts">${dr?'<a class="btn" href="#meetings">確認會議</a>':''}${na?'<a class="btn" href="#mytasks">分配任務</a>':''}</span></div>`:''})()}<div class="greet"><p class="mut">${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}</p><h1>${hr<11?'早安':hr<18?'午安':'晚安'}，${h(me.name)}</h1><div class="sum"><span>本週已完成 <b>${wk}</b> 項</span><span>逾期 <b>${vis('tasks').filter(late).length}</b> 項</span><span>協作者 <b>${people}</b> 位</span></div></div>
  <div class="cards"><section class="card"><div class="acts" style="justify-content:space-between">${av(me.name)}<h2 style="flex:1">我的任務</h2><a class="btn ghost" href="#mytasks">全部</a></div>
  <div class="minitabs">${[['soon','即將到期'],['late','逾期'],['done','已完成']].map(([k,t])=>`<button class="${hTab===k?'on':''}" data-act="htab" data-id="${k}">${t}${k!=='done'?` (${lists[k].length})`:''}</button>`).join('')}</div>
  ${L.map(t=>`<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="tn">${ckBtn(t)}<span>${h(t.title)}</span></div><div class="due ${dueCls(t)}">${t.project?`<span class="chip" style="--c:${h((pj(t.project)||{}).color)}">${h(pn(t.project))}</span> `:''}${h(fmtD(t.due))}</div></div>`).join('')||`<p class="empty">${hTab==='late'?'沒有逾期的任務':'這裡目前是空的'}</p>`}
  <button class="ghost" data-act="newTask" style="margin-top:6px">${I.plus}新增任務</button></section>
  <section class="card"><div class="acts" style="justify-content:space-between"><h2>專案</h2><a class="btn ghost" href="#portfolio">專案組合</a></div>
- <div class="ptiles">${me.role!=='member'?`<div class="ptile add" data-act="newProject"><span class="picon">${I.plus}</span>建立專案</div>`:''}${ps.map(p=>{const s=pstat(p.id),hl=health(p);return `<a class="ptile" href="#project-${h(p.id)}" style="color:inherit;text-decoration:none"><span class="picon" style="--c:${h(p.color)}">${I.list}</span><span><b style="font-weight:500">${h(p.name)}</b><br><span class="mut small">${hl?`<span class="dot" style="--c:${hl[1]};display:inline-block"></span> ${hl[0]} · `:''}${s.p}%</span></span></a>`}).join('')}</div></section></div>`;
+ <div class="ptiles">${canAny('add_project')?`<div class="ptile add" data-act="newProject"><span class="picon">${I.plus}</span>建立專案</div>`:''}${ps.map(p=>{const s=pstat(p.id),hl=health(p);return `<a class="ptile" href="#project-${h(p.id)}" style="color:inherit;text-decoration:none"><span class="picon" style="--c:${h(p.color)}">${I.list}</span><span><b style="font-weight:500">${h(p.name)}</b><br><span class="mut small">${hl?`<span class="dot" style="--c:${hl[1]};display:inline-block"></span> ${hl[0]} · `:''}${s.p}%</span></span></a>`}).join('')}</div></section></div>`;
 }
 function vMy(){
  const mine=vis('tasks').filter(isMine),open=mine.filter(t=>!t.done);
@@ -511,14 +531,14 @@ function vProject(){
  const p=pj(PID);if(!p)return '<p class="empty">找不到專案，或你沒有權限檢視。</p>';
  const s=pstat(p.id),hl=health(p),ed=canEdit(p.dept),T={overview:'總覽',list:'清單',board:'看板',timeline:'時程'};
  return `${banner()}<header class="hd"><div class="ptitle"><span class="picon" style="--c:${h(p.color)}">${I.list}</span><div><h1>${h(p.name)}</h1><div class="mut small">${h(dn(p.dept))} · ${h(p.status)} · 負責人 ${h(uname(p.owner)||'—')} · ${s.d}/${s.n} 完成</div></div>${hl?`<span class="chip" style="--c:${hl[1]}"><span class="dot" style="--c:${hl[1]}"></span>${hl[0]}</span>`:''}</div>
- <div class="acts">${ed?`<button data-act="editProject" data-id="${h(p.id)}">編輯</button><button class="pri" data-act="newTask" data-proj="${h(p.id)}">${I.plus}新增任務</button>`:''}</div></header>
+ <div class="acts">${can('edit_project',p.dept)?`<button data-act="editProject" data-id="${h(p.id)}">編輯</button>`:''}${can('add_task',p.dept)?`<button class="pri" data-act="newTask" data-proj="${h(p.id)}">${I.plus}新增任務</button>`:''}</div></header>
  <div class="ptabs">${Object.entries(T).map(([k,v])=>`<button class="${ptab===k?'on':''}" data-act="ptab" data-id="${k}">${v}</button>`).join('')}</div>
  ${ptab==='overview'?vOverview(p):ptab==='board'?vBoard(p):ptab==='timeline'?vTimeline(p):vList(p)}`;
 }
 const ptasks=id=>vis('tasks').filter(t=>t.project===id);
 function vList(p){
- const ts=ptasks(p.id),ed=canEdit(p.dept);
- return `<div class="lst">${lhead()}${p.sections.map(sc=>{const l=sortT(ts.filter(t=>t.section===sc.id));return `<div class="sec"><div class="sech">${ed?`<input data-secname="${h(sc.id)}" value="${h(sc.name)}" aria-label="區段名稱">`:h(sc.name)}<span class="mut small">${l.length}</span>${ed&&!l.length&&p.sections.length>1?`<button class="ghost small" data-act="delSec" data-id="${h(sc.id)}">刪除區段</button>`:''}</div>${l.map(t=>tRow(t)).join('')}${ed?`<div class="addrow"><input data-add="${h(sc.id)}" placeholder="＋ 新增任務，按 Enter"></div>`:''}</div>`}).join('')}
+ const ts=ptasks(p.id),ed=can('edit_project',p.dept),at=can('add_task',p.dept);
+ return `<div class="lst">${lhead()}${p.sections.map(sc=>{const l=sortT(ts.filter(t=>t.section===sc.id));return `<div class="sec"><div class="sech">${ed?`<input data-secname="${h(sc.id)}" value="${h(sc.name)}" aria-label="區段名稱">`:h(sc.name)}<span class="mut small">${l.length}</span>${ed&&!l.length&&p.sections.length>1?`<button class="ghost small" data-act="delSec" data-id="${h(sc.id)}">刪除區段</button>`:''}</div>${l.map(t=>tRow(t)).join('')}${at?`<div class="addrow"><input data-add="${h(sc.id)}" placeholder="＋ 新增任務，按 Enter"></div>`:''}</div>`}).join('')}
  ${ed?`<div class="addrow" style="padding-left:8px;border:0"><input data-addsec="1" placeholder="＋ 新增區段，按 Enter"></div>`:''}</div>`;
 }
 function vBoard(p){
@@ -538,7 +558,7 @@ function vTimeline(p){
  ${p.sections.map(sc=>{const l=sortT(ts.filter(t=>t.section===sc.id));if(!l.length)return '';return `<div class="tlr sg"><span>${h(sc.name)}</span><div></div></div>`+l.map(t=>`<div class="tlr"><span>${h(t.title)}</span><div class="trk"><span class="now" style="left:${pos(today())}%;opacity:.35"></span>${bar(t)}</div></div>`).join('')}).join('')}</div></div><p class="mut small">長條內深色部分是任務進度；紅線是今天。</p>`;
 }
 function vOverview(p){
- const s=pstat(p.id),ed=canEdit(p.dept),u=(p.updates||[]).slice().reverse(),hl=health(p),tp=tpct(p),dl=daysLeft(p);
+ const s=pstat(p.id),ed=can('edit_project',p.dept),u=(p.updates||[]).slice().reverse(),hl=health(p),tp=tpct(p),dl=daysLeft(p);
  const owners=[...new Set(S.tasks.filter(t=>t.project===p.id).map(t=>t.assignee).filter(Boolean))];
  const soon=sortT(ptasks(p.id).filter(t=>!t.done)).slice(0,5);
  const behind=tp!=null&&tp-s.p>=15;
@@ -559,7 +579,7 @@ function vOverview(p){
 /* ---------- 專案組合 / 報表 ---------- */
 function vPortfolio(){
  const ps=vis('projects').sort((a,b)=>(a.status==='已結案')-(b.status==='已結案')||((a.due||'9')<(b.due||'9')?-1:1));
- return `${banner()}<header class="hd"><div><h1>專案組合</h1><p class="mut small">${h(scopeLabel())} · ${ps.length} 個專案</p></div>${me.role!=='member'?`<button class="pri" data-act="newProject">${I.plus}新增專案</button>`:''}</header>
+ return `${banner()}<header class="hd"><div><h1>專案組合</h1><p class="mut small">${h(scopeLabel())} · ${ps.length} 個專案</p></div>${canAny('add_project')?`<button class="pri" data-act="newProject">${I.plus}新增專案</button>`:''}</header>
  <table class="stack"><thead><tr><th>專案</th><th>部門</th><th>狀態</th><th style="width:20%">進度</th><th>期間</th><th>負責人</th><th class="num">逾期</th></tr></thead><tbody>
  ${ps.map(p=>{const s=pstat(p.id),hl=health(p),o=uname(p.owner),tp=tpct(p),dl=daysLeft(p),behind=tp!=null&&tp-s.p>=15;return `<tr data-act="goProject" data-id="${h(p.id)}" style="cursor:pointer"><td><span class="as"><span class="sq" style="--c:${h(p.color)}"></span><b style="font-weight:500">${h(p.name)}</b></span></td><td>${h(dn(p.dept))}</td><td>${hl?`<span class="chip" style="--c:${hl[1]}"><span class="dot" style="--c:${hl[1]}"></span>${hl[0]}</span>`:'<span class="mut small">未更新</span>'} <span class="mut small">${h(p.status)}</span></td><td>${pbar(s.p)}${tp!=null?`<div class="mut small"${behind?' style="color:#c4515f"':''}>時間已過 ${tp}%</div>`:''}</td><td class="small">${h(p.start?p.start.slice(5).replace('-','/'):'—')} – ${h(p.due?p.due.slice(5).replace('-','/'):'—')}${dl!=null&&p.status!=='已結案'?`<div class="mut small">${dl<0?`超過 ${-dl} 天`:`剩 ${dl} 天`}</div>`:''}</td><td><span class="as">${av(o)}${h(o||'—')}</span></td><td class="num"${s.l?' style="color:#c4515f"':''}>${s.l}</td></tr>`}).join('')}</tbody></table>${!ps.length?'<p class="empty">尚無專案</p>':''}`;
 }
@@ -568,7 +588,7 @@ function vReports(){
  const rows=ds_.map(d=>{const x=ts.filter(t=>t.dept===d.id);return {d,n:x.length,done:x.filter(t=>t.done).length,late:x.filter(late).length,open:x.filter(t=>!t.done&&!late(t)).length,wk:x.filter(t=>t.done&&t.doneAt>=addD(-7)).length}});
  const by={};ts.filter(t=>!t.done).forEach(t=>{const o=uname(t.assignee)||'未指派';by[o]=by[o]||{n:0,l:0};by[o].n++;if(late(t))by[o].l++});
  const wl=Object.entries(by).sort((a,b)=>b[1].n-a[1].n).slice(0,12),mx=Math.max(1,...wl.map(x=>x[1].n)),lt=sortT(ts.filter(late)).slice(0,10);
- return `${banner()}<header class="hd"><div><h1>部門報表</h1><p class="mut small">${h(scopeLabel())} · ${today()}</p></div>${me.role!=='member'&&cfg().beta?`<a class="btn" href="#insight">${I.ai}用 AI 分析</a>`:''}</header>
+ return `${banner()}<header class="hd"><div><h1>部門報表</h1><p class="mut small">${h(scopeLabel())} · ${today()}</p></div>${canAny('use_ai_insight')&&cfg().beta?`<a class="btn" href="#insight">${I.ai}用 AI 分析</a>`:''}</header>
  <div class="stat">${[[ts.filter(t=>!t.done).length,'未完成任務'],[ts.filter(late).length,'逾期'],[rows.reduce((a,r)=>a+r.wk,0),'近 7 天完成'],[vis('projects').filter(p=>{const u=health(p);return u&&u!==HL.on}).length,'有風險／落後專案']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
  <div class="cards"><section class="card"><h2>各部門任務</h2><div class="legend" style="margin-top:10px"><span><span class="dot" style="--c:var(--ok)"></span>已完成</span><span><span class="dot" style="--c:#c9d7f2"></span>進行中</span><span><span class="dot" style="--c:var(--bad)"></span>逾期</span></div>
  ${rows.map(r=>`<div class="hb"><span>${h(r.d.name)}</span><span class="t">${r.n?`<i style="width:${r.done/r.n*100}%;--c:var(--ok)"></i><i style="width:${r.open/r.n*100}%;--c:#c9d7f2"></i><i style="width:${r.late/r.n*100}%;--c:var(--bad)"></i>`:''}</span><span class="n">${r.n?Math.round(r.done/r.n*100):0}%</span></div>`).join('')||'<p class="empty">尚無部門</p>'}</section>
@@ -580,7 +600,7 @@ function vReports(){
 function vDrawer(){
  const t=S.tasks.find(x=>x.id===OT);if(!t)return '';
  const p=pj(t.project),ro=!canEditTask(t),dis=ro?'disabled':'',cs=S.comments.filter(c=>c.task===t.id);
- return `<div class="dh"><button class="mk${t.done?' on':''}" data-act="toggle" data-id="${h(t.id)}" ${dis}>${I.tick}${t.done?'已完成':'標為完成'}</button><span class="sp"></span><button class="ghost" data-act="emailTask" data-id="${h(t.id)}" aria-label="寄提醒信">${I.mail}</button>${canEdit(t.dept)?`<button class="ghost" data-act="delTask" data-id="${h(t.id)}" aria-label="刪除">${I.trash}</button>`:''}<button class="ghost" data-act="closeTask" aria-label="關閉">${I.x}</button></div>
+ return `<div class="dh"><button class="mk${t.done?' on':''}" data-act="toggle" data-id="${h(t.id)}" ${dis}>${I.tick}${t.done?'已完成':'標為完成'}</button><span class="sp"></span><button class="ghost" data-act="emailTask" data-id="${h(t.id)}" aria-label="寄提醒信">${I.mail}</button>${canEdit(t.dept)?`${can('delete_tasks',t.dept)?`<button class="ghost" data-act="delTask" data-id="${h(t.id)}" aria-label="刪除">${I.trash}</button>`:''}`:''}<button class="ghost" data-act="closeTask" aria-label="關閉">${I.x}</button></div>
  <div class="db"><input class="dtitle" data-f="title" value="${h(t.title)}" ${dis} aria-label="任務名稱">
  <div class="fl"><span>負責人</span><select data-f="assignee" ${canEdit(t.dept)?'':'disabled'}>${memOpts(t.assignee,true)}</select>
  <span>截止日</span><input type="date" data-f="due" value="${h(t.due)}" ${dis}>
@@ -617,15 +637,15 @@ const bestMatch=(title,cands)=>{let best=null,sc=0;for(const c of cands){const v
 const candTasks=m=>{const seen=new Set(),out=[];const add=t=>{if(!seen.has(t.id)){seen.add(t.id);out.push(t)}};
  if(m.series)S.tasks.filter(t=>t.series===m.series&&!t.done).sort((a,b)=>mcount(b)-mcount(a)).forEach(add);
  S.tasks.filter(t=>!t.done&&t.dept===m.dept&&inScope(t)).forEach(add);return out};
-function resolveOwner(n,dept){const id=matchMem(n);if(id)return {assignee:id,needs:false};const mg=S.dmembers.find(x=>x.dept===dept&&x.role==='manager');return {assignee:mg?mg.user:'',needs:true}}
-const deptOpts=(sel,only,mine)=>S.depts.filter(d=>(!only||canEdit(d.id))&&(!mine||me.role==='admin'||me.depts.includes(d.id))).map(d=>`<option value="${h(d.id)}"${d.id===sel?' selected':''}>${h(d.name)}</option>`).join('');
+function resolveOwner(n,dept){const id=matchMem(n);if(id)return {assignee:id,needs:false};const mg=S.dmembers.find(x=>x.dept===dept&&(rhas(x.role,'confirm_meetings')||rhas(x.role,'edit_tasks')));return {assignee:mg?mg.user:'',needs:true}}
+const deptOpts=(sel,only,mine)=>S.depts.filter(d=>(!only||(only===true?canEdit(d.id):(Array.isArray(only)?only:[only]).some(x=>can(x,d.id))))&&(!mine||me.role==='admin'||me.depts.includes(d.id))).map(d=>`<option value="${h(d.id)}"${d.id===sel?' selected':''}>${h(d.name)}</option>`).join('');
 const projOpts=(sel,dept)=>`<option value="">（無）</option>`+S.projects.filter(p=>!dept||p.dept===dept).map(p=>`<option value="${h(p.id)}"${p.id===sel?' selected':''}>${h(p.name)}</option>`).join('');
 const mRow=m=>{const n=S.tasks.filter(t=>t.meeting===m.id).length,k=(m.items||[]).filter(x=>x.action==='mention'&&x.task).length,s=sr(m.series);
  return `<div class="mrow" data-act="goMeeting" data-id="${h(m.id)}"><span class="d">${h((m.date||'').slice(5).replace('-','/'))}</span><span class="x"><b style="font-weight:500">${h(m.title)}</b><span>${s?h(s.name)+' · ':''}${h(dn(m.dept))}</span></span><span class="acts" style="justify-content:flex-end">${m.status==='draft'?'<span class="chip" style="--c:var(--warn)">待確認</span>':''}${n?`<span class="chip">${n} 項新任務</span>`:''}${k?`<span class="chip" style="--c:var(--bad)">${k} 項延續</span>`:''}</span></div>`};
 
 function vMeetings(){
- const ms=vis('meetings').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),drafts=ms.filter(m=>m.status==='draft'&&canEdit(m.dept)),ss=vis('series').filter(s=>s.active!==false);
- const canSeries=S.depts.some(d=>canEdit(d.id));
+ const ms=vis('meetings').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),drafts=ms.filter(m=>m.status==='draft'&&can('confirm_meetings',m.dept)),ss=vis('series').filter(s=>s.active!==false);
+ const canSeries=deptsWith('manage_series').length>0;
  return `${banner()}<header class="hd"><div><h1>會議記錄</h1><p class="mut small">定期會議可設定背景與專有名詞，讓轉錄更準確；確認後自動建立任務，並追蹤重複提出的議題</p></div><div class="acts">${canSeries?`<button data-act="newSeries">${I.plus}新增會議系列</button>`:''}<button class="pri" data-act="newMeeting">${I.mic}新增會議記錄</button></div></header>
  ${drafts.length?`<section class="card" style="margin-bottom:18px;border-color:var(--warn)"><h2 style="margin-bottom:6px">待你確認的會議（${drafts.length}）</h2><div class="lst">${drafts.map(mRow).join('')}</div></section>`:''}
  <h2 style="margin:4px 0 10px">會議系列</h2>
@@ -634,7 +654,7 @@ function vMeetings(){
 }
 function vSeries(){
  const s=sr(SID);if(!s||!inScope(s))return '<p class="empty">找不到會議系列，或你沒有權限檢視。</p>';
- const ms=S.meetings.filter(m=>m.series===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),open=sortT(seriesOpen(s.id)).sort((a,b)=>mcount(b)-mcount(a)),ed=canEdit(s.dept);
+ const ms=S.meetings.filter(m=>m.series===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),open=sortT(seriesOpen(s.id)).sort((a,b)=>mcount(b)-mcount(a)),ed=can('manage_series',s.dept);
  return `${banner()}<header class="hd"><div><p class="mut small"><a href="#meetings">會議記錄</a> · ${h(dn(s.dept))}${s.cadence?' · '+h(s.cadence):''}</p><h1>${h(s.name)}</h1></div><div class="acts">${ed?`<button data-act="editSeries" data-id="${h(s.id)}">編輯系列</button>`:''}<button data-act="agenda" data-id="${h(s.id)}">${I.list}追蹤清單</button><button class="pri" data-act="startSeries" data-id="${h(s.id)}">${I.mic}開始新會議</button></div></header>
  <section class="card" style="margin-bottom:18px"><h2 style="margin-bottom:4px">未解決議題（${open.length}）</h2><p class="mut small" style="margin-top:0">依重複提出的次數排序。會議中再次提到時，AI 會把它連結到這裡的任務。</p><div class="lst">${lhead()}${open.map(t=>tRow(t)).join('')||'<p class="empty">沒有未完成的議題</p>'}</div></section>
  <div class="ov"><div style="display:grid;gap:18px;align-content:start">
@@ -645,11 +665,11 @@ function vSeries(){
   <section class="card"><h2 style="margin-bottom:8px">固定與會者</h2><div style="display:grid;gap:6px">${(s.attendees||[]).map(u=>`<div class="as">${av(uname(u))}${h(uname(u))}</div>`).join('')||'<span class="mut small">尚未設定</span>'}</div></section></div></div>`;
 }
 let SD=null;
-function seriesForm(id){const s=sr(id);SD=s?JSON.parse(JSON.stringify(s)):{id:'',name:'',dept:(S.depts.find(d=>canEdit(d.id))||{}).id||'',cadence:'每週',context:'',glossary:[{term:'',kind:'分店',aliases:[]}],attendees:[],active:true};if(!SD.glossary.length)SD.glossary.push({term:'',kind:'分店',aliases:[]});drawSeriesForm()}
+function seriesForm(id){const s=sr(id);SD=s?JSON.parse(JSON.stringify(s)):{id:'',name:'',dept:(deptsWith('manage_series')[0]||{}).id||'',cadence:'每週',context:'',glossary:[{term:'',kind:'分店',aliases:[]}],attendees:[],active:true};if(!SD.glossary.length)SD.glossary.push({term:'',kind:'分店',aliases:[]});drawSeriesForm()}
 function drawSeriesForm(){const d=SD;
  modal(`<form class="mbox wide" data-form="series"><h2>${d.id?'編輯會議系列':'新增會議系列'}</h2>
  <div class="fs"><label class="w">系列名稱<input data-sd="name" value="${h(d.name)}" required maxlength="120" placeholder="例：每週店長會議"></label>
- <label>部門<select data-sd="dept">${deptOpts(d.dept,true)}</select></label><label>頻率／時間<input data-sd="cadence" value="${h(d.cadence)}" placeholder="例：每週一 10:00"></label></div>
+ <label>部門<select data-sd="dept">${deptOpts(d.dept,'manage_series')}</select></label><label>頻率／時間<input data-sd="cadence" value="${h(d.cadence)}" placeholder="例：每週一 10:00"></label></div>
  <label>會議背景（提供給 AI 的脈絡）<textarea data-sd="context" rows="3" placeholder="例：各分店店長每週回報營運狀況，主要議題為排班、庫存、客訴與促銷活動。">${h(d.context)}</textarea></label>
  <div><div class="acts" style="justify-content:space-between"><h3>專有名詞表</h3><span class="mut small">填上常被聽錯的寫法，轉錄時會自動改正</span></div>
  <div class="gtab"><div class="gh"><span>正確名詞</span><span>類別</span><span>常被誤寫成（逗號分隔）</span><span></span></div>
@@ -663,12 +683,12 @@ function agendaModal(id){const s=sr(id),open=sortT(seriesOpen(id)).sort((a,b)=>m
  modal(`<div class="mbox"><h2>下次會議追蹤清單</h2><p class="mut small">列出「${h(s.name)}」所有未完成的議題，可貼到會議通知或投影片。</p><textarea id="agTxt" rows="14">${h(txt)}</textarea><div class="acts"><button class="pri" data-act="copyAgenda">複製</button><button data-act="mailAgenda" data-id="${h(id)}">${I.mail}寄給與會者</button><button class="ghost" data-act="close">關閉</button></div></div>`)}
 
 function newM(seriesId){const s=sr(seriesId);M={id:'',series:s?s.id:'',title:s?s.name:'',dept:s?s.dept:(me.dept||(S.depts.find(d=>inScope(d)||me.role==='admin')||{}).id||''),project:'',date:today(),people:s?(s.attendees||[]).map(uname).filter(Boolean).join('、'):'',transcript:'',raw:'',result:null,busy:''}}
-function vEditor(){const r=M.result,s=sr(M.series),gl=glossaryOf(M),ed=canEdit(M.dept);
+function vEditor(){const r=M.result,s=sr(M.series),gl=glossaryOf(M),ed=can('confirm_meetings',M.dept);
  return `<header class="hd"><div><h1>${M.id?'審核會議記錄':'新增會議記錄'}</h1><div class="steps"><span class="${!M.transcript.trim()?'on':''}">1 會議資訊與錄音</span><span class="${M.transcript.trim()&&!r?'on':''}">2 校正逐字稿</span><span class="${r?'on':''}">3 AI 分析與確認</span></div></div><a class="btn" href="#meetings">返回</a></header>
  <div class="ed"><section class="fs card">
   <label class="w">會議系列<select data-m="series"><option value="">（單次會議，不屬於系列）</option>${vis('series').map(x=>`<option value="${h(x.id)}"${x.id===M.series?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
   <label class="w">會議主題<input data-m="title" value="${h(M.title)}" placeholder="例：每週店長會議"></label>
-  <label>部門<select data-m="dept">${deptOpts(M.dept,false,true)}</select></label><label>日期<input type="date" data-m="date" value="${h(M.date)}"></label>
+  <label>部門<select data-m="dept">${deptOpts(M.dept,['record_meetings','confirm_meetings'])}</select></label><label>日期<input type="date" data-m="date" value="${h(M.date)}"></label>
   <label>相關專案<select data-m="project">${projOpts(M.project,M.dept)}</select></label><label>與會者<input data-m="people" value="${h(M.people)}" placeholder="以頓號分隔"></label>
   ${gl.length?`<div class="w gnote">${I.check}<span>已套用「${h(s.name)}」的 ${gl.length} 個專有名詞與會議背景，錄音時會即時改正常見誤寫。</span></div>`:(M.series?'':'<p class="w mut small" style="margin:0">選擇會議系列，可套用該系列的專有名詞與背景，提升轉錄與分析的準確度。</p>')}
   <div class="w acts">${SR?`<button type="button" class="mic${listening?' on':''}" data-act="mic">${I.mic}${listening?'停止錄音':'開始錄音'}</button>`:''}<button type="button" data-act="import">${I.file}匯入逐字稿</button><button type="button" class="ghost" data-act="sampleTr">載入範例</button></div>
@@ -710,7 +730,7 @@ function mkItem(t,cands,ai){
  return {action:match?'mention':'new',title:t.title||'',owner:t.owner||'',assignee:o.assignee,needs:o.needs,due:/^\d{4}-\d\d-\d\d$/.test(t.due||'')?t.due:'',priority:['高','中','低'].includes(t.priority)?t.priority:'中',match,note:t.note||'',why:t.match_reason||''};
 }
 function fixTerms(silent){const gl=glossaryOf(M);if(!gl.length)return 0;const r=applyAliases(M.transcript,gl);if(r.n){if(!M.raw)M.raw=M.transcript;M.transcript=r.txt}if(!silent){toast(r.n?`已改正 ${r.n} 處專有名詞`:'沒有找到需要改正的名詞');force=true;render()}return r.n}
-const memberList=()=>active().map(m=>uname(m.id)+(udepts(m.id).length?'（'+udepts(m.id).map(x=>dn(x.dept)+DROLE[x.role]).join('、')+'）':'')).join('；');
+const memberList=()=>active().map(m=>uname(m.id)+(udepts(m.id).length?'（'+udepts(m.id).map(x=>dn(x.dept)+rname(x.role)).join('、')+'）':'')).join('；');
 async function aiCorrect(){if(!M.transcript.trim()){toast('請先錄音或貼上逐字稿');return}
  fixTerms(true);const gl=glossaryOf(M),s=sr(M.series);M.busy='correct';force=true;render();
  try{const out=await callAI('correct',`你是會議逐字稿校對員。依照專有名詞表、成員名單與會議背景，修正語音辨識造成的錯字、同音字與專有名詞（分店名、人名、產品名）。
@@ -749,7 +769,7 @@ async function mentionTask(taskId,meetingId,note){
  const {error}=await sb.rpc('mention_task',{p_task:taskId,p_meeting:meetingId,p_note:note||''});if(error)toast('延續議題記錄失敗：'+error.message);
 }
 async function saveMeeting(mode){const r=M.result;if(!r)return;if(!M.title.trim())M.title=(sr(M.series)||{}).name||`${dn(M.dept)||''}會議（${M.date}）`;
- const confirmIt=mode==='confirm'&&canEdit(M.dept),id=M.id||nid(),items=r.items.map(x=>({...x}));
+ const confirmIt=mode==='confirm'&&can('confirm_meetings',M.dept),id=M.id||nid(),items=r.items.map(x=>({...x}));
  const base={id,title:M.title.trim(),dept:M.dept,project:M.project,date:M.date,people:M.people,summary:r.summary||'',decisions:r.decisions||[],risks:r.risks||[],transcript:M.transcript,raw:M.raw||'',series:M.series,status:confirmIt?'confirmed':'draft',items};
  await put('meetings',base);
  if(confirmIt){const p=pj(M.project);let nN=0,nM=0;
@@ -759,12 +779,12 @@ async function saveMeeting(mode){const r=M.result;if(!r)return;if(!M.title.trim(
   }
   await put('meetings',{...base,items});if(live)await loadAll();
   toast(`已建立 ${nN} 項任務、記錄 ${nM} 項延續議題`)}
- else toast(canEdit(M.dept)?'已存成草稿':'已送交主管確認');
+ else toast(can('confirm_meetings',M.dept)?'已存成草稿':'已送交主管確認');
  M=null;location.hash='#meeting-'+id}
 
 /* ---------- AI 分析（Beta） ---------- */
 const PRESETS=['哪個部門逾期任務最多？可能原因？','用三段話摘要本週各部門的工作重點','哪些專案有延誤風險？建議怎麼處理？','誰的工作量最重？需要重新分配嗎？','產生一份給總經理的週報'];
-function vInsight(){if(me.role==='member')return '<p class="note">AI 分析僅開放給管理者與部門主管。</p>';
+function vInsight(){if(!canAny('use_ai_insight'))return '<p class="note">AI 分析僅開放給管理者與部門主管。</p>';
  return `<header class="hd"><div><h1>AI 分析 <span class="beta">BETA</span></h1><p class="mut small">範圍：${h(scopeLabel())} · ${vis('tasks').length} 項任務、${vis('projects').length} 個專案</p></div></header>
  <form data-form="ask" style="display:grid;gap:10px;max-width:780px"><textarea id="qq" rows="3" placeholder="例：研發部這兩週卡在哪裡？">${h(Q.q)}</textarea><div class="acts"><button class="pri" ${Q.busy?'disabled':''}>${I.ai}${Q.busy?'分析中…':'分析'}</button>${Q.a?'<button type="button" data-act="copyAns">複製</button><button type="button" data-act="emailAns">'+I.mail+'寄出</button>':''}</div></form>
  <div class="chips">${PRESETS.map((p,i)=>`<button data-act="preset" data-id="${i}">${p}</button>`).join('')}</div><div class="ans card" id="ans">${Q.a?mdl(Q.a):'<p class="mut">AI 只會讀取你權限範圍內的專案、任務與會議摘要。尚未部署 AI 功能時會以統計數字回答。</p>'}</div>`}
@@ -776,13 +796,23 @@ async function ask(q){q=(q||'').trim();if(!q)return;Q.q=q;Q.busy=true;Q.a='';for
  catch(e){Q.a=(e.code==='offline'?'':'AI 無法使用（'+(e.message||'尚未部署')+'）。\n\n')+offline()}Q.busy=false;force=true;render()}
 
 /* ---------- 權限與設定 ---------- */
+const LL={map:null,loading:false};
+function loadLogins(){if(!live||LL.loading)return;LL.loading=true;sb.rpc('admin_last_logins').then(({data,error})=>{LL.map={};if(!error)(data||[]).forEach(r=>{LL.map[r.id]=r.last_sign_in_at})}).finally(()=>{LL.loading=false;if(view==='admin'&&!$('#modal').innerHTML){force=true;render()}})}
+const ago=t=>{if(!t)return '從未登入';const d=(Date.now()-Date.parse(t))/1000;if(d<3600)return Math.max(1,Math.round(d/60))+' 分鐘前';if(d<86400)return Math.round(d/3600)+' 小時前';if(d<86400*30)return Math.round(d/86400)+' 天前';return String(t).slice(0,10)};
+const mstate=m=>m.role==='pending'?'pending':m.locked?'locked':'active';
 function vAdmin(){
- const c=cfg(),pend=S.members.filter(m=>m.role==='pending'),act=S.members.filter(m=>m.role!=='pending');
- const mat=[['檢視資料','全公司','所屬的每個部門','所屬的每個部門＋指派給自己'],['建立／編輯專案、區段','✓','擔任主管的部門','—'],['建立／編輯任務、改派','✓','擔任主管的部門','自己負責的'],['交接任務','✓','擔任主管的部門','自己負責的'],['留言','✓','✓','✓'],['AI 分析（Beta）','全公司','本部門','—'],['部門、成員、系統設定','✓','—','—']];
- const mrow=m=>{const ds=udepts(m.id);return `<tr><td><span class="as">${av(uname(m.id))}${h(uname(m.id))}</span><div class="mut small">${h(m.email)}</div></td><td>${h(SYS[m.role]||m.role)}</td><td><div class="dchips">${m.role==='admin'?'<span class="mut small">全公司</span>':ds.map(x=>`<span class="chip" style="--c:${x.role==='manager'?'#8d84e8':'#c7c4c4'}">${h(dn(x.dept))}・${DROLE[x.role]}</span>`).join('')||'<span class="mut small">未分派部門</span>'}</div></td><td><button class="small${m.role==='pending'?' pri':''}" data-act="editMember" data-id="${h(m.id)}">${m.role==='pending'?'核准':'編輯'}</button></td></tr>`};
- return `<header class="hd"><div><h1>權限與設定</h1><p class="mut small">部門、成員角色、登入網域與模組</p></div></header>
- ${pend.length?`<section class="card" style="margin-bottom:18px;border-color:var(--warn)"><h2 style="margin-bottom:8px">待核准（${pend.length}）</h2><p class="mut small">新註冊的帳號。確認是公司同事後，設定角色與部門即可開通。</p><table class="stack"><thead><tr><th>帳號</th><th>系統角色</th><th>部門・職務</th><th></th></tr></thead><tbody>${pend.map(mrow).join('')}</tbody></table></section>`:''}
- <div class="cards"><section class="card"><h2 style="margin-bottom:8px">部門</h2>${S.depts.map(d=>`<div class="tr" style="grid-template-columns:minmax(0,1fr) auto auto;cursor:default"><b style="font-weight:500">${h(d.name)}</b><span class="mut small">${S.dmembers.filter(x=>x.dept===d.id).length} 人 · ${S.projects.filter(p=>p.dept===d.id).length} 專案</span><button class="ghost small" data-act="delDept" data-id="${h(d.id)}">刪除</button></div>`).join('')||'<p class="mut small">尚未建立部門</p>'}
+ const c=cfg(),pend=S.members.filter(m=>m.role==='pending'),act=S.members.filter(m=>m.role!=='pending').sort((a,b)=>uname(a.id).localeCompare(uname(b.id),'zh-Hant'));
+ if(live&&LL.map===null)loadLogins();
+ const mrow=m=>{const ds=udepts(m.id),st=mstate(m);return `<tr data-ms="${h([uname(m.id),m.username,m.email,m.title].join(' ').toLowerCase())}" data-st="${st}"><td><span class="as">${av(uname(m.id))}<span><b style="font-weight:500">${h(uname(m.id))}</b>${m.username?` <span class="mut small">@${h(m.username)}</span>`:''}<div class="mut small">${h(m.email)}</div></span></span></td><td>${h(m.title||'—')}</td><td>${h(SYS[m.role]||m.role)}${st==='locked'?' <span class="chip" style="--c:#e8897e">停用</span>':''}</td><td><div class="dchips">${m.role==='admin'?'<span class="mut small">全公司</span>':ds.map(x=>`<span class="chip" style="--c:${rhas(x.role,'edit_tasks')?'#8d84e8':'#c7c4c4'}">${h(dn(x.dept))}・${h(rname(x.role))}</span>`).join('')||'<span class="mut small">未分派部門</span>'}</div></td><td class="mut small">${live?(LL.map?ago(LL.map[m.id]):'…'):'—'}</td><td><button class="small${m.role==='pending'?' pri':''}" data-act="editMember" data-id="${h(m.id)}">${m.role==='pending'?'核准':'編輯'}</button></td></tr>`};
+ const head='<thead><tr><th>成員</th><th>職稱</th><th>系統角色</th><th>部門・角色</th><th>最後登入</th><th></th></tr></thead>';
+ return `<header class="hd"><div><h1>權限與設定</h1><p class="mut small">成員、角色權限、部門、登入與 AI 設定</p></div></header>
+ ${pend.length?`<section class="card" style="margin-bottom:18px;border-color:var(--warn)"><h2 style="margin-bottom:8px">待核准（${pend.length}）</h2><p class="mut small">新註冊的帳號。確認是公司同事後，設定顯示名稱、部門與角色即可開通。</p><table class="stack">${head}<tbody>${pend.map(mrow).join('')}</tbody></table></section>`:''}
+ <section class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2>成員（${act.length}）</h2>
+ <div class="acts"><input data-msearch type="search" placeholder="搜尋姓名、帳號、Email、職稱" style="width:240px"><select data-mstatus style="width:auto"><option value="">全部狀態</option><option value="active">啟用中</option><option value="locked">已停用</option></select></div></div>
+ <p class="mut small">一個人可以屬於多個部門，並在每個部門擔任不同角色。角色能做什麼由下方「角色與權限」決定。</p>
+ <table class="stack" id="mtable">${head}<tbody>${act.map(mrow).join('')}</tbody></table><p class="mut small" id="mnone" style="display:none">沒有符合的成員</p></section>
+ ${vRoles()}
+ <div class="cards" style="margin-top:18px"><section class="card"><h2 style="margin-bottom:8px">部門</h2>${S.depts.map(d=>`<div class="tr" style="grid-template-columns:minmax(0,1fr) auto auto;cursor:default"><b style="font-weight:500">${h(d.name)}</b><span class="mut small">${S.dmembers.filter(x=>x.dept===d.id).length} 人 · ${S.projects.filter(p=>p.dept===d.id).length} 專案</span><button class="ghost small" data-act="delDept" data-id="${h(d.id)}">刪除</button></div>`).join('')||'<p class="mut small">尚未建立部門</p>'}
  <form data-form="dept" class="acts" style="margin-top:10px"><input name="name" placeholder="新部門名稱" required style="flex:1"><button class="pri">新增</button></form></section>
  <form class="card" data-form="settings" style="display:grid;gap:12px;align-content:start"><h2>登入與模組</h2>
  <label>公司 Email 網域（多個以逗號分隔）<input name="domains" value="${h((c.allowed_domains||[]).join(', '))}" placeholder="yourcompany.com.tw"></label>
@@ -791,11 +821,24 @@ function vAdmin(){
  <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="beta" ${c.beta?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">顯示 AI 工具（會議記錄、AI 分析，Beta）</label>
  <div><button class="pri">儲存設定</button></div></form></div>
  ${vAI()}
- <section class="card" style="margin-top:18px"><h2 style="margin-bottom:8px">成員與角色（${act.length}）</h2><p class="mut small">一個人可以屬於多個部門，並在每個部門分別擔任主管或成員。主管可以管理該部門的專案與任務。</p><table class="stack"><thead><tr><th>成員</th><th>系統角色</th><th>部門・職務</th><th></th></tr></thead><tbody>${act.map(mrow).join('')}</tbody></table></section>
- <section class="card" style="margin-top:18px"><h2 style="margin-bottom:8px">角色權限</h2><table class="stack"><thead><tr><th>功能</th><th>管理者</th><th>部門主管</th><th>部門成員</th></tr></thead><tbody>${mat.map(r=>`<tr>${r.map((x,i)=>`<td>${i?x:`<b style="font-weight:500">${x}</b>`}</td>`).join('')}</tr>`).join('')}</tbody></table><p class="mut small">以上權限同時由資料庫規則（RLS）強制執行，就算有人改了網頁程式也拿不到權限外的資料。</p></section>
  <section class="card" style="margin-top:18px"><h2 style="margin-bottom:8px">資料</h2><div class="acts"><button data-act="seed">載入示範專案</button><button class="ghost danger" data-act="clearAll">清除全部專案與任務</button></div></section>`;
 }
-
+function vRoles(){
+ const R=S.roles,cnt=id=>S.dmembers.filter(x=>x.role===id).length;
+ return `<section class="card"><h2 style="margin-bottom:6px">角色與權限</h2><p class="mut small">勾選每個角色可以做的事（參考 Redmine 的角色權限表）。成員在各部門被指定的角色，決定他在該部門的權限；管理者不受角色限制。所有權限同時由資料庫規則強制執行。</p>
+ <form data-form="roles"><div class="tblwrap"><table class="perm"><thead><tr><th>權限</th>${R.map(r=>`<th><input name="n|${h(r.id)}" value="${h(r.name)}" maxlength="40" aria-label="角色名稱"></th>`).join('')}</tr></thead><tbody>
+ ${PERMS.map(([g,ps])=>`<tr class="pgrp"><td colspan="${R.length+1}">${g}</td></tr>`+ps.map(([k,l])=>`<tr><td>${l}</td>${R.map(r=>`<td><input type="checkbox" name="p|${h(r.id)}|${k}" ${r.permissions.includes(k)?'checked':''} aria-label="${h(r.name)}：${l}"></td>`).join('')}</tr>`).join('')).join('')}
+ <tr class="pfoot"><td class="mut small">使用中</td>${R.map(r=>{const n=cnt(r.id);return `<td class="mut small">${n} 人${!r.builtin&&!n?`<br><button type="button" class="ghost small danger" data-act="delRole" data-id="${h(r.id)}">刪除</button>`:''}</td>`}).join('')}</tr>
+ </tbody></table></div><div class="acts" style="margin-top:10px"><button class="pri">儲存角色權限</button></div></form>
+ <form data-form="role-new" class="acts" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)"><input name="name" placeholder="新角色名稱，例如：專案經理、店長" required maxlength="40" style="flex:1;min-width:180px"><select name="copy" style="width:auto"><option value="">空白權限</option>${R.map(r=>`<option value="${h(r.id)}">複製「${h(r.name)}」的權限</option>`).join('')}</select><button>新增角色</button></form></section>`;
+}
+function accountModal(){const m=mem(me.id)||{};
+ modal(`<form class="mbox" data-form="account"><h2>我的帳號</h2>
+ <label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.name||'')}"></label>
+ <label>帳號（可用來登入，英文小寫、數字與 . _ -）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="例：xiaoming.wang"></label>
+ <label>Email<input value="${h(m.email||me.email||'')}" disabled></label>
+ <div class="fs"><label>職稱<input name="title" maxlength="60" value="${h(m.title||'')}"></label><label>電話／分機<input name="phone" maxlength="40" value="${h(m.phone||'')}"></label></div>
+ <div class="acts"><button class="pri">儲存</button>${live?'<button type="button" data-act="pwModal">修改密碼</button>':''}<button type="button" data-act="close">取消</button></div></form>`)}
 /* ---------- Email ---------- */
 const emailsFor=ids=>ids.map(i=>(mem(i)||{}).email).filter(Boolean).join(', ');
 function emailModal(sub,body,to){modal(`<div class="mbox"><h2>寄送 Email</h2><label>收件人<input id="em-to" value="${h(to)}" placeholder="name@company.com"></label><label>主旨<input id="em-sub" value="${h(sub)}"></label><label>內容<textarea id="em-body" rows="11">${h(body)}</textarea></label>
@@ -810,25 +853,29 @@ function mailMeeting(id){const m=S.meetings.find(x=>x.id===id),ts=S.tasks.filter
 function modal(html){$('#modal').innerHTML=`<div class="mbg" data-act="closebg">${html}</div>`;const f=$('#modal input:not([type=radio]):not([type=hidden]),#modal textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
 const closeM=()=>{$('#modal').innerHTML='';if(pending){pending=false;render()}};
 function confirmM(msg,fn){confirmM.fn=fn;modal(`<div class="mbox"><h2>${h(msg)}</h2><div class="acts"><button class="pri" data-act="ok">確定</button><button data-act="close">取消</button></div></div>`)}
-function projectForm(id){const p=pj(id)||{name:'',dept:(S.depts.find(d=>canEdit(d.id))||{}).id,status:'進行中',start:today(),due:addD(30),desc:'',color:PCOL[Math.floor(Math.random()*PCOL.length)],owner:me.id};
- if(!id&&!S.depts.some(d=>canEdit(d.id))){toast('請先在「權限與設定」建立部門');return}
+function projectForm(id){const p=pj(id)||{name:'',dept:(deptsWith('add_project')[0]||{}).id,status:'進行中',start:today(),due:addD(30),desc:'',color:PCOL[Math.floor(Math.random()*PCOL.length)],owner:me.id};
+ if(!id&&!deptsWith('add_project').length){toast(S.depts.length?'你沒有新增專案的權限':'請先在「權限與設定」建立部門');return}
  modal(`<form class="mbox" data-form="project" data-id="${h(id||'')}"><h2>${id?'編輯專案':'建立專案'}</h2><label>專案名稱<input name="name" required maxlength="120" value="${h(p.name)}"></label>
- <div class="fs"><label>部門<select name="dept">${deptOpts(p.dept,true)}</select></label><label>負責人<select name="owner">${memOpts(p.owner,true)}</select></label><label>開始日<input type="date" name="start" value="${h(p.start||'')}" required></label><label>結束日<input type="date" name="due" value="${h(p.due||'')}" required></label><label class="w">階段<select name="status">${PST.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></label></div>
+ <div class="fs"><label>部門<select name="dept">${deptOpts(p.dept,id?'edit_project':'add_project')}</select></label><label>負責人<select name="owner">${memOpts(p.owner,true)}</select></label><label>開始日<input type="date" name="start" value="${h(p.start||'')}" required></label><label>結束日<input type="date" name="due" value="${h(p.due||'')}" required></label><label class="w">階段<select name="status">${PST.map(s=>`<option${s===p.status?' selected':''}>${s}</option>`).join('')}</select></label></div>
  ${id?'':`<label>範本（預設區段）<select name="tpl">${Object.entries(TPL).map(([k,v])=>`<option value="${k}">${k}：${v.join('、')}</option>`).join('')}</select></label>`}
  <label>顏色<div class="swatch">${PCOL.map(c=>`<label><input type="radio" name="color" value="${c}"${c===p.color?' checked':''}><span style="--c:${c}"></span></label>`).join('')}</div></label>
  <label>說明<textarea name="desc" rows="2">${h(p.desc)}</textarea></label>
- <div class="acts"><button class="pri">${id?'儲存':'建立專案'}</button><button type="button" data-act="close">取消</button>${id?`<button type="button" class="ghost danger" data-act="delProject" data-id="${h(id)}">刪除專案</button>`:''}</div></form>`)}
-function taskForm(proj){const ps=vis('projects').filter(x=>canEdit(x.dept)),mgr=me.role!=='member';
+ <div class="acts"><button class="pri">${id?'儲存':'建立專案'}</button><button type="button" data-act="close">取消</button>${id&&can('delete_project',p.dept)?`<button type="button" class="ghost danger" data-act="delProject" data-id="${h(id)}">刪除專案</button>`:''}</div></form>`)}
+function taskForm(proj){const ps=vis('projects').filter(x=>can('add_task',x.dept)),mgr=canAny('add_task');
  modal(`<form class="mbox" data-form="task"><h2>新增任務</h2><label>任務名稱<input name="title" required maxlength="500"></label>
  <div class="fs"><label class="w">專案<select name="project">${!mgr||!ps.length?'<option value="">（無，個人任務）</option>':''}${ps.map(x=>`<option value="${h(x.id)}"${x.id===proj?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
  ${!mgr&&me.depts.length>1?`<label class="w">部門<select name="dept">${deptOpts(me.dept,false,true)}</select></label>`:''}<label>負責人<select name="assignee" ${mgr?'':'disabled'}>${mgr?memOpts(proj?'':me.id,true):`<option value="${h(me.id)}">${h(me.name)}</option>`}</select></label><label>截止日<input type="date" name="due" value="${addD(7)}"></label><label>優先<select name="priority"><option value="">—</option><option>高</option><option selected>中</option><option>低</option></select></label></div>
  <div class="acts"><button class="pri">建立任務</button><button type="button" data-act="close">取消</button></div></form>`)}
-function memberForm(uid){const m=mem(uid),ds=udepts(uid);
- modal(`<form class="mbox" data-form="member" data-id="${h(uid)}"><h2>${m.role==='pending'?'核准帳號':'編輯成員'}</h2><div class="as">${av(uname(uid))}<b>${h(uname(uid))}</b><span class="mut small">${h(m.email)}</span></div>
- <label>系統角色<select name="role">${Object.entries(SYS).map(([k,v])=>`<option value="${k}"${(m.role===k||(m.role==='pending'&&k==='member'))?' selected':''}>${v}</option>`).join('')}</select></label>
- <p class="mut small" style="margin:0">管理者可看全公司並管理所有設定；一般成員依下方部門與職務決定權限。</p>
- <div><h3 style="margin-bottom:6px">部門與職務</h3>${S.depts.map(d=>{const x=ds.find(y=>y.dept===d.id);return `<div class="drow"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;flex:1"><input type="checkbox" name="d_${h(d.id)}" ${x?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">${h(d.name)}</label><select name="r_${h(d.id)}" style="width:auto">${Object.entries(DROLE).map(([k,v])=>`<option value="${k}"${(x?x.role:'member')===k?' selected':''}>${v}</option>`).join('')}</select></div>`}).join('')||'<p class="mut small">請先建立部門</p>'}</div>
- <div class="acts"><button class="pri">${m.role==='pending'?'核准並儲存':'儲存'}</button><button type="button" data-act="close">取消</button>${uid!==me.id?`<button type="button" class="ghost danger" data-act="delMember" data-id="${h(uid)}">移除帳號資料</button>`:''}</div></form>`)}
+function memberForm(uid){const m=mem(uid),ds=udepts(uid),self=uid===me.id;
+ modal(`<form class="mbox wide" data-form="member" data-id="${h(uid)}"><h2>${m.role==='pending'?'核准帳號':'編輯成員'}</h2>
+ <div class="fs"><label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.name||'')}"></label><label>帳號（登入用）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="例：xiaoming.wang"></label>
+ <label class="w">Email<input value="${h(m.email)}" disabled></label>
+ <label>職稱<input name="title" maxlength="60" value="${h(m.title||'')}"></label><label>電話／分機<input name="phone" maxlength="40" value="${h(m.phone||'')}"></label>
+ <label>系統角色<select name="role" ${self?'disabled':''}>${Object.entries(SYS).map(([k,v])=>`<option value="${k}"${(m.role===k||(m.role==='pending'&&k==='member'))?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;align-self:end;min-height:40px"><input type="checkbox" name="locked" ${m.locked?'checked':''} ${self?'disabled':''} style="width:18px;min-height:18px;accent-color:var(--bad)">停用帳號（無法登入與查看資料）</label></div>
+ ${self?'<p class="mut small" style="margin:0">不能變更自己的系統角色或停用自己。</p>':'<p class="mut small" style="margin:0">管理者可看全公司並管理所有設定；一般成員依下方部門與角色決定權限。</p>'}
+ <div><h3 style="margin-bottom:6px">部門與角色</h3>${S.depts.map(d=>{const x=ds.find(y=>y.dept===d.id);return `<div class="drow"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;flex:1"><input type="checkbox" name="d_${h(d.id)}" ${x?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">${h(d.name)}</label><select name="r_${h(d.id)}" style="width:auto">${S.roles.map(r=>`<option value="${h(r.id)}"${(x?x.role:'member')===r.id?' selected':''}>${h(r.name)}</option>`).join('')}</select></div>`}).join('')||'<p class="mut small">請先建立部門</p>'}</div>
+ <div class="acts"><button class="pri">${m.role==='pending'?'核准並儲存':'儲存'}</button><button type="button" data-act="close">取消</button>${!self?`<button type="button" class="ghost danger" data-act="delMember" data-id="${h(uid)}">移除帳號資料</button>`:''}</div></form>`)}
 function handoffForm(id){const t=S.tasks.find(x=>x.id===id);
  modal(`<form class="mbox" data-form="handoff" data-id="${h(id)}"><h2>交接任務</h2><p class="mut small">${h(t.title)}｜目前負責人：${h(uname(t.assignee)||'未指派')}</p>
  <label>交給<select name="to" required>${active().filter(m=>m.id!==t.assignee).map(m=>`<option value="${h(m.id)}">${h(uname(m.id))}</option>`).join('')}</select></label>
@@ -837,7 +884,7 @@ function handoffForm(id){const t=S.tasks.find(x=>x.id===id);
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="notify" checked style="width:18px;min-height:18px;accent-color:var(--acc)">交接後開啟通知信</label>
  <div class="acts"><button class="pri">確認交接</button><button type="button" data-act="close">取消</button></div></form>`)}
 function statusForm(id){modal(`<form class="mbox" data-form="status" data-id="${h(id)}"><h2>更新專案狀態</h2><div class="acts">${Object.entries(HL).map(([k,[n,c]],i)=>`<label style="display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="radio" name="state" value="${k}" ${i===0?'checked':''} style="width:auto;min-height:auto;accent-color:${c}"><span class="chip" style="--c:${c}">${n}</span></label>`).join('')}</div><label>摘要<textarea name="note" rows="4" required placeholder="本週進展、風險、需要的協助…"></textarea></label><div class="acts"><button class="pri">發布</button><button type="button" data-act="close">取消</button></div></form>`)}
-function quick(){modal(`<div class="mbox"><h2>新增</h2><div class="acts"><button class="pri" data-act="newTask">${I.check}任務</button>${me.role!=='member'?`<button data-act="newProject">${I.list}專案</button>`:''}${cfg().beta?`<a class="btn" href="#meeting-new" data-act="close">${I.meet}會議記錄</a>`:''}</div></div>`)}
+function quick(){modal(`<div class="mbox"><h2>新增</h2><div class="acts"><button class="pri" data-act="newTask">${I.check}任務</button>${canAny('add_project')?`<button data-act="newProject">${I.list}專案</button>`:''}${cfg().beta?`<a class="btn" href="#meeting-new" data-act="close">${I.meet}會議記錄</a>`:''}</div></div>`)}
 const blankT=o=>({id:nid(),title:'',assignee:'',due:'',start:today(),priority:'',done:false,doneAt:'',desc:'',subtasks:[],meeting:'',project:'',section:'',dept:'',progress:0,stages:[],handoffs:[],series:'',needsAssign:false,mentions:[],...o});
 
 /* ---------- 語音轉文字（瀏覽器內建，Chrome / Edge） ---------- */
@@ -855,7 +902,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').inne
  const t=e.target;if(e.key!=='Enter'||e.isComposing)return;
  if(t.dataset.add){e.preventDefault();const v=t.value.trim();if(!v)return;
   if(t.dataset.add==='mine')put('tasks',blankT({title:v,assignee:me.id,due:t.dataset.due||'',dept:me.dept}));
-  else{const p=pj(PID);put('tasks',blankT({title:v,project:p.id,dept:p.dept,section:t.dataset.add,assignee:me.role==='member'?me.id:''}))}
+  else{const p=pj(PID);put('tasks',blankT({title:v,project:p.id,dept:p.dept,section:t.dataset.add,assignee:can('add_task',p.dept)?'':me.id}))}
   t.value='';force=true;render();const n=document.querySelector(`[data-add="${t.dataset.add}"]`);if(n)n.focus()}
  if(t.dataset.addsec){e.preventDefault();const v=t.value.trim();if(!v)return;const p=pj(PID);put('projects',{...p,sections:[...p.sections,{id:'s'+sid(),name:v}]});force=true;render()}
  if(t.dataset.addsub){e.preventDefault();const v=t.value.trim();if(!v)return;const tk=S.tasks.find(x=>x.id===OT);upT(tk,{subtasks:[...tk.subtasks,{id:sid(),t:v,done:false}]});force=true;render();const n=$('[data-addsub]');if(n)n.focus()}
@@ -887,6 +934,8 @@ document.addEventListener('click',e=>{
  delProject:()=>confirmM('刪除此專案？（任務會保留為個人任務）',()=>{del('projects',id);location.hash='#portfolio'}),
  delMeeting:()=>confirmM('刪除這場會議？（任務會保留）',()=>{del('meetings',id);location.hash='#meetings'}),
  delDept:()=>confirmM('刪除此部門？',()=>del('depts',id)),
+ delRole:()=>{const r=roleOf(id);if(!r)return;if(S.dmembers.some(x=>x.role===id)){toast('還有成員使用這個角色，請先改成其他角色');return}confirmM(`刪除角色「${r.name}」？`,()=>del('roles',id))},
+ account:accountModal,
  delMember:()=>confirmM('移除這個帳號的成員資料？（登入帳號需到 Supabase 後台刪除）',()=>{closeM();S.dmembers=S.dmembers.filter(x=>x.user!==id);del('members',id)}),
  mic:micToggle,import:()=>$('#fileIn').click(),
  sampleTr:()=>{M.transcript=SAMPLE_TR;if(!M.series&&sr('s1')){M.series='s1';M.dept='d2'}M.title=M.title||'研發部週會';M.people=M.people||'王大明、張小華、林工程師';force=true;render()},
@@ -925,7 +974,8 @@ async function seed(){
 async function clearAll(){if(!live){S={...S,projects:[],tasks:[],meetings:[],comments:[],depts:[]};saveLocal();force=true;render();return}
  for(const t of ['comments','tasks','meetings','meeting_series','projects','depts']){const {error}=await sb.from(t).delete().not('id','is',null);if(error){toast('清除失敗：'+error.message);break}}await loadAll()}
 
-document.addEventListener('input',e=>{const t=e.target;
+function filterMembers(){const q=(($('[data-msearch]')||{}).value||'').trim().toLowerCase(),st=($('[data-mstatus]')||{}).value||'';let n=0;document.querySelectorAll('#mtable tbody tr').forEach(r=>{const ok=(!q||r.dataset.ms.includes(q))&&(!st||r.dataset.st===st);r.style.display=ok?'':'none';if(ok)n++});const z=$('#mnone');if(z)z.style.display=n?'none':''}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.msearch!==undefined){filterMembers();return}
  if(t.dataset.m&&M)M[t.dataset.m]=t.value;
  if(t.dataset.r&&M&&M.result)M.result[t.dataset.r]=t.value;
  if(t.dataset.t!==undefined&&M&&M.result){const x=M.result.items[+t.dataset.t];if(x){x[t.dataset.k]=t.value;if(t.dataset.k==='assignee')x.needs=false}}
@@ -936,6 +986,7 @@ document.addEventListener('input',e=>{const t=e.target;
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='gs')setTimeout(()=>{const s=$('#sr');if(s)s.innerHTML=''},200)});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
+ if(t.dataset.mstatus!==undefined){filterMembers();return}
  if(t.dataset.aip){const m=t.parentElement.querySelector('input');if(m){m.setAttribute('list','ml_'+(t.value||'none'));m.placeholder=t.value&&AIP[t.value].def?AIP[t.value].def:'模型名稱（可按「載入模型」挑選）';if(!t.value)m.value=''}return}
  if(t.dataset.f){const tk=S.tasks.find(x=>x.id===OT);const k=t.dataset.f,v=t.value;if(k==='title'&&!v.trim())return;const o={[k]:v};if(k==='assignee')o.needsAssign=false;if(k==='project'){const p=pj(v);o.dept=p?p.dept:tk.dept;o.section=p?p.sections[0].id:''}if(t.tagName==='SELECT')t.blur();upT(tk,o)}
  if(t.dataset.sub){const tk=S.tasks.find(x=>x.id===OT);upT(tk,{subtasks:tk.subtasks.map(s=>s.id===t.dataset.sub?{...s,done:t.checked}:s)})}
@@ -949,7 +1000,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
  if(c==='preview'){const r=t.value;preview=r!=='admin';
   if(!live){const m=mem(PERSONA[r]);me.id=m.id;me.name=m.name;preview=false;whoami()}
   else if(r==='admin'){preview=false;whoami()}
-  else{const d=(udepts(me.id)[0]||{}).dept||(S.depts[0]||{}).id||'';me.role=r;me.depts=d?[d]:[];me.mgr=r==='manager'&&d?[d]:[];me.dept=d}
+  else{const d=(udepts(me.id)[0]||{}).dept||(S.depts[0]||{}).id||'';me.role=r;me.depts=d?[d]:[];me.perm=d?{[d]:((roleOf(r)||{}).permissions||[]).slice()}:{};me.mgr=r==='manager'&&d?[d]:[];me.dept=d}
   t.blur();force=true;render()}
  if(t.dataset.prog){const tk=S.tasks.find(x=>x.id===OT);t.blur();applyProgress(tk,+t.value)}
 });
@@ -957,9 +1008,11 @@ $('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.form,v=Object.fromEntries(new FormData(f));
  const busy=(t)=>{const b=f.querySelector('button.pri');if(b){b.disabled=!!t;if(t){b.dataset.t=b.textContent;b.textContent=t}else if(b.dataset.t)b.textContent=b.dataset.t}};
  const redirect=location.origin+location.pathname;
- if(k==='login'){authEmail=v.email.trim().toLowerCase();busy('登入中…');const {error}=await sb.auth.signInWithPassword({email:authEmail,password:v.password});if(error){busy();loginView(AUTH_ERR(error.message))}return}
- if(k==='signup'){authEmail=v.email.trim().toLowerCase();if(v.password!==v.password2){loginView('兩次輸入的密碼不一致。');return}busy('註冊中…');
-  const {data,error}=await sb.auth.signUp({email:authEmail,password:v.password,options:{data:{full_name:v.name.trim()},emailRedirectTo:redirect}});
+ if(k==='login'){authEmail=v.email.trim().toLowerCase();busy('登入中…');let em=authEmail;
+  if(!em.includes('@')){const {data,error:e0}=await sb.rpc('login_email',{p_login:em});if(e0||!data){busy();loginView('帳號或密碼錯誤。若剛註冊，請確認已被管理者核准，或改用 Email 登入。');return}em=data}
+  const {error}=await sb.auth.signInWithPassword({email:em,password:v.password});if(error){busy();loginView(AUTH_ERR(error.message))}return}
+ if(k==='signup'){authEmail=v.email.trim().toLowerCase();const un=(v.username||'').trim().toLowerCase();if(v.password!==v.password2){loginView('兩次輸入的密碼不一致。');return}if(un&&!UNRE.test(un)){loginView('帳號只能用英文小寫、數字與 . _ -，2 到 32 個字元。');return}busy('註冊中…');
+  const {data,error}=await sb.auth.signUp({email:authEmail,password:v.password,options:{data:{full_name:v.name.trim(),username:un},emailRedirectTo:redirect}});
   if(error){loginView(AUTH_ERR(error.message));return}
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){authMode='login';loginView('這個 Email 已經註冊過，請直接登入。');return}
   if(!data.session){authMode='sent';loginView(`驗證信已寄到 ${authEmail}，點信中的連結完成註冊後即可用帳密登入。`,true)}return}
@@ -971,9 +1024,21 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(k==='project'&&v.start&&v.due&&v.start>v.due){toast('結束日不能早於開始日');return}
  if(k==='project'){const o=pj(f.dataset.id);if(o)put('projects',{...o,name:v.name.trim(),dept:v.dept,owner:v.owner,status:v.status,start:v.start,due:v.due,color:v.color||o.color,desc:v.desc});
   else{const id=nid();put('projects',{id,name:v.name.trim(),dept:v.dept,owner:v.owner,status:v.status,start:v.start,due:v.due,color:v.color||PCOL[0],desc:v.desc,sections:TPL[v.tpl||'基本'].map((n,i)=>({id:'s'+i,name:n})),updates:[]});ptab='list';location.hash='#project-'+id}closeM()}
- if(k==='task'){const p=pj(v.project);put('tasks',blankT({title:v.title.trim(),project:v.project,dept:p?p.dept:(v.dept||me.dept),section:p?p.sections[0].id:'',assignee:me.role==='member'?me.id:(v.assignee||''),due:v.due,priority:v.priority}));closeM();toast('已建立任務')}
+ if(k==='task'){const p=pj(v.project);put('tasks',blankT({title:v.title.trim(),project:v.project,dept:p?p.dept:(v.dept||me.dept),section:p?p.sections[0].id:'',assignee:can('add_task',p?p.dept:(v.dept||me.dept))?(v.assignee||''):me.id,due:v.due,priority:v.priority}));closeM();toast('已建立任務')}
  if(k==='status'){const p=pj(f.dataset.id);put('projects',{...p,updates:[...(p.updates||[]),{state:v.state,note:v.note.trim(),date:today(),by:me.id}]});closeM();toast('已發布狀態更新')}
- if(k==='member'){const rows=S.depts.filter(d=>v['d_'+d.id]).map(d=>({dept:d.id,role:v['r_'+d.id]||'member'}));closeM();saveMember(f.dataset.id,v.role,rows);return}
+ if(k==='member'){const uid=f.dataset.id,m0=mem(uid),un=(v.username||'').trim().toLowerCase();if(un&&!UNRE.test(un)){toast('帳號只能用英文小寫、數字與 . _ -，2 到 32 個字元');return}
+  if(un&&S.members.some(x=>x.id!==uid&&x.username===un)){toast('這個帳號已經有人使用');return}
+  const rows=S.depts.filter(d=>v['d_'+d.id]).map(d=>({dept:d.id,role:v['r_'+d.id]||'member'}));closeM();
+  saveMember(uid,{role:uid===me.id?m0.role:v.role,name:v.name.trim(),username:un,title:(v.title||'').trim(),phone:(v.phone||'').trim(),locked:uid===me.id?!!m0.locked:!!v.locked},rows);return}
+ if(k==='account'){const un=(v.username||'').trim().toLowerCase();if(un&&!UNRE.test(un)){toast('帳號只能用英文小寫、數字與 . _ -，2 到 32 個字元');return}
+  const o={name:v.name.trim(),username:un,title:(v.title||'').trim(),phone:(v.phone||'').trim()};busy('儲存中…');
+  if(live){const {error}=await sb.rpc('update_my_profile',{p_name:o.name,p_username:un,p_title:o.title,p_phone:o.phone});if(error){busy();toast('儲存失敗：'+error.message);return}}
+  else if(un&&S.members.some(x=>x.id!==me.id&&x.username===un)){busy();toast('這個帳號已經有人使用');return}
+  const m=mem(me.id);if(m)Object.assign(m,o);saveLocal();whoami();closeM();force=true;render();toast('已更新我的帳號');return}
+ if(k==='roles'){const ch=S.roles.map(r=>{const name=(v['n|'+r.id]||'').trim()||r.name,perms=ALLP.filter(x=>v['p|'+r.id+'|'+x]);return {...r,name,permissions:perms}}).filter(r=>{const o=roleOf(r.id);return o.name!==r.name||o.permissions.join()!==r.permissions.join()});
+  if(!ch.length){toast('沒有變更');return}for(const r of ch)await put('roles',r);whoami();force=true;render();toast(`已更新 ${ch.length} 個角色`);return}
+ if(k==='role-new'){const name=v.name.trim();if(!name)return;if(S.roles.some(r=>r.name===name)){toast('已經有同名的角色');return}const src=roleOf(v.copy);
+  await put('roles',{id:'r_'+sid().replace(/[^a-z0-9]/g,'')+sid().replace(/[^a-z0-9]/g,'').slice(0,3),name,position:Math.max(0,...S.roles.map(r=>r.position||0))+10,permissions:src?src.permissions.slice():[],builtin:false});S.roles.sort((a,b)=>(a.position||0)-(b.position||0));force=true;render();toast(`已新增角色「${name}」，請勾選它的權限`);return}
  if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;const ok=await handoff(t,to,v.note.trim(),+v.progress,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務交接】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已交接給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${v.progress}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n交接說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
  if(k==='series'){const d=SD;if(!d.name.trim()){toast('請填寫系列名稱');return}const o={...d,id:d.id||nid(),name:d.name.trim(),glossary:d.glossary.filter(g=>g.term&&g.term.trim())};delete o.bulk;delete o.bulkText;closeM();await put('series',o);SD=null;toast('已儲存會議系列');if(!d.id)location.hash='#series-'+o.id;return}
  if(k==='ai'){const base=(v.custom_base||'').trim().replace(/\/+$/,'');if(base&&!/^https:\/\//.test(base)){toast('自訂服務網址必須以 https:// 開頭');return}
