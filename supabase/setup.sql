@@ -3,9 +3,10 @@
 -- 在 Supabase 後台 → SQL Editor → New query，整份貼上後按 Run（只需執行一次）
 --
 -- ★ 執行前請先修改最下方「初始設定」的兩個值：
---   1. admin_emails    ：你自己登入用的 Google 帳號（會自動成為管理者）
---   2. allowed_domains ：公司 Email 網域（用這個網域登入的人自動成為成員）
---   其他網域的帳號登入後會是「待核准」，看不到任何資料，需管理者核准。
+--   1. admin_emails    ：管理者的 Email（用這個 Email 註冊會自動成為管理者）
+--   2. allowed_domains ：公司 Email 網域
+--   新註冊的帳號預設為「待核准」，看不到任何資料，需管理者核准並分派部門。
+--   設定好寄信伺服器並開啟 Email 驗證後，可在網站「權限與設定」開啟「公司網域自動開通」。
 -- =============================================================
 
 create extension if not exists pgcrypto;
@@ -31,6 +32,7 @@ create table public.app_settings (
   allowed_domains text[] not null default '{}',
   admin_emails text[] not null default '{}',
   beta boolean not null default false,
+  auto_approve_domain boolean not null default false,
   updated_at timestamptz not null default now()
 );
 
@@ -131,7 +133,8 @@ begin
   select * into s from public.app_settings where id = 1;
   r := case
     when lower(new.email) = any (select lower(x) from unnest(coalesce(s.admin_emails, '{}'::text[])) as x) then 'admin'
-    when lower(split_part(new.email, '@', 2)) = any (select lower(x) from unnest(coalesce(s.allowed_domains, '{}'::text[])) as x) then 'member'
+    when coalesce(s.auto_approve_domain, false)
+         and lower(split_part(new.email, '@', 2)) = any (select lower(x) from unnest(coalesce(s.allowed_domains, '{}'::text[])) as x) then 'member'
     else 'pending'
   end;
   insert into public.profiles (id, email, name, role)
