@@ -34,6 +34,7 @@ AI 工具（會議記錄、AI 分析）為 Beta，預設關閉，之後部署 AI
    - `array['you@gmail.com']` → 你自己登入用的 Google 帳號（會自動成為管理者）
 2. Supabase 後台 → **SQL Editor** → **New query**，整份貼上 → **Run**。
 3. 出現 `Success` 即完成。
+4. 再依序執行 `supabase/migrations/` 裡的檔案（例如 `002_multi_dept_progress_handoff.sql`），方法相同。
 
 權限規則摘要：
 - 公司網域登入 → 自動成為「成員」；你的 Email → 「管理者」；其他帳號 → 「待核准」（看不到任何資料）。
