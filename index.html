@@ -340,6 +340,7 @@ let loadTimer=null;
 async function loadAll(){
  const q=t=>sb.from(t).select('*');
  const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings'),q('comments').order('created_at'),q('app_settings'),q('dept_members'),q('meeting_series'),q('roles').order('position')]);
+ if(r[9].error)r[9]={data:[]};/* 尚未執行 005 時改用預設角色 */
  const bad=r.find(x=>x.error);if(bad){toast('讀取失敗：'+bad.error.message);return}
  const [d,pr,p,t,m,c,s,dm,ser,rl]=r.map(x=>x.data||[]);
  S={roles:rl.map(FROM.roles),series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
