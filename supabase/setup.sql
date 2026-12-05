@@ -156,6 +156,15 @@ end $$;
 create trigger projects_touch before update on public.projects for each row execute function public.touch_updated_at();
 create trigger tasks_touch before update on public.tasks for each row execute function public.touch_updated_at();
 
+-- ---------- 開放資料表給已登入的使用者（實際能讀寫哪些列由下方 RLS 決定） ----------
+-- 新版 Supabase 用 SQL 建立的資料表預設不開放，少了這段會出現 permission denied。
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on
+  public.depts, public.profiles, public.app_settings, public.projects,
+  public.meetings, public.tasks, public.comments
+to authenticated;
+grant execute on function public.my_role(), public.my_dept(), public.is_active(), public.can_edit(uuid) to authenticated;
+
 -- ---------- 列層級權限（RLS） ----------
 alter table public.depts enable row level security;
 alter table public.profiles enable row level security;

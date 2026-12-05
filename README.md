@@ -99,7 +99,7 @@ Supabase 後台 → **Authentication** → **URL Configuration**：
 
 1. 打開網址，用你的 Google 帳號登入 → 你會是管理者。
 2. 左側 **權限與設定** → 建立部門（或按「載入示範專案」先試用）。
-3. 請同事打開同一個網址，輸入公司 Email → 收信點連結或輸入驗證碼。
+3. 請同事打開同一個網址，輸入公司 Email → 到信箱點「Log In」連結即可登入（不需要密碼）。
 4. 同事登入後會出現在「成員與角色」，替他們分派**部門**與**角色**（部門主管 / 成員）。
 5. 不是公司網域的帳號會出現在「待核准」，設定角色後就能使用。
 
@@ -152,4 +152,5 @@ AI 金鑰只存在 Supabase 後端，不會出現在 GitHub 或使用者的瀏�
 | 點登入連結顯示失效 | 連結被郵件掃毒先點過，改輸入信中的驗證碼（步驟 3-3） |
 | 「寄信太頻繁」 | 同一個 Email 60 秒內只能寄一次；或調高 Rate Limits |
 | 改了 `index.html` 網站沒更新 | 等 1–2 分鐘，再按 Ctrl+Shift+R 強制重新整理 |
+| 登入後跳出「permission denied」 | 資料表沒有開放給已登入使用者，在 SQL Editor 執行 `setup.sql` 中「開放資料表給已登入的使用者」那段 grant 指令 |
 | 在執行 SQL 前就先登入過，結果不是管理者 | 在 SQL Editor 執行：`update public.profiles set role='admin' where email='你的Email';` |

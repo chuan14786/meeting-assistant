@@ -170,7 +170,7 @@ details summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;alig
 .gbox{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:32px 28px;width:min(420px,100%);display:grid;gap:12px;text-align:center;box-shadow:0 10px 40px rgb(0 0 0/.06)}
 .gbox h1{font-size:22px}.gbox p{margin:0}.gform{display:grid;gap:10px;text-align:left}
 .gor{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px}.gor::before,.gor::after{content:"";flex:1;height:1px;background:var(--line)}
-.gbtn{justify-content:center;min-height:42px}.gerr{background:color-mix(in srgb,var(--bad) 18%,transparent);border-radius:8px;padding:8px 12px;font-size:13px;text-align:left}
+.gbtn{justify-content:center;min-height:42px}.gicon{width:52px;height:52px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;justify-self:center}.gicon svg{width:26px;height:26px}.gsteps{text-align:left;margin:4px 0;padding-left:1.3em;font-size:14px;display:grid;gap:6px}.gerr{background:color-mix(in srgb,var(--bad) 18%,transparent);border-radius:8px;padding:8px 12px;font-size:13px;text-align:left}
 </style>
 <div id="gate"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
@@ -322,13 +322,34 @@ const parseJSON=t=>{const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw {code:'pa
 
 /* ---------- 登入畫面 ---------- */
 function gate(html){const g=$('#gate');g.innerHTML=html?`<div class="gbox"><div class="logo" style="justify-content:center;padding:0 0 6px"><i></i>會議助手</div>${html}</div>`:'';g.classList.toggle('on',!!html)}
+let showCode=false,resendAt=0,resendTimer=null;
+const GOOGLE_SVG='<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
 function loginView(msg){
- gate(`<h1>登入</h1><p class="mut small">請使用公司 Email 登入${CONFIG.COMPANY_DOMAIN?`（@${h(CONFIG.COMPANY_DOMAIN)}）`:''}。</p>
+ const dom=CONFIG.COMPANY_DOMAIN,ext=otpEmail&&dom&&!otpEmail.endsWith('@'+dom.toLowerCase());
+ if(otpEmail){
+  const left=Math.max(0,Math.ceil((resendAt-Date.now())/1000));
+  gate(`<div class="gicon">${I.mail}</div><h1>請到信箱收信</h1>
+  <p>登入連結已寄到<br><b>${h(otpEmail)}</b></p>
+  ${msg?`<p class="gerr">${h(msg)}</p>`:''}
+  <ol class="gsteps"><li>打開這封來自 Supabase Auth 的信（沒看到請找垃圾郵件匣）</li><li>點信中的 <b>Log In</b> 連結，就會直接進入網站</li></ol>
+  <p class="mut small">在其他分頁或手機點連結也可以；這個分頁登入後會自動進入。</p>
+  ${ext?'<p class="mut small">這不是公司網域的信箱，除了管理者以外，登入後需等待管理者核准。</p>':''}
+  ${showCode?`<form data-form="otp" class="gform"><input name="token" inputmode="numeric" autocomplete="one-time-code" placeholder="6 位數驗證碼" required maxlength="10"><button class="pri">驗證並登入</button></form>`:''}
+  <div class="acts" style="justify-content:center"><button data-act="resend" ${left?'disabled':''}>${left?`重新寄送（${left} 秒）`:'重新寄送'}</button><button class="ghost" data-act="otpBack">換一個 Email</button></div>
+  ${showCode?'':'<button class="ghost small" data-act="useCode" style="justify-self:center">信裡有 6 位數驗證碼？</button>'}`);
+  if(left&&!resendTimer)resendTimer=setInterval(()=>{if(Date.now()>=resendAt){clearInterval(resendTimer);resendTimer=null}if(otpEmail&&!$('#gate input[name=token]:focus'))loginView()},1000);
+  return;
+ }
+ gate(`<h1>登入</h1><p class="mut small">輸入公司 Email${dom?`（@${h(dom)}）`:''}，我們會寄一個登入連結給你，不需要密碼。</p>
  ${msg?`<p class="gerr">${h(msg)}</p>`:''}
- ${otpEmail?`<form data-form="otp" class="gform"><p class="small">登入信已寄到 <b>${h(otpEmail)}</b>。點信中的連結，或輸入信裡的 6 位數驗證碼：</p>${CONFIG.COMPANY_DOMAIN&&!otpEmail.endsWith('@'+CONFIG.COMPANY_DOMAIN.toLowerCase())?`<p class="mut small">這不是公司網域的信箱，除了管理者以外，登入後需等待管理者核准。</p>`:''}<input name="token" inputmode="numeric" autocomplete="one-time-code" placeholder="驗證碼" required maxlength="10"><button class="pri">驗證並登入</button><button type="button" class="ghost" data-act="otpBack">換一個 Email</button></form>`
- :`<form data-form="email" class="gform"><input name="email" type="email" autocomplete="email" placeholder="name@${h(CONFIG.COMPANY_DOMAIN||'company.com')}" required><button class="pri">寄送登入信</button></form>
- ${CONFIG.ENABLE_GOOGLE?`<div class="gor"><span>或</span></div><button class="gbtn" data-act="google"><svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>使用 Google 帳號登入</button>`:''}`}
- <p class="mut small" style="margin-top:14px">第一次登入會自動建立帳號。非公司網域的帳號需由管理者核准。</p>`);
+ <form data-form="email" class="gform"><input name="email" type="email" autocomplete="email" placeholder="name@${h(dom||'company.com')}" required><button class="pri">寄送登入連結</button></form>
+ ${CONFIG.ENABLE_GOOGLE?`<div class="gor"><span>或</span></div><button class="gbtn" data-act="google">${GOOGLE_SVG}使用 Google 帳號登入</button>`:''}
+ <p class="mut small" style="margin-top:6px">第一次登入會自動建立帳號。</p>`);
+}
+async function sendLink(em){
+ const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});
+ if(error){const m=error.message||'';return /rate|limit|seconds/i.test(m)?'寄信太頻繁，請稍候一分鐘再試。':/not authorized/i.test(m)?'目前無法寄信到這個信箱（系統寄信服務尚未開放給公司信箱，請聯絡管理者）。':'寄送失敗：'+m}
+ resendAt=Date.now()+60000;return '';
 }
 function pendingView(){gate(`<h1>等待核准</h1><p>你的帳號 <b>${h(me.email)}</b> 已建立，正在等待管理者核准並分派部門。</p><p class="mut small">核准後重新整理此頁即可使用。</p><div class="acts" style="justify-content:center"><button data-act="reload">重新整理</button><button class="ghost" data-act="signout">登出</button></div>`)}
 
@@ -618,7 +639,7 @@ document.addEventListener('click',e=>{
  const A={
  close:closeM,openNav:()=>{$('#side').classList.add('open');$('#scrim').classList.add('on')},closeNav:()=>{$('#side').classList.remove('open');$('#scrim').classList.remove('on')},
  google:()=>sb.auth.signInWithOAuth({provider:'google',options:{redirectTo:location.origin+location.pathname}}),
- otpBack:()=>{otpEmail='';loginView()},reload:()=>location.reload(),
+ otpBack:()=>{otpEmail='';showCode=false;loginView()},useCode:()=>{showCode=true;loginView();const i=$('#gate input[name=token]');if(i)i.focus()},resend:async()=>{el.disabled=true;const err=await sendLink(otpEmail);loginView(err||'');if(!err)toast('已重新寄出登入連結')},reload:()=>location.reload(),
  signout:async()=>{await sb.auth.signOut();location.hash='';location.reload()},
  quick,newTask:()=>taskForm(el.dataset.proj||(view==='project'?PID:'')),newProject:()=>projectForm(),editProject:()=>projectForm(id),statusUpd:()=>statusForm(id),
  goProject:()=>location.hash='#project-'+id,goMeeting:()=>location.hash='#meeting-'+id,
@@ -677,10 +698,9 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
 });
 $('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!M)return;let t=await f.text();t=t.replace(/^WEBVTT.*$/m,'').replace(/^\d+\s*$/gm,'').replace(/^[\d:.,]+\s*-->\s*[\d:.,]+.*$/gm,'').replace(/\n{2,}/g,'\n').trim();M.transcript=(M.transcript?M.transcript+'\n':'')+t;e.target.value='';force=true;render();toast('已匯入逐字稿')});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.form,v=Object.fromEntries(new FormData(f));
- if(k==='email'){const em=v.email.trim().toLowerCase();const b=f.querySelector('button');b.disabled=true;
-  const {error}=await sb.auth.signInWithOtp({email:em,options:{emailRedirectTo:location.origin+location.pathname,shouldCreateUser:true}});b.disabled=false;
-  if(error){loginView(/rate|limit/i.test(error.message)?'寄信太頻繁，請稍候再試。':'寄送失敗：'+error.message);return}otpEmail=em;loginView();return}
- if(k==='otp'){const b=f.querySelector('button');b.disabled=true;const {error}=await sb.auth.verifyOtp({email:otpEmail,token:v.token.trim(),type:'email'});b.disabled=false;if(error)loginView('驗證碼錯誤或已過期，請重新寄送。');return}
+ if(k==='email'){const em=v.email.trim().toLowerCase();const b=f.querySelector('button');b.disabled=true;b.textContent='寄送中…';
+  const err=await sendLink(em);if(err){loginView(err);return}otpEmail=em;showCode=false;loginView();return}
+ if(k==='otp'){const b=f.querySelector('button');b.disabled=true;const {error}=await sb.auth.verifyOtp({email:otpEmail,token:v.token.trim(),type:'email'});b.disabled=false;if(error)loginView('驗證碼錯誤或已過期，請按「重新寄送」。');return}
  if(k==='ask'){ask(Q.q);return}
  if(k==='project'){const o=pj(f.dataset.id);if(o)put('projects',{...o,name:v.name.trim(),dept:v.dept,owner:v.owner,status:v.status,due:v.due,color:v.color||o.color,desc:v.desc});
   else{const id=nid();put('projects',{id,name:v.name.trim(),dept:v.dept,owner:v.owner,status:v.status,due:v.due,color:v.color||PCOL[0],desc:v.desc,sections:TPL[v.tpl||'基本'].map((n,i)=>({id:'s'+i,name:n})),updates:[]});ptab='list';location.hash='#project-'+id}closeM()}
@@ -709,10 +729,12 @@ document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.o
  let started=false;
  const start=async session=>{
   if(started)return;started=true;me.id=session.user.id;me.email=session.user.email||'';gate('<p class="mut">載入中…</p>');
-  await loadAll();route();
+  await loadAll();if(/access_token|code=|type=/.test(location.href))history.replaceState(null,'',location.pathname);route();toast('已登入：'+me.email);
   sb.channel('all').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(loadTimer);loadTimer=setTimeout(loadAll,500)}).subscribe();
  };
  sb.auth.onAuthStateChange((ev,session)=>{if(session)setTimeout(()=>start(session),0);else if(ev==='SIGNED_OUT')location.reload()});
+ const recheck=async()=>{if(started)return;const {data:{session:s2}}=await sb.auth.getSession();if(s2)start(s2)};
+ window.addEventListener('focus',recheck);window.addEventListener('storage',recheck);document.addEventListener('visibilitychange',()=>{if(!document.hidden)recheck()});
  const {data:{session}}=await sb.auth.getSession();
  if(session)start(session);else loginView(hashErr?'登入失敗：'+hashErr:'');
 })();
