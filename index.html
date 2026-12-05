@@ -77,6 +77,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--bg)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:820px){.cards{grid-template-columns:1fr}}
 .tblwrap{overflow-x:auto;margin:0 -4px}.perm{border-collapse:collapse;width:100%;font-size:14px}.perm th,.perm td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.perm th:first-child,.perm td:first-child{text-align:left;min-width:220px}.perm th input{min-width:96px;text-align:center;font-weight:500;padding:4px 6px;min-height:32px}.perm td input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--acc);cursor:pointer}.perm tr.pgrp td{position:static}@media(max-width:700px){.perm th:first-child,.perm td:first-child{min-width:150px;position:sticky;left:0;background:var(--bg);z-index:1}.perm th input{min-width:80px}}.perm tr.pgrp td{background:var(--side);font-weight:600;font-size:13px;color:var(--mut);text-align:left}.perm tbody tr:not(.pgrp):not(.pfoot):hover td{background:var(--hov)}
+.aiadv{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.aiadv summary{cursor:pointer;font-weight:500;font-size:14px}.aiadv[open] summary{margin-bottom:6px}.airow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;padding:6px 0;border-top:1px solid var(--line)}@media(max-width:700px){.airow2{grid-template-columns:1fr 1fr}.airow2>b{grid-column:1/-1}}
 .aigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}.aip{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--side)}.aip.on{background:var(--bg);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.aip code,.card code{font-size:12px;background:var(--hov);padding:1px 5px;border-radius:4px}
 .airow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.4fr);gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--line)}@media(max-width:700px){.airow{grid-template-columns:1fr 1fr}.airow>div{grid-column:1/-1}}
 .greet{text-align:center;padding:12px 0 26px}.greet p{margin:4px 0 0}.greet h1{font-size:clamp(24px,3vw,32px);font-weight:500}
@@ -379,14 +380,38 @@ async function applyProgress(t,v){
 const toast=t=>{const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3200)};
 
 /* ---------- AI（透過 Supabase Edge Function） ---------- */
-async function callAI(kind,prompt){
+/* AI 呼叫：system＝固定指示（每次相同，方便各家提示快取），prompt＝這次的內容。
+   同樣的請求 30 分鐘內直接用上次結果，不重複計費。 */
+const AIC=new Map();
+const hash=t=>{let a=5381,b=52711;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=(a*33)^c;b=(b*31)^c}return (a>>>0).toString(36)+(b>>>0).toString(36)+t.length};
+async function callAI(kind,system,prompt){
  if(!live)throw {code:'offline'};
- const {data,error}=await sb.functions.invoke('ai',{body:{kind,prompt}});
+ const key=hash(kind+'\u0001'+system+'\u0001'+prompt),hit=AIC.get(key);
+ if(hit&&Date.now()-hit.at<1800000){callAI.last=hit.label+'（快取）';return hit.text}
+ const {data,error}=await sb.functions.invoke('ai',{body:{kind,system,prompt}});
  if(error){let msg=error.message;try{const j=await error.context.json();msg=j.error||msg}catch(e){}throw {code:'ai',message:msg}}
- callAI.last=data.provider?`${(AIP[data.provider]||{}).n||data.provider}・${data.model}`:'';
- if(data.fallback)toast('主要模型暫時無法使用，已改用備援：'+callAI.last);
+ const label=data.provider?`${(AIP[data.provider]||{}).n||data.provider}・${data.model}`:'';
+ callAI.last=label;callAI.usage=data.usage||null;
+ if(data.fallback)toast('主要模型暫時無法使用，已改用備援：'+label);
+ if(data.text){AIC.set(key,{text:data.text,label,at:Date.now()});if(AIC.size>40)AIC.delete(AIC.keys().next().value)}
  return data.text||'';
 }
+/* ---------- 輸入精簡：減少送給 AI 的 token ---------- */
+// 去掉語助詞、口吃重複、重複行與多餘空白（不改變語意）
+const squeeze=t=>{const out=[];let prev='';for(let l of String(t||'').split(/\n+/)){
+  l=l.replace(/[ \t\u3000]+/g,' ');for(let k=0;k<3;k++)l=l.replace(/(^|[，。、！？：:\s])\s*(?:嗯+|呃+|欸+|唔+|啊+|喔+|恩+)(?:[，、。！？]|\s|$)/g,'$1');l=l.replace(/(.{1,4}?)\1{2,}/g,'$1$1').replace(/ {2,}/g,' ').replace(/([：:])[，、\s]+/g,'$1').replace(/^[\s，、]+|\s+$/g,'');
+  if(l&&l!==prev)out.push(l);prev=l}return out.join('\n')};
+// 只保留逐字稿裡真的出現的專有名詞
+const usedTerms=(gl,txt)=>gl.filter(g=>txt.includes(g.term));
+// 依與逐字稿的相關度挑出最可能的既有任務，用短代號 #1、#2… 代替長 id
+function pickCands(cands,txt,n){const T=bigr(txt);const sc=c=>{const A=bigr(c.title);let hit=0,all=0;A.forEach((v,k)=>{all+=v;if(T.has(k))hit+=v});return all?hit/all:0};
+ return cands.map((c,i)=>({c,s:sc(c)+(c.series&&c.series===M.series?0.15:0)-i*0.0005})).filter(x=>x.s>=0.25).sort((a,b)=>b.s-a.s).slice(0,n).map(x=>x.c)}
+// 會議相關的人：部門成員＋系列與會者（不送全公司名單）
+const meetingPeople=m=>{const s=sr(m.series),ids=new Set([...S.dmembers.filter(x=>x.dept===m.dept).map(x=>x.user),...((s&&s.attendees)||[]),...(m.attendees||[])]);return active().filter(u=>ids.has(u.id)).map(u=>uname(u.id))};
+const SYS_CORRECT='你是會議逐字稿校對員，修正語音辨識造成的錯字、同音字與專有名詞（分店名、人名、產品名）。只找出需要修正的詞句，不要改寫語意、不要潤飾。只輸出 JSON：{"fixes":[{"from":"逐字稿中原本的字串（需與原文完全相同，盡量短但唯一）","to":"修正後"}]}。沒有要修正的就輸出 {"fixes":[]}。';
+const SYS_MEETING='你是企業會議記錄助理。閱讀逐字稿，以繁體中文（台灣用語）只輸出 JSON：{"title":"會議主題（10字內）","summary":"3到5句摘要","decisions":["決議"],"risks":["風險"],"tasks":[{"title":"以動詞開頭的具體待辦","owner":"負責人全名，不明則空字串","due":"YYYY-MM-DD 或空字串","priority":"高|中|低","match":"若與既有未完成任務是同一議題，填其代號（例如 #3），否則空字串","why":"判斷為同一議題的理由（20字內）","note":"本次會議對這個議題的新資訊（40字內）"}]}\n規則：1. 已在既有任務中的議題不要當新任務，填 match 並把新資訊寫在 note。2. 負責人只能從相關人員中選，稱呼（如「小華」「陳店長」）對應到全名；沒有明確負責人就留空。3. 相對日期依「今天」換算。4. 專有名詞以名詞表為準。5. 內容精簡，不要重複逐字稿原文。';
+const SYS_INSIGHT='你是公司營運分析助理。只根據提供的資料回答，不要編造；資料不足就說明。繁體中文（台灣用語），先結論後重點，可用「- 」條列與 **粗體**，不用表格，500 字內。資料為「|」分隔的表格，第一列是欄位名稱。';
+const SYS_POLISH='將公司內部 email 潤飾得清楚專業、語氣友善，保留所有事實、日期與人名，繁體中文（台灣用語），只輸出信件內文。';
 /* ---------- 多模型 AI 設定 ---------- */
 const AIP={
  claude:{n:'Claude',co:'Anthropic',sec:'ANTHROPIC_API_KEY',url:'https://console.anthropic.com/settings/keys',def:'claude-sonnet-5-5'},
@@ -398,6 +423,18 @@ const AIP={
 };
 const AIUSE={meeting:['會議分析','逐字稿 → 摘要、決議、待辦'],correct:['逐字稿校正','修正專有名詞與錯字，文字量大'],insight:['AI 分析','管理者用自然語言問各部門狀態'],polish:['Email 潤飾','短文字，可用便宜快速的模型']};
 const AIX={keys:null,loading:false,err:'',models:{}};
+const AIDEF={meeting:3000,correct:2000,insight:2000,polish:1200};
+const UR={data:null,loading:false,err:''};
+const fmtN=n=>{n=Number(n)||0;return n>=1e6?(n/1e6).toFixed(n>=1e7?0:1)+'M':n>=1e3?(n/1e3).toFixed(n>=1e4?0:1)+'K':String(n)};
+function loadUsage(){if(!live||UR.loading)return;UR.loading=true;sb.rpc('ai_usage_report').then(({data,error})=>{UR.data=error?{}:data||{};UR.err=error?error.message:''}).finally(()=>{UR.loading=false;if(view==='admin'&&!$('#modal').innerHTML){force=true;render()}})}
+function vUsage(){if(!live)return '';if(UR.data===null)loadUsage();const d=UR.data||{},T=d.total||{},lim=(cfg().ai||{}).limits||{};
+ if(UR.err)return `<p class="small" style="color:var(--bad);margin-top:12px">無法讀取用量：${h(UR.err)}（請確認已執行 006_ai_usage.sql）</p>`;
+ const tok=(Number(T.input)||0)+(Number(T.output)||0),cr=T.input?Math.round(100*T.cached/T.input):0;
+ return `<div style="margin-top:16px;padding-top:14px;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h3 style="margin:0">本月用量</h3><button type="button" class="small ghost" data-act="usageReload">重新整理</button></div>
+ ${UR.data===null?'<p class="mut small">讀取中…</p>':`<div class="stat" style="margin:10px 0">${[[fmtN(T.calls),'呼叫次數'],[fmtN(tok)+(lim.org_month_tokens?` / ${fmtN(lim.org_month_tokens)}`:''),'總 token'],[fmtN(T.input),`輸入（快取 ${cr}%）`],[fmtN(T.output),`輸出（推理 ${fmtN(T.reasoning)}）`]].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ ${(d.by_model||[]).length?`<table class="stack small"><thead><tr><th>模型</th><th>次數</th><th>輸入</th><th>快取</th><th>輸出</th><th>推理</th></tr></thead><tbody>${d.by_model.map(x=>`<tr><td>${h((AIP[x.provider]||{}).n||x.provider)}・${h(x.model)}</td><td>${x.calls}</td><td>${fmtN(x.input)}</td><td>${fmtN(x.cached)}</td><td>${fmtN(x.output)}</td><td>${fmtN(x.reasoning)}</td></tr>`).join('')}</tbody></table>`:'<p class="mut small">本月還沒有 AI 呼叫紀錄。</p>'}
+ ${(d.by_kind||[]).length?`<p class="mut small" style="margin-top:8px">平均每次：${d.by_kind.map(x=>`${(AIUSE[x.kind]||[x.kind])[0]} 輸入 ${fmtN(x.avg_in)}／輸出 ${fmtN(x.avg_out)}`).join('；')}</p>`:''}
+ ${(d.by_user||[]).length?`<p class="mut small">用量最多：${d.by_user.map(x=>`${h(uname(x.user_id)||'已移除')} ${fmtN(x.tokens)}`).join('、')}</p>`:''}`}</div>`}
 async function aiAdmin(kind,extra){const {data,error}=await sb.functions.invoke('ai',{body:{kind,...extra}});if(error){let msg=error.message;try{const j=await error.context.json();msg=j.error||msg}catch(e){}throw new Error(msg)}return data}
 function aiStatus(){if(!live||AIX.loading)return;AIX.loading=true;aiAdmin('status').then(d=>{AIX.keys=d.keys||{};AIX.err=''}).catch(e=>{AIX.keys={};AIX.err=e.message}).finally(()=>{AIX.loading=false;if(view==='admin'&&!$('#modal').innerHTML){force=true;render()}})}
 function aiFormModel(prov){const f=$('form[data-form=ai]');if(!f)return '';for(const k of [...Object.keys(AIUSE),'fallback']){const p=f.querySelector(`[name=p_${k}]`),m=f.querySelector(`[name=m_${k}]`);if(p&&p.value===prov&&m&&m.value.trim())return m.value.trim()}return AIP[prov].def||''}
@@ -423,7 +460,17 @@ function vAI(){
  ${row('fallback','備援','上面指定的模型失敗時改用這個',a.fallback||{})}
  <div class="fs"><label>自訂服務網址（OpenAI 相容，https）<input name="custom_base" value="${h(a.custom_base||'')}" placeholder="https://api.deepseek.com/v1"></label>
  <label>MiniMax 區域<select name="minimax_region"><option value="global">國際版（api.minimax.io）</option><option value="cn"${a.minimax_region==='cn'?' selected':''}>中國版（api.minimaxi.com）</option></select></label></div>
+ <details class="aiadv"><summary>節省 token：輸出上限與推理強度</summary>
+ <p class="mut small">輸出上限越小越省；推理模型的「思考」也算輸出 token，日常整理建議用「不指定」或「低」。空白＝使用預設值。</p>
+ ${Object.entries(AIUSE).map(([k,[l]])=>{const x=t[k]||{};return `<div class="airow2"><b style="font-weight:500">${l}</b><label class="small">輸出上限（tokens）<input type="number" name="x_${k}" min="256" max="32000" step="100" value="${x.max_tokens||''}" placeholder="預設 ${AIDEF[k]}"></label><label class="small">推理強度<select name="e_${k}"><option value="">不指定</option>${[['low','低（省）'],['medium','中'],['high','高（貴）']].map(([a,b])=>`<option value="${a}"${x.reasoning===a?' selected':''}>${b}</option>`).join('')}</select></label></div>`}).join('')}
+ </details>
+ <details class="aiadv"${(a.limits&&(a.limits.org_month_tokens||a.limits.user_daily_calls||a.limits.user_month_tokens))?' open':''}><summary>用量限制</summary>
+ <p class="mut small">超過上限時 AI 會暫停並提示。0 或空白＝不限。管理者不受個人限制，但受全公司上限。</p>
+ <div class="fs"><label>全公司每月 token 上限<input name="l_org" inputmode="numeric" value="${(a.limits||{}).org_month_tokens||''}" placeholder="例：5000000"></label>
+ <label>每人每天使用次數<input name="l_daily" inputmode="numeric" value="${(a.limits||{}).user_daily_calls||''}" placeholder="例：50"></label>
+ <label>每人每月 token 上限<input name="l_user" inputmode="numeric" value="${(a.limits||{}).user_month_tokens||''}" placeholder="例：500000"></label></div></details>
  <div class="acts"><button class="pri">儲存 AI 設定</button><span class="mut small">變更網址或區域後，請先儲存再載入模型／測試。</span></div></form>
+ ${vUsage()}
  ${Object.keys(AIP).map(p=>`<datalist id="ml_${p}">${(AIX.models[p]||[]).map(m=>`<option value="${h(m)}">`).join('')}${AIP[p].def&&!(AIX.models[p]||[]).length?`<option value="${AIP[p].def}">`:''}</datalist>`).join('')}
  </section>`;
 }
@@ -733,34 +780,29 @@ function mkItem(t,cands,ai){
 function fixTerms(silent){const gl=glossaryOf(M);if(!gl.length)return 0;const r=applyAliases(M.transcript,gl);if(r.n){if(!M.raw)M.raw=M.transcript;M.transcript=r.txt}if(!silent){toast(r.n?`已改正 ${r.n} 處專有名詞`:'沒有找到需要改正的名詞');force=true;render()}return r.n}
 const memberList=()=>active().map(m=>uname(m.id)+(udepts(m.id).length?'（'+udepts(m.id).map(x=>dn(x.dept)+rname(x.role)).join('、')+'）':'')).join('；');
 async function aiCorrect(){if(!M.transcript.trim()){toast('請先錄音或貼上逐字稿');return}
- fixTerms(true);const gl=glossaryOf(M),s=sr(M.series);M.busy='correct';force=true;render();
- try{const out=await callAI('correct',`你是會議逐字稿校對員。依照專有名詞表、成員名單與會議背景，修正語音辨識造成的錯字、同音字與專有名詞（分店名、人名、產品名）。
-規則：只修正錯字與標點，不要改寫語意，不要刪減或摘要內容，保留說話者標示與換行；只輸出校正後的完整逐字稿，不要任何說明。
-會議背景：${s?s.context:'（無）'}
-專有名詞：${gl.map(g=>`${g.term}（${g.kind||'其他'}${(g.aliases||[]).length?'，常被誤聽為：'+g.aliases.join('、'):''}）`).join('；')||'（無）'}
-成員名單：${memberList()}
+ fixTerms(true);const gl=glossaryOf(M),s=sr(M.series),full=squeeze(M.transcript),txt=full.slice(0,22000);M.busy='correct';force=true;render();
+ try{const out=parseJSON(await callAI('correct',SYS_CORRECT,`會議背景：${s&&s.context?s.context.slice(0,500):'（無）'}
+專有名詞：${gl.map(g=>g.term+((g.aliases||[]).length?'（常誤聽為'+g.aliases.join('、')+'）':'')).join('；')||'（無）'}
+相關人員：${meetingPeople(M).join('、')||'（無）'}
 逐字稿：
-${M.transcript.slice(0,20000)}`);
-  if(out.trim()){if(!M.raw)M.raw=M.transcript;M.transcript=out.trim();toast('已完成 AI 校正')}}
+${txt}`));
+  const fx=(out.fixes||[]).filter(f=>f&&f.from&&typeof f.to==='string'&&f.from!==f.to&&f.from.length<=40);let base=full,n=0;
+  for(const f of fx){const parts=base.split(f.from);if(parts.length>1){n+=parts.length-1;base=parts.join(f.to)}}
+  if(!M.raw)M.raw=M.transcript;M.transcript=base;toast(n?`AI 校正了 ${n} 處`:'AI 沒有找到需要校正的地方（已精簡語助詞與重複）')}
  catch(e){toast(e.code==='offline'?'示範模式不連 AI，已先做名詞自動替換':'AI 無法使用（'+(e.message||'尚未設定')+'），已先做名詞自動替換')}
  M.busy='';force=true;render()}
 async function analyze(){if(!M.transcript.trim()){toast('請先錄音或貼上逐字稿');return}
  fixTerms(true);M.busy='analyze';force=true;render();
- const s=sr(M.series),gl=glossaryOf(M),cands=candTasks(M);let r,ai=true;
- try{r=parseJSON(await callAI('meeting',`你是企業會議記錄助理。閱讀逐字稿，以繁體中文（台灣用語）只輸出 JSON，不要其他文字：
-{"title":"會議主題（10字內）","summary":"3到5句摘要","decisions":["決議"],"risks":["風險"],"tasks":[{"title":"以動詞開頭的具體待辦","owner":"負責人姓名，不明則空字串","due":"YYYY-MM-DD 或空字串","priority":"高|中|低","match_task_id":"若與既有未完成任務是同一議題，填該任務 id，否則空字串","match_reason":"判斷為同一議題的理由（30字內）","note":"本次會議對這個議題的新資訊或進度"}]}
-規則：
-1. 已在「既有未完成任務」中的議題，不要當成新任務，請填 match_task_id，並把這次的新資訊寫在 note。
-2. 負責人只能從成員名單中選；逐字稿裡的稱呼（例如「小華」「陳店長」）請對應到名單上的全名。沒有明確負責人就留空。
-3. 相對日期以今天 ${today()}（星期${WK[new Date().getDay()]}）換算。
-4. 專有名詞以名詞表為準。
-會議系列：${s?s.name:'單次會議'}
-會議背景：${s?s.context||'（無）':'（無）'}
-專有名詞：${gl.map(g=>g.term+'（'+(g.kind||'其他')+'）').join('、')||'（無）'}
-成員名單：${memberList()}
-既有未完成任務：${JSON.stringify(cands.slice(0,60).map(t=>({id:t.id,title:t.title,負責人:uname(t.assignee),進度:tprog(t)+'%',已提出次數:mcount(t)+1})))}
+ const s=sr(M.series),sq=squeeze(M.transcript),txt=sq.slice(0,26000),gl=usedTerms(glossaryOf(M),txt),cands=candTasks(M),top=pickCands(cands,txt,25);let r,ai=true;if(sq.length>26000)toast('逐字稿較長，AI 只分析前 26,000 字');
+ try{r=parseJSON(await callAI('meeting',SYS_MEETING,`今天：${today()}（星期${WK[new Date().getDay()]}）
+會議：${s?s.name:'單次會議'}${s&&s.context?'；背景：'+s.context.slice(0,400):''}
+專有名詞：${gl.map(g=>g.term).join('、')||'（無）'}
+相關人員：${meetingPeople(M).join('、')||'（無）'}
+既有未完成任務（代號|任務|負責人|進度|已提次數）：
+${top.map((t,i)=>`#${i+1}|${t.title}|${uname(t.assignee)||'-'}|${tprog(t)}%|${mcount(t)+1}`).join('\n')||'（無）'}
 逐字稿：
-${M.transcript.slice(0,24000)}`))}
+${txt}`));
+  (r.tasks||[]).forEach(t=>{const m=String(t.match||'').match(/\d+/);t.match_task_id=m&&top[m[0]-1]?top[m[0]-1].id:'';t.match_reason=t.why||''})}
  catch(e){ai=false;toast(e.code==='offline'?'示範模式不連 AI，改用規則擷取':'AI 無法使用（'+(e.message||'尚未設定')+'），改用規則擷取');r=localExtract(M.transcript)}
  M.result={title:r.title||'',summary:r.summary||'',decisions:r.decisions||[],risks:r.risks||[],items:(r.tasks||[]).map(t=>mkItem(t,cands,ai))};
  if(!M.title&&r.title)M.title=r.title;M.busy='';force=true;render()}
@@ -790,10 +832,18 @@ function vInsight(){if(!canAny('use_ai_insight'))return '<p class="note">AI 分�
  <form data-form="ask" style="display:grid;gap:10px;max-width:780px"><textarea id="qq" rows="3" placeholder="例：研發部這兩週卡在哪裡？">${h(Q.q)}</textarea><div class="acts"><button class="pri" ${Q.busy?'disabled':''}>${I.ai}${Q.busy?'分析中…':'分析'}</button>${Q.a?'<button type="button" data-act="copyAns">複製</button><button type="button" data-act="emailAns">'+I.mail+'寄出</button>':''}</div></form>
  <div class="chips">${PRESETS.map((p,i)=>`<button data-act="preset" data-id="${i}">${p}</button>`).join('')}</div><div class="ans card" id="ans">${Q.a?mdl(Q.a):'<p class="mut">AI 只會讀取你權限範圍內的專案、任務與會議摘要。尚未部署 AI 功能時會以統計數字回答。</p>'}</div>`}
 function mdl(t){return h(t).split('\n').map(l=>{l=l.replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');if(/^#{1,4}\s/.test(l))return '<h4>'+l.replace(/^#+\s/,'')+'</h4>';if(/^\s*([-*•]|\d+\.)\s/.test(l))return '<li>'+l.replace(/^\s*([-*•]|\d+\.)\s/,'')+'</li>';return l.trim()?'<p>'+l+'</p>':''}).join('')}
-function ctx(){return JSON.stringify({今天:today(),範圍:scopeLabel(),專案:vis('projects').map(p=>{const s=pstat(p.id),u=(p.updates||[]).at(-1);return {名稱:p.name,部門:dn(p.dept),階段:p.status,健康度:u?HL[u.state][0]:'未更新',狀態說明:u&&u.note,截止:p.due,完成率:s.p+'%',逾期數:s.l}}),任務:vis('tasks').slice(0,500).map(t=>({任務:t.title,部門:dn(t.dept),專案:pn(t.project),負責人:uname(t.assignee),完成:t.done,進度:tprog(t)+'%',期限:t.due,優先:t.priority,逾期:late(t)})),會議:vis('meetings').slice(-20).map(m=>({日期:m.date,主題:m.title,摘要:m.summary}))})}
+// 以表格文字（欄位名稱只寫一次）取代 JSON，大幅減少 token；未完成任務優先，已完成只給統計
+function ctx(){const cut=x=>String(x==null?'':x).replace(/[|\n]/g,' ').slice(0,60),row=a=>a.map(cut).join('|');
+ const P=vis('projects'),T=vis('tasks'),open=sortT(T.filter(t=>!t.done)).slice(0,250);
+ const done=S.depts.map(d=>[d.name,T.filter(t=>t.dept===d.id&&t.done).length,T.filter(t=>t.dept===d.id&&t.done&&(t.doneAt||'')>=addD(-14)).length]).filter(x=>x[1]);
+ return [`今天：${today()}；範圍：${scopeLabel()}`,
+ `專案（${P.length}）\n`+row(['專案','部門','階段','健康度','說明','截止','完成率','逾期'])+'\n'+P.map(p=>{const s=pstat(p.id),u=(p.updates||[]).at(-1);return row([p.name,dn(p.dept),p.status,u?HL[u.state][0]:'未更新',u&&u.note,p.due,s.p+'%',s.l])}).join('\n'),
+ `未完成任務（${T.filter(t=>!t.done).length}，列出 ${open.length}）\n`+row(['任務','部門','專案','負責人','進度','期限','優先','逾期'])+'\n'+open.map(t=>row([t.title,dn(t.dept),pn(t.project),uname(t.assignee),tprog(t)+'%',t.due,t.priority,late(t)?'是':''])).join('\n'),
+ `已完成任務統計\n`+row(['部門','已完成','近14天完成'])+'\n'+done.map(row).join('\n'),
+ `近期會議\n`+row(['日期','主題','摘要'])+'\n'+vis('meetings').slice(-10).map(m=>[m.date,m.title,String(m.summary||'').slice(0,120)].map(x=>String(x||'').replace(/[|\n]/g,' ')).join('|')).join('\n')].join('\n\n')}
 function offline(){const r=S.depts.filter(d=>me.role==='admin'||me.depts.includes(d.id)).map(d=>{const x=S.tasks.filter(t=>t.dept===d.id);return {d:d.name,n:x.length,o:x.filter(t=>!t.done).length,l:x.filter(late).length}}).sort((a,b)=>b.l-a.l);return '## 統計（未使用 AI）\n'+r.map(x=>`- **${x.d}**：共 ${x.n} 項，未完成 ${x.o}，逾期 ${x.l}`).join('\n')}
 async function ask(q){q=(q||'').trim();if(!q)return;Q.q=q;Q.busy=true;Q.a='';force=true;render();
- try{Q.a=await callAI('insight',`你是公司營運分析助理，對象是${ROLE[me.role]}。只根據 JSON 資料回答，不要編造；資料不足就說明。繁體中文（台灣用語），先結論後重點，可用「- 」條列與 **粗體**，不用表格，600 字內。\n\n問題：${q}\n\n資料：${ctx()}`)}
+ try{Q.a=await callAI('insight',SYS_INSIGHT,`提問者：${ROLE[me.role]}\n問題：${q}\n\n${ctx()}`)}
  catch(e){Q.a=(e.code==='offline'?'':'AI 無法使用（'+(e.message||'尚未部署')+'）。\n\n')+offline()}Q.busy=false;force=true;render()}
 
 /* ---------- 權限與設定 ---------- */
@@ -937,6 +987,7 @@ document.addEventListener('click',e=>{
  delDept:()=>confirmM('刪除此部門？',()=>del('depts',id)),
  delRole:()=>{const r=roleOf(id);if(!r)return;if(S.dmembers.some(x=>x.role===id)){toast('還有成員使用這個角色，請先改成其他角色');return}confirmM(`刪除角色「${r.name}」？`,()=>del('roles',id))},
  account:accountModal,
+ usageReload:()=>{UR.data=null;force=true;render()},
  delMember:()=>confirmM('移除這個帳號的成員資料？（登入帳號需到 Supabase 後台刪除）',()=>{closeM();S.dmembers=S.dmembers.filter(x=>x.user!==id);del('members',id)}),
  mic:micToggle,import:()=>$('#fileIn').click(),
  sampleTr:()=>{M.transcript=SAMPLE_TR;if(!M.series&&sr('s1')){M.series='s1';M.dept='d2'}M.title=M.title||'研發部週會';M.people=M.people||'王大明、張小華、林工程師';force=true;render()},
@@ -954,7 +1005,7 @@ document.addEventListener('click',e=>{
  preset:()=>ask(PRESETS[+id]),copyAns:()=>copy(Q.a),emailAns:()=>emailModal(`【AI 分析】${Q.q.slice(0,30)}`,Q.a.replace(/\*\*/g,''),''),
  emailLate:mailLate,emailTask:()=>mailTask(id),emailMeeting:()=>mailMeeting(id),
  copyEmail:()=>copy(`收件人：${$('#em-to').value}\n主旨：${$('#em-sub').value}\n\n${$('#em-body').value}`),
- polish:async()=>{el.disabled=true;try{$('#em-body').value=(await callAI('polish',`將下列公司內部 email 潤飾得清楚專業、語氣友善，保留所有事實、日期與人名，繁體中文（台灣用語），只輸出信件內文：\n\n${$('#em-body').value}`)).trim();updMail()}catch(err){toast('潤飾失敗：'+(err.message||''))}el.disabled=false},
+ polish:async()=>{el.disabled=true;try{$('#em-body').value=(await callAI('polish',SYS_POLISH,$('#em-body').value.slice(0,6000))).trim();updMail()}catch(err){toast('潤飾失敗：'+(err.message||''))}el.disabled=false},
  seed:()=>confirmM(live?'建立示範部門、專案與任務？（任務會指派給你）':'重新載入示範資料？',seed),
  clearAll:()=>confirmM('清除全部專案、任務、會議與部門？成員帳號會保留。此動作無法復原。',clearAll),
  ok:()=>{const f=confirmM.fn;closeM();f&&f()}};
@@ -1043,10 +1094,12 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;const ok=await handoff(t,to,v.note.trim(),+v.progress,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務交接】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已交接給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${v.progress}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n交接說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
  if(k==='series'){const d=SD;if(!d.name.trim()){toast('請填寫系列名稱');return}const o={...d,id:d.id||nid(),name:d.name.trim(),glossary:d.glossary.filter(g=>g.term&&g.term.trim())};delete o.bulk;delete o.bulkText;closeM();await put('series',o);SD=null;toast('已儲存會議系列');if(!d.id)location.hash='#series-'+o.id;return}
  if(k==='ai'){const base=(v.custom_base||'').trim().replace(/\/+$/,'');if(base&&!/^https:\/\//.test(base)){toast('自訂服務網址必須以 https:// 開頭');return}
-  const tasks={};for(const u of Object.keys(AIUSE)){if(v['p_'+u])tasks[u]={provider:v['p_'+u],model:(v['m_'+u]||'').trim()}}
-  const miss=Object.entries(tasks).find(([u,x])=>!x.model&&!AIP[x.provider].def);if(miss){toast(`請填寫「${AIUSE[miss[0]][0]}」的模型名稱`);return}
+  const tasks={};for(const u of Object.keys(AIUSE)){const mt=Math.max(0,Math.min(32000,parseInt(v['x_'+u],10)||0)),re=['low','medium','high'].includes(v['e_'+u])?v['e_'+u]:'';
+   if(v['p_'+u]||mt||re)tasks[u]={provider:v['p_'+u]||'',model:v['p_'+u]?(v['m_'+u]||'').trim():'',max_tokens:mt,reasoning:re}}
+  const miss=Object.entries(tasks).find(([u,x])=>x.provider&&!x.model&&!AIP[x.provider].def);if(miss){toast(`請填寫「${AIUSE[miss[0]][0]}」的模型名稱`);return}
   if(v.p_fallback&&!(v.m_fallback||'').trim()&&!AIP[v.p_fallback].def){toast('請填寫備援的模型名稱');return}
-  const ai={tasks,fallback:v.p_fallback?{provider:v.p_fallback,model:(v.m_fallback||'').trim()}:null,custom_base:base,minimax_region:v.minimax_region||'global'};
+  const lim=x=>Math.max(0,parseInt(String(v[x]||'').replace(/[,\s]/g,''),10)||0);
+  const ai={tasks,fallback:v.p_fallback?{provider:v.p_fallback,model:(v.m_fallback||'').trim()}:null,custom_base:base,minimax_region:v.minimax_region||'global',limits:{org_month_tokens:lim('l_org'),user_daily_calls:lim('l_daily'),user_month_tokens:lim('l_user')}};
   await put('config',{...cfg(),ai,_ai:true});toast('已儲存 AI 設定');return}
  if(k==='dept'){put('depts',{id:nid(),name:v.name.trim()});f.reset()}
  if(k==='settings'){const sp=s=>s.split(/[,，\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);put('config',{...cfg(),id:'app',beta:!!v.beta,auto:!!v.auto,allowed_domains:sp(v.domains||''),admin_emails:sp(v.admins||'')});toast('已儲存設定')}

@@ -2,23 +2,37 @@
 // 支援：Claude、ChatGPT（OpenAI）、Gemini、Grok（xAI）、MiniMax，以及任何 OpenAI 相容服務。
 // 金鑰放在 Edge Functions → Secrets（只需設定要用的那幾家）：
 //   ANTHROPIC_API_KEY / OPENAI_API_KEY / GEMINI_API_KEY / XAI_API_KEY / MINIMAX_API_KEY / CUSTOM_AI_API_KEY
-// 每個用途要用哪一家、哪個模型，由管理者在網站「權限與設定 → AI 模型」設定（存在 app_settings.ai）。
+// 每個用途要用哪一家、哪個模型、輸出上限、推理強度、用量限制，由管理者在網站「權限與設定 → AI 模型」設定（存在 app_settings.ai）。
 // 金鑰永遠只存在這裡，不會出現在 GitHub 或瀏覽器。
+//
+// Token 節省設計：
+// - 固定的指示放在 system（每次都一樣，放最前面），讓各家的「提示快取」能命中，重複部分以較低價格計費。
+// - Grok 另外送 x-grok-conv-id，提高快取命中率；Claude 對 system 標記 cache_control。
+// - 需要 JSON 的用途開啟 JSON 模式（不支援的服務自動退回），避免多餘文字與解析失敗重送。
+// - 每個用途有輸入長度上限與輸出 token 上限；可設定推理強度（推理 token 也計費）。
+// - 每次呼叫記錄 token 用量（輸入／快取命中／輸出／推理），並依設定擋下超額呼叫。
 import { createClient } from "npm:@supabase/supabase-js@2.119.2";
 
 type Kind = "anthropic" | "openai";
-type Prov = { kind: Kind; base: string; secret: string; tokenParam?: string; defaultModel?: string };
+type Prov = { kind: Kind; base: string; secret: string; tokenParam?: string; defaultModel?: string; convHeader?: string };
+type Usage = { input: number; cached: number; output: number; reasoning: number };
+type ChatReq = { system: string; prompt: string; json: boolean; maxTokens: number; reasoning: string; convId: string };
 
 const PROVIDERS: Record<string, Prov> = {
   claude: { kind: "anthropic", base: "https://api.anthropic.com/v1", secret: "ANTHROPIC_API_KEY", defaultModel: "claude-sonnet-5-5" },
   openai: { kind: "openai", base: "https://api.openai.com/v1", secret: "OPENAI_API_KEY", tokenParam: "max_completion_tokens" },
   gemini: { kind: "openai", base: "https://generativelanguage.googleapis.com/v1beta/openai", secret: "GEMINI_API_KEY" },
-  grok: { kind: "openai", base: "https://api.x.ai/v1", secret: "XAI_API_KEY" },
+  grok: { kind: "openai", base: "https://api.x.ai/v1", secret: "XAI_API_KEY", convHeader: "x-grok-conv-id" },
   minimax: { kind: "openai", base: "https://api.minimax.io/v1", secret: "MINIMAX_API_KEY" },
   custom: { kind: "openai", base: "", secret: "CUSTOM_AI_API_KEY" },
 };
 const TASKS = ["meeting", "correct", "insight", "polish"];
-const MAX_TOKENS: Record<string, number> = { meeting: 4000, correct: 12000, insight: 3000, polish: 1500, test: 50 };
+// 預設輸出上限（tokens）：逐字稿校正只回傳「修正清單」，不再回傳全文，所以很小
+const DEF_OUT: Record<string, number> = { meeting: 3000, correct: 2000, insight: 2000, polish: 1200 };
+// 輸入上限（字元，system＋內容）：超過就拒絕，避免一次燒掉大量 token
+const MAX_IN: Record<string, number> = { meeting: 32000, correct: 26000, insight: 40000, polish: 8000 };
+const JSON_KINDS = new Set(["meeting", "correct"]);
+const EFFORTS = new Set(["low", "medium", "high"]);
 
 const cors = {
   "Access-Control-Allow-Origin": "*",
@@ -45,6 +59,16 @@ function resolveProv(id: string, cfg: AiCfg): Prov | null {
   return out;
 }
 const keyOf = (p: Prov) => Deno.env.get(p.secret) ?? "";
+const num = (v: unknown) => (typeof v === "number" && isFinite(v) ? v : 0);
+
+// 伺服器端專用連線（寫入用量、查詢額度）；沒有服務金鑰時略過用量功能
+function serviceClient() {
+  let key = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+  if (!key) {
+    try { key = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}").default ?? ""; } catch { key = ""; }
+  }
+  return key ? createClient(Deno.env.get("SUPABASE_URL")!, key, { auth: { persistSession: false } }) : null;
+}
 
 async function timed(url: string, init: RequestInit, ms = 120000) {
   const ac = new AbortController();
@@ -52,35 +76,65 @@ async function timed(url: string, init: RequestInit, ms = 120000) {
   try { return await fetch(url, { ...init, signal: ac.signal }); } finally { clearTimeout(t); }
 }
 const cleanText = (s: string) => s.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
+const LEN_MSG = "輸出達到上限而中斷（推理模型的思考也會用掉輸出 token）。請到 AI 設定調高這個用途的輸出上限、降低推理強度，或改用非推理模型。";
 
-async function chat(p: Prov, model: string, prompt: string, maxTokens: number): Promise<string> {
+async function chat(p: Prov, model: string, r: ChatReq): Promise<{ text: string; usage: Usage }> {
   const key = keyOf(p);
   if (!key) throw new Error(`尚未設定 ${p.secret}`);
+
   if (p.kind === "anthropic") {
-    const r = await timed(`${p.base}/messages`, {
+    // deno-lint-ignore no-explicit-any
+    const body: any = { model, max_tokens: r.maxTokens, messages: [{ role: "user", content: r.prompt }] };
+    if (r.system) body.system = [{ type: "text", text: r.system, cache_control: { type: "ephemeral" } }];
+    const res = await timed(`${p.base}/messages`, {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: maxTokens, messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify(body),
     });
-    const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error(j?.error?.message ?? `HTTP ${r.status}`);
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(j?.error?.message ?? `HTTP ${res.status}`);
     // deno-lint-ignore no-explicit-any
-    return cleanText((j.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join(""));
+    const text = cleanText((j.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join(""));
+    if (!text && j.stop_reason === "max_tokens") throw new Error(LEN_MSG);
+    const u = j.usage ?? {};
+    const cached = num(u.cache_read_input_tokens);
+    return { text, usage: { input: num(u.input_tokens) + cached + num(u.cache_creation_input_tokens), cached, output: num(u.output_tokens), reasoning: 0 } };
   }
+
+  // OpenAI 相容（ChatGPT、Gemini、Grok、MiniMax、自訂）
+  const messages = r.system ? [{ role: "system", content: r.system }, { role: "user", content: r.prompt }] : [{ role: "user", content: r.prompt }];
   // deno-lint-ignore no-explicit-any
-  const body: any = { model, messages: [{ role: "user", content: prompt }] };
-  body[p.tokenParam || "max_tokens"] = maxTokens;
-  const r = await timed(`${p.base}/chat/completions`, {
-    method: "POST",
-    headers: { Authorization: `Bearer ${key}`, "content-type": "application/json" },
-    body: JSON.stringify(body),
-  });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j?.error?.message ?? j?.message ?? `HTTP ${r.status}`);
-  const c = j?.choices?.[0]?.message?.content;
+  const body: any = { model, messages };
+  body[p.tokenParam || "max_tokens"] = r.maxTokens;
+  if (r.json) body.response_format = { type: "json_object" };
+  if (r.reasoning) body.reasoning_effort = r.reasoning;
+  const headers: Record<string, string> = { Authorization: `Bearer ${key}`, "content-type": "application/json" };
+  if (p.convHeader && r.convId) headers[p.convHeader] = r.convId;
+
+  let res = await timed(`${p.base}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+  let j = await res.json().catch(() => ({}));
+  // 有些模型不支援 JSON 模式或推理強度參數：拿掉選用參數再試一次
+  if (!res.ok && res.status === 400 && (body.response_format || body.reasoning_effort)) {
+    delete body.response_format; delete body.reasoning_effort;
+    res = await timed(`${p.base}/chat/completions`, { method: "POST", headers, body: JSON.stringify(body) });
+    j = await res.json().catch(() => ({}));
+  }
+  if (!res.ok) throw new Error(j?.error?.message ?? j?.message ?? `HTTP ${res.status}`);
+  const ch = j?.choices?.[0];
+  const c = ch?.message?.content;
   // deno-lint-ignore no-explicit-any
-  const text = Array.isArray(c) ? c.map((x: any) => x?.text ?? "").join("") : String(c ?? "");
-  return cleanText(text);
+  const text = cleanText(Array.isArray(c) ? c.map((x: any) => x?.text ?? "").join("") : String(c ?? ""));
+  if (!text && ch?.finish_reason === "length") throw new Error(LEN_MSG);
+  const u = j.usage ?? {};
+  return {
+    text,
+    usage: {
+      input: num(u.prompt_tokens),
+      cached: num(u.prompt_tokens_details?.cached_tokens) || num(u.prompt_cache_hit_tokens),
+      output: num(u.completion_tokens),
+      reasoning: num(u.completion_tokens_details?.reasoning_tokens),
+    },
+  };
 }
 
 async function listModels(p: Prov): Promise<string[]> {
@@ -97,7 +151,7 @@ async function listModels(p: Prov): Promise<string[]> {
   return [...new Set(ids as string[])].sort();
 }
 
-// 依設定決定這個用途要用的供應商與模型；沒設定時自動挑第一個有金鑰的供應商
+// 依設定決定這個用途要用的供應商與模型；沒設定時用 Claude 預設模型
 function pick(task: string, cfg: AiCfg): { id: string; model: string }[] {
   const out: { id: string; model: string }[] = [];
   const t = cfg?.tasks?.[task];
@@ -111,6 +165,11 @@ function pick(task: string, cfg: AiCfg): { id: string; model: string }[] {
   }
   return out;
 }
+
+const clampInt = (v: unknown, lo: number, hi: number, d: number) => {
+  const n = Math.round(Number(v));
+  return isFinite(n) && n > 0 ? Math.min(hi, Math.max(lo, n)) : d;
+};
 
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
@@ -141,15 +200,16 @@ Deno.serve(async (req) => {
     if (kind === "status") {
       const keys: Record<string, boolean> = {};
       for (const id of Object.keys(PROVIDERS)) keys[id] = !!Deno.env.get(PROVIDERS[id].secret);
-      return json({ keys, custom_ready: !!resolveProv("custom", cfg) });
+      return json({ keys, custom_ready: !!resolveProv("custom", cfg), usage_log: !!serviceClient() });
     }
     const p = resolveProv(String(body.provider ?? ""), cfg);
     if (!p) return json({ error: "供應商設定不完整（自訂服務需填 https 網址）" }, 400);
     try {
       if (kind === "models") return json({ models: await listModels(p) });
       const t0 = Date.now();
-      const text = await chat(p, String(body.model || PROVIDERS[body.provider]?.defaultModel || ""), "請只回覆四個字：連線成功", MAX_TOKENS.test);
-      return json({ text, ms: Date.now() - t0 });
+      const r = await chat(p, String(body.model || PROVIDERS[body.provider]?.defaultModel || ""),
+        { system: "", prompt: "請只回覆四個字：連線成功", json: false, maxTokens: 300, reasoning: "", convId: "" });
+      return json({ text: r.text, ms: Date.now() - t0, usage: r.usage });
     } catch (e) {
       return json({ error: (e as Error).message }, 502);
     }
@@ -157,22 +217,52 @@ Deno.serve(async (req) => {
 
   // 3. 一般用途
   if (!TASKS.includes(kind)) return json({ error: "不支援的功能" }, 400);
-  const prompt = body?.prompt;
-  if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 80000) return json({ error: "內容過長或空白" }, 400);
+  const prompt = body?.prompt, system = typeof body?.system === "string" ? body.system : "";
+  if (typeof prompt !== "string" || !prompt.trim()) return json({ error: "內容空白" }, 400);
+  if (prompt.length + system.length > MAX_IN[kind]) return json({ error: `內容過長（上限約 ${MAX_IN[kind]} 字），請分段處理` }, 413);
   if (kind === "insight" && !isAdmin) {
     // 依角色權限判斷（權限與設定 → 角色與權限 →「AI 分析部門狀態」）
     const { data: ok } = await sb.rpc("has_any_perm", { p: "use_ai_insight" });
     if (!ok) return json({ error: "你的角色沒有 AI 分析權限" }, 403);
   }
+
+  // 4. 用量限制（0 或空白＝不限）
+  const svc = serviceClient();
+  const L = cfg?.limits ?? {};
+  if (svc && (L.org_month_tokens || L.user_daily_calls || L.user_month_tokens)) {
+    const { data: tot } = await svc.rpc("ai_usage_totals", { p_user: user.id });
+    const u = Array.isArray(tot) ? tot[0] : tot;
+    if (u) {
+      if (L.org_month_tokens && Number(u.org_month_tokens) >= L.org_month_tokens)
+        return json({ error: "本月全公司 AI 用量已達上限，請聯絡管理者調整" }, 429);
+      if (!isAdmin && L.user_daily_calls && Number(u.my_today_calls) >= L.user_daily_calls)
+        return json({ error: `你今天的 AI 使用次數已達上限（${L.user_daily_calls} 次），明天再試` }, 429);
+      if (!isAdmin && L.user_month_tokens && Number(u.my_month_tokens) >= L.user_month_tokens)
+        return json({ error: "你本月的 AI 用量已達上限，請聯絡管理者" }, 429);
+    }
+  }
+
+  // 5. 呼叫模型（失敗時改用備援）
+  const tc = cfg?.tasks?.[kind] ?? {};
+  const maxTokens = clampInt(tc.max_tokens, 256, 32000, DEF_OUT[kind]);
+  const reasoning = EFFORTS.has(tc.reasoning) ? tc.reasoning : "";
   const chain = pick(kind, cfg);
   if (!chain.length) return json({ error: "尚未設定 AI 模型：請到「權限與設定 → AI 模型」新增金鑰並選擇模型" }, 500);
   const errors: string[] = [];
   for (const c of chain) {
     const p = resolveProv(c.id, cfg);
     if (!p || !c.model) { errors.push(`${c.id}：設定不完整`); continue; }
+    const t0 = Date.now();
     try {
-      const text = await chat(p, c.model, prompt, MAX_TOKENS[kind] ?? 4000);
-      return json({ text, provider: c.id, model: c.model, fallback: c !== chain[0] });
+      const r = await chat(p, c.model, { system, prompt, json: JSON_KINDS.has(kind), maxTokens, reasoning, convId: `mtg-${kind}` });
+      const fallback = c !== chain[0];
+      if (svc) {
+        await svc.from("ai_usage").insert({
+          user_id: user.id, kind, provider: c.id, model: c.model, ms: Date.now() - t0, fallback,
+          input_tokens: r.usage.input, cached_tokens: r.usage.cached, output_tokens: r.usage.output, reasoning_tokens: r.usage.reasoning,
+        }).then(() => {}, () => {});
+      }
+      return json({ text: r.text, provider: c.id, model: c.model, fallback, usage: r.usage });
     } catch (e) {
       errors.push(`${c.id}：${(e as Error).message}`);
     }
