@@ -31,7 +31,7 @@ Deno.serve(async (req) => {
   let body: { kind?: string; prompt?: string };
   try { body = await req.json(); } catch { return json({ error: "格式錯誤" }, 400); }
   const { kind, prompt } = body;
-  if (!["meeting", "insight", "polish"].includes(kind ?? "")) return json({ error: "不支援的功能" }, 400);
+  if (!["meeting", "correct", "insight", "polish"].includes(kind ?? "")) return json({ error: "不支援的功能" }, 400);
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 80000) return json({ error: "內容過長或空白" }, 400);
   if (kind === "insight" && prof.role === "member") return json({ error: "AI 分析僅開放管理者與部門主管" }, 403);
 
@@ -43,7 +43,7 @@ Deno.serve(async (req) => {
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
       model: Deno.env.get("AI_MODEL") ?? "claude-sonnet-5-5",
-      max_tokens: kind === "polish" ? 1500 : 3000,
+      max_tokens: kind === "correct" ? 12000 : kind === "polish" ? 1500 : 4000,
       messages: [{ role: "user", content: prompt }],
     }),
   });
