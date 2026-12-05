@@ -19,7 +19,9 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
   // 1. 確認登入者身分（用呼叫者自己的權限查資料庫）
-  const sb = createClient(Deno.env.get("SUPABASE_URL")!, Deno.env.get("SUPABASE_ANON_KEY")!, {
+  // 新版專案用 publishable key、舊版用 anon key；優先用瀏覽器送來的 apikey
+  const apikey = req.headers.get("apikey") ?? Deno.env.get("SUPABASE_ANON_KEY") ?? Deno.env.get("SUPABASE_PUBLISHABLE_KEY") ?? "";
+  const sb = createClient(Deno.env.get("SUPABASE_URL")!, apikey, {
     global: { headers: { Authorization: req.headers.get("Authorization") ?? "" } },
   });
   const { data: { user } } = await sb.auth.getUser();
@@ -33,7 +35,10 @@ Deno.serve(async (req) => {
   const { kind, prompt } = body;
   if (!["meeting", "correct", "insight", "polish"].includes(kind ?? "")) return json({ error: "不支援的功能" }, 400);
   if (typeof prompt !== "string" || !prompt.trim() || prompt.length > 80000) return json({ error: "內容過長或空白" }, 400);
-  if (kind === "insight" && prof.role === "member") return json({ error: "AI 分析僅開放管理者與部門主管" }, 403);
+  if (kind === "insight" && prof.role !== "admin") {
+    const { data: mgr } = await sb.from("dept_members").select("dept_id").eq("user_id", user.id).eq("role", "manager").limit(1);
+    if (!mgr || !mgr.length) return json({ error: "AI 分析僅開放管理者與部門主管" }, 403);
+  }
 
   // 3. 呼叫 Claude
   const key = Deno.env.get("ANTHROPIC_API_KEY");
