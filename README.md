@@ -1,0 +1,155 @@
+# 會議助手｜專案管理（GitHub Pages + Supabase 版）
+
+全公司共用的專案管理工具：首頁、我的任務、專案（清單／看板／時程／總覽）、專案組合、部門報表、任務留言與子任務、角色權限。
+AI 工具（會議記錄、AI 分析）為 Beta，預設關閉，之後部署 AI 功能再開啟。
+
+- **網頁**：GitHub Pages（免費）
+- **資料庫、登入、權限**：Supabase 免費版
+- **AI（選用）**：Supabase Edge Function → Claude API（按用量付費）
+
+> 還沒設定 Supabase 前，直接打開 `index.html` 會以「示範模式」執行，可以先看畫面。
+
+---
+
+## 檔案
+
+| 檔案 | 用途 |
+|---|---|
+| `index.html` | 整個網站（單一檔案），放到 GitHub Pages |
+| `supabase/setup.sql` | 建立資料表與權限規則，在 Supabase SQL Editor 執行一次 |
+| `supabase/functions/ai/index.ts` | （選用）AI 功能的後端函式 |
+
+---
+
+## 步驟 1：建立 Supabase 專案
+
+1. 到 <https://supabase.com> 註冊，按 **New project**。
+2. Region 選離台灣近的區域（例如東京或新加坡），設定資料庫密碼並妥善保存。
+3. 等待 1–2 分鐘建立完成。
+
+## 步驟 2：建立資料表與權限
+
+1. 打開 `supabase/setup.sql`，先改最下方兩個值：
+   - `array['yourcompany.com.tw']` → 公司 Email 網域
+   - `array['you@gmail.com']` → 你自己登入用的 Google 帳號（會自動成為管理者）
+2. Supabase 後台 → **SQL Editor** → **New query**，整份貼上 → **Run**。
+3. 出現 `Success` 即完成。
+
+權限規則摘要：
+- 公司網域登入 → 自動成為「成員」；你的 Email → 「管理者」；其他帳號 → 「待核准」（看不到任何資料）。
+- 管理者看全部；部門主管看並管理自己部門；成員看自己部門、只能改自己負責的任務。
+- 這些規則在資料庫層執行，就算有人修改網頁程式也拿不到權限外的資料。
+
+## 步驟 3：設定公司 Email 登入（必做）
+
+Supabase 內建的寄信服務**只會寄給 Supabase 專案團隊成員**，而且每小時只能寄 2 封，同事會收不到登入信。必須改用自己的 SMTP：
+
+1. 準備一個 SMTP 寄信帳號，擇一：
+   - 公司郵件伺服器（請 IT 提供：主機、連接埠 587、帳號、密碼）
+   - Google Workspace SMTP relay 或 Microsoft 365 SMTP
+   - Resend、Brevo 等寄信服務（有免費額度）
+2. Supabase 後台 → **Authentication** → **Emails** → **SMTP Settings** → 開啟 **Enable Custom SMTP**，填入資料。寄件者建議用 `noreply@公司網域`。
+3. 同一頁 **Templates** → **Magic Link**，在內文加入驗證碼，例如：
+   ```
+   <p>你的登入驗證碼：<b>{{ .Token }}</b></p>
+   <p>或點這裡登入：<a href="{{ .ConfirmationURL }}">登入會議助手</a></p>
+   ```
+   公司的郵件掃毒有時會先「點開」信裡的連結讓它失效，驗證碼可以避開這個問題。
+4. **Authentication** → **Rate Limits**，視公司人數調高每小時寄信上限（例如 100）。
+
+## 步驟 4：設定 Google 登入（你自己測試用）
+
+1. 到 <https://console.cloud.google.com> → 建立專案 → **APIs & Services** → **OAuth consent screen**：
+   User type 選 External（若公司用 Google Workspace 可選 Internal），填好應用程式名稱；測試階段把自己的 Gmail 加到 Test users。
+2. **Credentials** → **Create credentials** → **OAuth client ID** → Application type 選 **Web application**。
+3. **Authorized redirect URIs** 填：`https://你的專案代碼.supabase.co/auth/v1/callback`
+   （專案代碼在 Supabase 後台網址或 Project Settings 可以看到）
+4. 複製 Client ID、Client secret → Supabase **Authentication** → **Sign In / Providers** → **Google** → 開啟並貼上 → Save。
+
+不需要 Google 登入時，把 `index.html` 裡的 `ENABLE_GOOGLE` 改成 `false`。
+
+## 步驟 5：把 Supabase 資訊填入網頁
+
+1. Supabase 後台 → **Project Settings** → **API Keys**（或首頁 **Connect**），複製：
+   - Project URL（`https://xxxx.supabase.co`）
+   - **anon** 或 **publishable** key
+2. 用文字編輯器打開 `index.html`，搜尋 `CONFIG`，填入：
+   ```js
+   SUPABASE_URL:'https://xxxx.supabase.co',
+   SUPABASE_KEY:'貼上 anon 或 publishable key',
+   COMPANY_DOMAIN:'yourcompany.com.tw',
+   ```
+   ⚠️ 只能貼 anon / publishable key。**絕對不要**貼 `service_role` 或 `secret` key，那把金鑰可以繞過所有權限。
+
+## 步驟 6：發布到 GitHub Pages
+
+1. 到 <https://github.com> → **New repository**，名稱例如 `meeting-assistant`，選 **Public**（GitHub 免費版的 Pages 需要公開 repo）。
+   公開的只有程式碼，裡面沒有任何密碼；資料都在 Supabase，要登入且符合權限才讀得到。
+2. 按 **uploading an existing file**，上傳 `index.html`（`supabase` 資料夾可一併上傳當備份，裡面沒有機密）。
+3. repo → **Settings** → **Pages** → Source 選 **Deploy from a branch**，Branch 選 `main`、資料夾 `/ (root)` → Save。
+4. 約 1–2 分鐘後，網址會是：`https://你的帳號.github.io/meeting-assistant/`
+
+## 步驟 7：設定登入後的回傳網址
+
+Supabase 後台 → **Authentication** → **URL Configuration**：
+- **Site URL**：`https://你的帳號.github.io/meeting-assistant/`
+- **Redirect URLs**：加入同一個網址
+
+## 步驟 8：第一次使用
+
+1. 打開網址，用你的 Google 帳號登入 → 你會是管理者。
+2. 左側 **權限與設定** → 建立部門（或按「載入示範專案」先試用）。
+3. 請同事打開同一個網址，輸入公司 Email → 收信點連結或輸入驗證碼。
+4. 同事登入後會出現在「成員與角色」，替他們分派**部門**與**角色**（部門主管 / 成員）。
+5. 不是公司網域的帳號會出現在「待核准」，設定角色後就能使用。
+
+---
+
+## 備份到公司 NAS（建議每週一次）
+
+Supabase 免費版**沒有自動備份**，建議定期匯出到 NAS：
+
+1. 在 NAS 或一台常開的電腦安裝 [Supabase CLI](https://supabase.com/docs/guides/cli)。
+2. Supabase 後台 → **Connect** → 複製 Session pooler 的連線字串（含資料庫密碼）。
+3. 執行：
+   ```bash
+   supabase db dump --db-url "連線字串" -f schema.sql
+   supabase db dump --db-url "連線字串" --data-only -f data-$(date +%F).sql
+   ```
+4. Synology 可用「控制台 → 任務排程表」每週自動執行，檔案存到 NAS 共用資料夾。連線字串含密碼，請放在只有管理者能讀的位置。
+
+## 免費版注意事項
+
+- 專案**連續 7 天幾乎沒人使用會被暫停**（會先寄警告信）。試行期間每天有人用就不會發生；正式上線建議升級 Pro（每月 25 美元起，含每日備份、不會暫停）。
+- 資料庫 0.5 GB，純文字的任務與專案資料夠用很久。
+
+---
+
+## （選用）開啟 AI 功能
+
+1. 到 <https://console.anthropic.com> 申請 API key（按用量付費）。
+2. 安裝 Supabase CLI 後，在這個資料夾執行：
+   ```bash
+   supabase login
+   supabase link --project-ref 你的專案代碼
+   supabase functions deploy ai
+   supabase secrets set ANTHROPIC_API_KEY=sk-ant-你的金鑰
+   ```
+3. 網站 **權限與設定** → 勾選「顯示 AI 工具」→ 儲存。
+
+AI 金鑰只存在 Supabase 後端，不會出現在 GitHub 或使用者的瀏覽器。函式會先確認登入者身分，成員無法使用部門分析。
+會議錄音使用瀏覽器內建語音辨識（Chrome / Edge），不額外收費。
+
+---
+
+## 常見問題
+
+| 狀況 | 解法 |
+|---|---|
+| 同事收不到登入信，或出現 `Email address not authorized` | 尚未完成步驟 3（自訂 SMTP） |
+| 登入後一直顯示「等待核准」 | Email 網域和 `setup.sql` 設定的不同；到「權限與設定 → 待核准」開通，或修改公司網域設定 |
+| Google 登入後跳到錯誤頁 | 檢查步驟 4 的 redirect URI 與步驟 7 的網址是否完全一致（含結尾 `/`） |
+| 點登入連結顯示失效 | 連結被郵件掃毒先點過，改輸入信中的驗證碼（步驟 3-3） |
+| 「寄信太頻繁」 | 同一個 Email 60 秒內只能寄一次；或調高 Rate Limits |
+| 改了 `index.html` 網站沒更新 | 等 1–2 分鐘，再按 Ctrl+Shift+R 強制重新整理 |
+| 在執行 SQL 前就先登入過，結果不是管理者 | 在 SQL Editor 執行：`update public.profiles set role='admin' where email='你的Email';` |
