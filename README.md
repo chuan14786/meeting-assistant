@@ -126,19 +126,29 @@ Supabase 免費版**沒有自動備份**，建議定期匯出到 NAS：
 
 ---
 
-## （選用）開啟 AI 功能
+## （選用）開啟 AI 功能：多模型串接
 
-1. 到 <https://console.anthropic.com> 申請 API key（按用量付費）。
-2. 安裝 Supabase CLI 後，在這個資料夾執行：
-   ```bash
-   supabase login
-   supabase link --project-ref 你的專案代碼
-   supabase functions deploy ai
-   supabase secrets set ANTHROPIC_API_KEY=sk-ant-你的金鑰
-   ```
-3. 網站 **權限與設定** → 勾選「顯示 AI 工具」→ 儲存。
+網站支援 **Claude、ChatGPT（OpenAI）、Gemini、Grok（xAI）、MiniMax**，以及任何 **OpenAI 相容服務**（DeepSeek、OpenRouter、Groq…）。可以只接一家，也可以多家並用、依用途分配。
 
-AI 金鑰只存在 Supabase 後端，不會出現在 GitHub 或使用者的瀏覽器。函式會先確認登入者身分，成員無法使用部門分析。
+1. 部署 AI 函式（見下方「部署 AI 函式」）。
+2. 到要用的 AI 網站申請 API 金鑰，在 Supabase **Edge Functions → Secrets** 新增對應名稱：
+
+   | AI | Secret 名稱 | 申請金鑰 |
+   |---|---|---|
+   | Claude | `ANTHROPIC_API_KEY` | console.anthropic.com |
+   | ChatGPT | `OPENAI_API_KEY` | platform.openai.com/api-keys |
+   | Gemini | `GEMINI_API_KEY` | aistudio.google.com/apikey |
+   | Grok | `XAI_API_KEY` | console.x.ai |
+   | MiniMax | `MINIMAX_API_KEY` | platform.minimax.io |
+   | 自訂服務 | `CUSTOM_AI_API_KEY` | 該服務後台（網址在網站上填） |
+
+3. 網站 **權限與設定 → AI 模型**：
+   - 每家顯示「已連接／未設定金鑰」，按「載入模型」取得該家可用模型清單，按「測試連線」確認。
+   - **用途分配**：會議分析、逐字稿校正、AI 分析、Email 潤飾各自選供應商與模型；沒選的用途預設使用 Claude。
+   - **備援**：指定的模型失敗（額度用完、服務中斷）時，自動改用備援模型。
+4. 勾選「顯示 AI 工具」→ 儲存。
+
+金鑰只存在 Supabase 後端，不會出現在 GitHub 或使用者的瀏覽器；網站只看得到「有沒有設定」。函式會先確認登入者身分，只有管理者能看金鑰狀態與測試，部門分析只開放管理者與部門主管。
 會議錄音使用瀏覽器內建語音辨識（Chrome / Edge），不額外收費。
 
 ---
@@ -156,7 +166,8 @@ AI 金鑰只存在 Supabase 後端，不會出現在 GitHub 或使用者的瀏�
 
 ### 部署 AI 函式（Supabase 後台，不需安裝工具）
 1. **Edge Functions → Deploy a new function → Via Editor**，名稱填 `ai`，貼上 `supabase/functions/ai/index.ts` 全部內容 → Deploy。
-2. **Edge Functions → Secrets**，新增 `ANTHROPIC_API_KEY`（到 console.anthropic.com 申請）。
+2. **Edge Functions → Secrets**，新增要用的 AI 金鑰（名稱見上方表格）。
+   更新版本時，在函式頁 **Code** 分頁貼上新內容 → Deploy；並到 SQL Editor 執行 `supabase/migrations/004_ai_providers.sql`（只需一次）。
 3. 沒有部署時，網站會自動改用「名詞替換＋規則擷取＋相似度比對」，功能仍可使用，只是準確度較低。
 
 ---
