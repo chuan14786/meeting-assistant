@@ -172,6 +172,16 @@ Supabase 免費版**沒有自動備份**，建議定期匯出到 NAS：
 
 ---
 
+## 任務附件
+
+需執行 `supabase/migrations/008_task_files.sql`（會建立私有 Storage bucket「attachments」）。
+
+- 任務詳情可上傳圖片或檔案：按「上傳圖片或檔案」、拖曳到附件區，或直接貼上截圖。
+- **上傳前在瀏覽器壓縮**：圖片長邊縮到 1920px 並轉 WebP（通常省 70–90%）；txt、csv、json 等文字檔以 gzip 儲存，下載時自動解壓；PDF、Office、zip 已是壓縮格式，直接儲存。
+- 限制：原始檔 25 MB、壓縮後 10 MB、每個任務 30 個附件；只接受常見圖片、PDF、Office、CSV、文字與 zip（不接受 svg、html、執行檔）。
+- 權限：看得到任務的人才看得到附件；上傳者本人、任務管理者與管理者可刪除；刪除會記入稽核紀錄。
+- 用量：「權限與設定 → 資料」顯示附件數、實際使用空間與壓縮省下的比例（免費方案 1 GB）。
+
 ## 資安與擴容
 
 詳見 [SECURITY.md](SECURITY.md)。需執行 `supabase/migrations/007_security_scale.sql`。重點：CSP＋SRI 防注入、AI 函式來源白名單與限流、稽核紀錄（權限與設定 → 稽核紀錄）、分頁讀取、逐字稿延遲載入、即時增量更新、RLS 效能最佳化、NAS 每日備份腳本。

@@ -23,7 +23,7 @@ csp = "; ".join([
     "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
     "font-src 'self' https://fonts.gstatic.com",
     f"connect-src 'self' {host} {ws}",
-    "img-src 'self' data: blob:",
+    f"img-src 'self' data: blob: {host}",
     "media-src 'self' blob:",
     "object-src 'none'",
     "base-uri 'none'",

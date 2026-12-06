@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-pj+B9wi1DRblsa+iWgbEDCVZYFZQmj17QSjo1ga7K28='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-9iMMnKTGvadQ5l4g5Zx9Y+VHfnArLFQlDLlsT6W9qxQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -81,7 +81,8 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .card{border:1px solid var(--line);border-radius:10px;padding:18px;background:var(--bg)}
 .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:820px){.cards{grid-template-columns:1fr}}
 .tblwrap{overflow-x:auto;margin:0 -4px}.perm{border-collapse:collapse;width:100%;font-size:14px}.perm th,.perm td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:center;vertical-align:middle}.perm th:first-child,.perm td:first-child{text-align:left;min-width:220px}.perm th input{min-width:96px;text-align:center;font-weight:500;padding:4px 6px;min-height:32px}.perm td input[type=checkbox]{width:18px;min-height:18px;accent-color:var(--acc);cursor:pointer}.perm tr.pgrp td{position:static}@media(max-width:700px){.perm th:first-child,.perm td:first-child{min-width:150px;position:sticky;left:0;background:var(--bg);z-index:1}.perm th input{min-width:80px}}.perm tr.pgrp td{background:var(--side);font-weight:600;font-size:13px;color:var(--mut);text-align:left}.perm tbody tr:not(.pgrp):not(.pfoot):hover td{background:var(--hov)}
-.hist{margin-top:6px;padding:8px 10px;background:var(--side);border-radius:8px}.hrow{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}.hrow .ht{flex:1;min-width:180px;font-size:14px}.carry{border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
+.files .dropz{border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}.files.over{outline:2px dashed var(--acc);outline-offset:4px;border-radius:10px}.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}.fthumb{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--side);min-height:0}.fthumb img{width:100%;height:100%;object-fit:cover;display:block}.frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.ficon{flex:0 0 42px;height:42px;border-radius:8px;background:var(--side);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mut)}.fmeta{flex:1;min-width:0;display:grid}.fmeta b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fview{background:var(--side);border-radius:10px;display:grid;place-items:center;max-height:70vh;overflow:auto}.fview img{max-width:100%;max-height:70vh;display:block}label.btn{cursor:pointer}label.btn.dis{opacity:.5;pointer-events:none}
+.mhist{margin-top:6px;padding:8px 10px;background:var(--side);border-radius:8px}.hrow{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}.hrow .ht{flex:1;min-width:180px;font-size:14px}.carry{border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
 .mpick{display:grid;gap:6px}.mpick select,.mpick input{width:100%}
 .aiadv{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.aiadv summary{cursor:pointer;font-weight:500;font-size:14px}.aiadv[open] summary{margin-bottom:6px}.airow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;padding:6px 0;border-top:1px solid var(--line)}@media(max-width:700px){.airow2{grid-template-columns:1fr 1fr}.airow2>b{grid-column:1/-1}}
 .aigrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}.aip{border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--side)}.aip.on{background:var(--bg);border-color:color-mix(in srgb,var(--ok) 45%,var(--line))}.aip code,.card code{font-size:12px;background:var(--hov);padding:1px 5px;border-radius:4px}
@@ -217,7 +218,7 @@ const TPL={'基本':['待辦','進行中','審核中'],'產品開發':['需求',
 const ic=p=>`<svg class="i" viewBox="0 0 24 24">${p}</svg>`;
 const I={home:ic('<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'),check:ic('<circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/>'),tick:ic('<path d="M5 12l5 5 9-10"/>'),port:ic('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>'),rep:ic('<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'),meet:ic('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),ai:ic('<path d="M12 3l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/>'),gear:ic('<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'),plus:ic('<path d="M12 5v14M5 12h14"/>'),search:ic('<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>'),menu:ic('<path d="M4 6h16M4 12h16M4 18h16"/>'),x:ic('<path d="M6 6l12 12M18 6L6 18"/>'),mic:ic('<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>'),mail:ic('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),file:ic('<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>'),list:ic('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),trash:ic('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>'),out:ic('<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h11"/>')};
 
-let S={depts:[],projects:[],meetings:[],tasks:[],members:[],dmembers:[],comments:[],config:[],series:[],roles:[]};
+let S={depts:[],projects:[],meetings:[],tasks:[],members:[],dmembers:[],comments:[],config:[],series:[],roles:[],files:[]};
 let me={id:'',email:'',name:'',role:'admin',realRole:'admin',dept:'',depts:[],mgr:[],perm:{}};
 let startAuth=null,sb=null,live=false,preview=false,pending=false,force=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
 let ATAB='members',MTAB='list',view='home',PID=null,MID=null,SID=null,ptab='list',OT=null,M=null,Q={q:'',a:'',busy:false},hTab='soon',showDone=false,partial='',listening=false,drag=null,otpEmail='';
@@ -270,7 +271,7 @@ const SAMPLE_TR=`王大明：我們今天主要確認行動 App 2.0 的進度。
 /* ---------- 權限與工具 ---------- */
 function fix(){
  S.projects.forEach(p=>{if(!Array.isArray(p.sections)||!p.sections.length)p.sections=TPL['基本'].map((n,i)=>({id:'s'+i,name:n}));p.color=p.color||PCOL[0];p.updates=p.updates||[]});
- S.tasks.forEach(t=>{const p=S.projects.find(x=>x.id===t.project);if(p&&!p.sections.some(s=>s.id===t.section))t.section=p.sections[0].id;t.subtasks=t.subtasks||[];t.stages=t.stages||[];t.handoffs=t.handoffs||[];t.progress=t.progress||0});S.dmembers=S.dmembers||[];S.series=S.series||[];S.meetings.forEach(m=>{m.items=m.items||[];m.status=m.status||'confirmed'});S.tasks.forEach(t=>{t.mentions=t.mentions||[]});if(!S.roles||!S.roles.length)S.roles=JSON.parse(JSON.stringify(DEF_ROLES));S.roles.sort((a,b)=>(a.position||0)-(b.position||0));S.members.forEach(m=>{m.username=m.username||'';m.title=m.title||'';m.phone=m.phone||'';m.locked=!!m.locked});
+ S.tasks.forEach(t=>{const p=S.projects.find(x=>x.id===t.project);if(p&&!p.sections.some(s=>s.id===t.section))t.section=p.sections[0].id;t.subtasks=t.subtasks||[];t.stages=t.stages||[];t.handoffs=t.handoffs||[];t.progress=t.progress||0});S.dmembers=S.dmembers||[];S.series=S.series||[];S.meetings.forEach(m=>{m.items=m.items||[];m.status=m.status||'confirmed'});S.tasks.forEach(t=>{t.mentions=t.mentions||[]});S.files=(S.files||[]).filter(f=>live?!f.demo:DEMOF.has(f.id));if(!S.roles||!S.roles.length)S.roles=JSON.parse(JSON.stringify(DEF_ROLES));S.roles.sort((a,b)=>(a.position||0)-(b.position||0));S.members.forEach(m=>{m.username=m.username||'';m.title=m.title||'';m.phone=m.phone||'';m.locked=!!m.locked});
 }
 const cfg=()=>S.config[0]||{beta:false,allowed_domains:[],admin_emails:[]};
 const dn=id=>(S.depts.find(x=>x.id===id)||{}).name||'';
@@ -305,15 +306,17 @@ const daysLeft=p=>p.due?Math.round((new Date(p.due+'T00:00:00')-new Date(today()
 const pbar=v=>`<span class="pg"><i><b style="width:${v}%"></b></i><span>${v}%</span></span>`;
 const sortT=a=>a.sort((x,y)=>(x.done-y.done)||((x.due||'9')<(y.due||'9')?-1:(x.due||'9')>(y.due||'9')?1:0));
 const ccount=id=>S.comments.filter(c=>c.task===id).length;
+const fcount=id=>(S.files||[]).filter(f=>f.task===id).length;
 const memOpts=(sel,blank)=>`${blank?'<option value="">未指派</option>':''}${active().map(m=>`<option value="${h(m.id)}"${m.id===sel?' selected':''}>${h(uname(m.id))}</option>`).join('')}`;
 const matchMem=n=>{n=(n||'').trim();if(!n)return '';const a=active();return (a.find(m=>uname(m.id)===n)||a.find(m=>uname(m.id).includes(n)||n.includes(uname(m.id)))||{}).id||''};
 
 /* ---------- 資料層：Supabase ⇄ 畫面 ---------- */
-const TB={roles:'roles',depts:'depts',projects:'projects',meetings:'meetings',tasks:'tasks',comments:'comments',series:'meeting_series'};
+const TB={files:'task_files',roles:'roles',depts:'depts',projects:'projects',meetings:'meetings',tasks:'tasks',comments:'comments',series:'meeting_series'};
 const FROM={
  depts:r=>({id:r.id,name:r.name}),
  members:r=>({id:r.id,email:r.email||'',name:r.name||'',role:r.role,username:r.username||'',title:r.title||'',phone:r.phone||'',locked:!!r.locked}),
  roles:r=>({id:r.id,name:r.name,position:r.position||0,permissions:r.permissions||[],builtin:!!r.builtin}),
+ files:r=>({id:r.id,task:r.task_id,name:r.name,path:r.path,mime:r.mime,size:+r.size||0,orig:+r.orig_size||0,gz:!!r.gz,w:r.width,h:r.height,by:r.uploaded_by||'',at:r.created_at}),
  dmembers:r=>({id:r.user_id+'|'+r.dept_id,user:r.user_id,dept:r.dept_id,role:r.role}),
  series:r=>({id:r.id,name:r.name,dept:r.dept_id||'',cadence:r.cadence||'',context:r.context||'',glossary:r.glossary||[],attendees:r.attendees||[],active:r.active!==false}),
  projects:r=>({id:r.id,name:r.name,dept:r.dept_id||'',owner:r.owner||'',status:r.status,start:r.start_on||'',due:r.due_on||'',desc:r.descr||'',color:r.color,sections:r.sections,updates:r.updates||[]}),
@@ -351,12 +354,13 @@ async function ensureFull(m){if(!live||!m||m.transcript!==undefined)return m;con
 async function loadAll(){
  /* 分頁讀取：Supabase 單次最多回傳 1000 筆，資料多時分批取完；會議逐字稿不在清單中載入（開啟時才讀） */
  const q=(t,cols='*',ord='id')=>fetchAll(t,cols,ord);
- const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings',MCOLS),q('comments','*','created_at'),q('app_settings'),q('dept_members','*','user_id'),q('meeting_series'),q('roles','*','position')]);
+ const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings',MCOLS),q('comments','*','created_at'),q('app_settings'),q('dept_members','*','user_id'),q('meeting_series'),q('roles','*','position'),q('task_files','*','created_at')]);
  if(r[9].error)r[9]={data:[]};/* 尚未執行 005 時改用預設角色 */
  const bad=r.find(x=>x.error);if(bad){toast('讀取失敗：'+bad.error.message);return}
- const [d,pr,p,t,m,c,s,dm,ser,rl]=r.map(x=>x.data||[]);
+ if(r[10].error)r[10]={data:[]};/* 尚未執行 008 時沒有附件 */
+ const [d,pr,p,t,m,c,s,dm,ser,rl,tf]=r.map(x=>x.data||[]);
  const keepTr=new Map((S.meetings||[]).filter(x=>x.transcript!==undefined).map(x=>[x.id,[x.transcript,x.raw]]));
- S={roles:rl.map(FROM.roles),series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
+ S={files:tf.map(FROM.files),roles:rl.map(FROM.roles),series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
  S.meetings.forEach(x=>{const k=keepTr.get(x.id);if(k&&x.transcript===undefined){x.transcript=k[0];x.raw=k[1]}});lastLoad=Date.now();
  fix();whoami();render();
 }
@@ -542,7 +546,7 @@ function render(){
  if(live&&me.realRole==='locked'){gate(`<h1>帳號已停用</h1><p>你的帳號 <b>${h(me.email)}</b> 已被管理者停用。如有疑問請聯絡系統管理者。</p><div class="acts" style="justify-content:center"><button class="ghost" data-act="signout">登出</button></div>`);return}
  gate('');shell();
  const V={home:vHome,mytasks:vMy,portfolio:vPortfolio,reports:vReports,project:vProject,meetings:vMeetings,'meeting-new':vEditor,meeting:vMeeting,series:vSeries,insight:vInsight,admin:vAdmin}[view]||vHome;
- paint($('#main'),V());paint($('#drawer'),OT?vDrawer():'');force=false;
+ paint($('#main'),V());paint($('#drawer'),OT?vDrawer():'');force=false;if(OT)loadThumbs();
 }
 document.addEventListener('focusout',()=>setTimeout(()=>{const a=document.activeElement;if(pending&&!(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){pending=false;render()}},60));
 function route(){
@@ -570,7 +574,7 @@ function banner(){
 /* ---------- 任務列 ---------- */
 const dueCls=t=>late(t)?'late':(!t.done&&t.due&&t.due<=addD(1)?'soon':'');
 const ckBtn=t=>`<button class="ck" data-act="toggle" data-id="${h(t.id)}" aria-label="${t.done?'標為未完成':'標為完成'}" ${canEditTask(t)?'':'disabled'}>${I.tick}</button>`;
-const tRow=(t,showProj)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}<span>${h(t.title)}</span>${t.subtasks.length?`<small>${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}</small>`:''}${n?`<small>留言 ${n}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}${showProj&&t.project?`<span class="chip" style="--c:${h((pj(t.project)||{}).color)}">${h(pn(t.project))}</span>`:''}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
+const tRow=(t,showProj)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}<span>${h(t.title)}</span>${t.subtasks.length?`<small>${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}</small>`:''}${n?`<small>留言 ${n}</small>`:''}${fcount(t.id)?`<small>附件 ${fcount(t.id)}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}${showProj&&t.project?`<span class="chip" style="--c:${h((pj(t.project)||{}).color)}">${h(pn(t.project))}</span>`:''}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
 const lhead=()=>`<div class="lh"><span>任務名稱</span><span>負責人</span><span>截止日</span><span>進度</span><span>優先</span></div>`;
 
 /* ---------- 首頁 ---------- */
@@ -668,6 +672,70 @@ function vReports(){
 }
 
 /* ---------- 任務抽屜 ---------- */
+/* ---------- 任務附件：上傳前壓縮，節省空間 ----------
+   圖片：長邊縮到 1920px、轉 WebP（不支援時轉 JPEG），通常可省 70–90%；
+   文字類（txt、csv、json、md、log）：gzip 壓縮後儲存，下載時自動解壓；
+   PDF、Office、zip 本身已壓縮，直接儲存。原始檔上限 25 MB、壓縮後上限 10 MB。 */
+const FIN=25*1048576,FOUT=10*1048576,IMGMAX=1920,DEMOF=new Map(),URLC=new Map();
+const FTYPES={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',heic:'image/heic',heif:'image/heic',pdf:'application/pdf',txt:'text/plain',csv:'text/csv',json:'application/json',md:'text/plain',log:'text/plain',
+ doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation',zip:'application/zip'};
+const FACCEPT=Object.keys(FTYPES).map(x=>'.'+x).join(',')+',image/*';
+const GZEXT=new Set(['txt','csv','json','md','log']);
+const fext=n=>((String(n).match(/\.([a-z0-9]+)$/i)||[])[1]||'').toLowerCase();
+const fmtB=n=>n>=1048576?(n/1048576).toFixed(n>=10485760?0:1)+' MB':n>=1024?Math.round(n/1024)+' KB':n+' B';
+const isImg=f=>/^image\/(jpeg|png|webp|gif)$/.test(f.mime);
+const FICON={pdf:'PDF',doc:'DOC',docx:'DOC',xls:'XLS',xlsx:'XLS',ppt:'PPT',pptx:'PPT',zip:'ZIP',csv:'CSV',txt:'TXT',json:'JSON',md:'TXT',log:'TXT'};
+async function toImage(file){try{return await createImageBitmap(file,{imageOrientation:'from-image'})}catch(e){return await new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>ok(im);im.onerror=()=>{URL.revokeObjectURL(u);no(new Error('無法讀取這張圖片'))};im.src=u})}}
+const canvasBlob=(c,type,q)=>new Promise(ok=>c.toBlob(b=>ok(b),type,q));
+async function prepFile(file){const ext=fext(file.name),mime=FTYPES[ext]||(file.type&&Object.values(FTYPES).includes(file.type)?file.type:'');
+ if(!mime)throw new Error(`不支援這種檔案類型（${ext||'未知'}）`);if(file.size>FIN)throw new Error(`檔案超過 25 MB（${fmtB(file.size)}）`);
+ const base=file.name.replace(/\.[^.]+$/,'')||'檔案';
+ if(mime.startsWith('image/')&&mime!=='image/gif'){const im=await toImage(file).catch(()=>null);
+  if(!im){if(mime==='image/heic')throw new Error('這個瀏覽器無法讀取 HEIC 照片，請在相機設定改為「最相容」格式');throw new Error('無法讀取這張圖片')}
+  const W=im.width,H=im.height,k=Math.min(1,IMGMAX/Math.max(W,H)),w=Math.max(1,Math.round(W*k)),hh=Math.max(1,Math.round(H*k));
+  const c=document.createElement('canvas');c.width=w;c.height=hh;c.getContext('2d').drawImage(im,0,0,w,hh);if(im.close)im.close();
+  let b=await canvasBlob(c,'image/webp',0.8),t='image/webp',e='webp';if(!b||b.type!=='image/webp'){b=await canvasBlob(c,'image/jpeg',0.82);t='image/jpeg';e='jpg'}
+  if(b&&(b.size<file.size||mime==='image/heic'))return {blob:b,mime:t,name:base+'.'+e,gz:false,w,h:hh,orig:file.size};
+  if(mime==='image/heic')throw new Error('無法轉換這張 HEIC 照片');return {blob:file,mime,name:file.name,gz:false,w:W,h:H,orig:file.size}}
+ if(GZEXT.has(ext)&&typeof CompressionStream!=='undefined'){const z=await new Response(file.stream().pipeThrough(new CompressionStream('gzip'))).blob();if(z.size<file.size*0.9)return {blob:z,mime,name:file.name,gz:true,orig:file.size}}
+ return {blob:file,mime,name:file.name,gz:false,orig:file.size}}
+let UPL=0;
+async function uploadFiles(taskId,list){const t=S.tasks.find(x=>x.id===taskId);if(!t||!list.length)return;
+ if(fcount(taskId)+list.length>30){toast('每個任務最多 30 個附件');return}
+ let ok=0,saved=0;const errs=[];UPL++;force=true;render();
+ for(const [i,f] of [...list].entries()){toast(`處理中 ${i+1}/${list.length}：${f.name}`);
+  try{const r=await prepFile(f);if(r.blob.size>FOUT)throw new Error(`壓縮後仍超過 10 MB（${fmtB(r.blob.size)}）`);
+   const id=nid(),ext=r.gz?'gz':(fext(r.name)||'bin'),path=`${taskId}/${id}.${ext}`,store=r.gz?'application/gzip':r.mime;
+   const row={id,task:taskId,name:r.name.slice(0,200),path,mime:r.mime,size:r.blob.size,orig:r.orig,gz:r.gz,w:r.w||null,h:r.h||null,by:me.id,at:new Date().toISOString()};
+   if(live){const up=await sb.storage.from('attachments').upload(path,r.blob,{contentType:store,upsert:false,cacheControl:'3600'});if(up.error)throw new Error(up.error.message);
+    const ins=await sb.from('task_files').insert({id,task_id:taskId,name:row.name,path,mime:r.mime,size:row.size,orig_size:row.orig,gz:r.gz,width:row.w,height:row.h});
+    if(ins.error){await sb.storage.from('attachments').remove([path]);throw new Error(ins.error.message)}}
+   else{row.demo=true;DEMOF.set(id,r.blob)}
+   if(!S.files.some(x=>x.id===id))S.files.push(row);ok++;saved+=Math.max(0,r.orig-r.blob.size)}
+  catch(e){errs.push(`${f.name}：${e.message}`)}}
+ UPL--;force=true;render();
+ toast(errs.length?`${ok} 個成功；失敗：${errs.join('；')}`:`已上傳 ${ok} 個檔案${saved>1024?`，壓縮省下 ${fmtB(saved)}`:''}`)}
+async function fileBlob(f){let data;if(f.demo){data=DEMOF.get(f.id);if(!data)throw new Error('找不到檔案')}else{const r=await sb.storage.from('attachments').download(f.path);if(r.error)throw new Error(r.error.message);data=r.data}
+ return f.gz?new Blob([await new Response(data.stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()],{type:f.mime}):new Blob([data],{type:f.mime})}
+async function fileURL(f){if(f.demo){const b=DEMOF.get(f.id);if(!b)return '';if(!URLC.has(f.id))URLC.set(f.id,{url:URL.createObjectURL(b),exp:Infinity});return URLC.get(f.id).url}
+ const c=URLC.get(f.id);if(c&&c.exp>Date.now())return c.url;const {data,error}=await sb.storage.from('attachments').createSignedUrl(f.path,3600);if(error)return '';URLC.set(f.id,{url:data.signedUrl,exp:Date.now()+3300e3});return data.signedUrl}
+async function loadThumbs(){const imgs=[...document.querySelectorAll('img[data-fid]:not([src])')];if(!imgs.length)return;
+ const fs=imgs.map(i=>S.files.find(f=>f.id===i.dataset.fid)).filter(Boolean),need=fs.filter(f=>!f.demo&&!(URLC.get(f.id)&&URLC.get(f.id).exp>Date.now()));
+ if(live&&need.length){const {data}=await sb.storage.from('attachments').createSignedUrls(need.map(f=>f.path),3600);(data||[]).forEach((d,i)=>{if(d&&d.signedUrl)URLC.set(need[i].id,{url:d.signedUrl,exp:Date.now()+3300e3})})}
+ for(const im of imgs){const f=S.files.find(x=>x.id===im.dataset.fid);if(f){const u=await fileURL(f);if(u)im.src=u}}}
+const canDelFile=f=>{const t=S.tasks.find(x=>x.id===f.task);return f.by===me.id||me.role==='admin'||(!!t&&can('edit_tasks',t.dept))};
+function filesHTML(t){const fs=S.files.filter(f=>f.task===t.id).sort((a,b)=>(a.at||'').localeCompare(b.at||'')),im=fs.filter(isImg),ot=fs.filter(f=>!isImg(f));
+ const tot=fs.reduce((a,f)=>a+f.size,0),org=fs.reduce((a,f)=>a+(f.orig||f.size),0);
+ return `<section class="files" data-drop="${h(t.id)}"><div class="acts" style="justify-content:space-between"><h3>附件${fs.length?`（${fs.length}）`:''}</h3><label class="btn small${UPL?' dis':''}">${I.plus}上傳圖片或檔案<input type="file" multiple hidden data-upload="${h(t.id)}" accept="${FACCEPT}"></label></div>
+ ${fs.length?'':`<div class="dropz">把檔案拖曳到這裡，或在這個畫面直接貼上截圖。<br><span class="mut small">圖片會自動壓縮；支援 JPG、PNG、PDF、Word、Excel、PowerPoint、CSV、ZIP，單檔 25 MB 內。</span></div>`}
+ ${im.length?`<div class="fgrid">${im.map(f=>`<button type="button" class="fthumb" data-act="openFile" data-id="${h(f.id)}" title="${h(f.name)}"><img data-fid="${h(f.id)}" alt="${h(f.name)}" loading="lazy"></button>`).join('')}</div>`:''}
+ ${ot.map(f=>`<div class="frow"><span class="ficon">${FICON[fext(f.name)]||'檔案'}</span><span class="fmeta"><b>${h(f.name)}</b><span class="mut small">${fmtB(f.orig||f.size)}${f.gz&&f.orig?`（壓縮後 ${fmtB(f.size)}）`:''} · ${h(uname(f.by)||'')} · ${h(String(f.at||'').slice(0,10))}</span></span><button type="button" class="small ghost" data-act="dlFile" data-id="${h(f.id)}">下載</button>${canDelFile(f)?`<button type="button" class="small ghost danger" data-act="delFile" data-id="${h(f.id)}" aria-label="刪除附件">刪除</button>`:''}</div>`).join('')}
+ ${fs.length&&org>tot?`<p class="mut small" style="margin:6px 0 0">共 ${fmtB(tot)}，壓縮省下 ${Math.round(100*(1-tot/org))}%</p>`:''}${UPL?'<p class="mut small">上傳中…</p>':''}</section>`}
+function viewFile(f){modal(`<div class="mbox wide"><div class="acts" style="justify-content:space-between"><h2 style="margin:0;font-size:16px;overflow-wrap:anywhere">${h(f.name)}</h2><button class="ghost small" data-act="close">關閉</button></div>
+ <div class="fview"><img data-fid="${h(f.id)}" alt="${h(f.name)}"></div>
+ <p class="mut small">${f.w?`${f.w}×${f.h} · `:''}${fmtB(f.size)}${f.orig>f.size?`（原始 ${fmtB(f.orig)}，省下 ${Math.round(100*(1-f.size/f.orig))}%）`:''} · ${h(uname(f.by)||'')} · ${h(String(f.at||'').slice(0,16).replace('T',' '))}</p>
+ <div class="acts"><button class="pri" data-act="dlFile" data-id="${h(f.id)}">下載</button>${canDelFile(f)?`<button class="ghost danger" data-act="delFile" data-id="${h(f.id)}">刪除</button>`:''}</div></div>`);loadThumbs()}
+async function dlFile(f){try{const b=await fileBlob(f);if(!b)throw new Error('找不到檔案');const u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),3e4)}catch(e){toast('下載失敗：'+e.message)}}
 function vDrawer(){
  const t=S.tasks.find(x=>x.id===OT);if(!t)return '';
  const p=pj(t.project),ro=!canEditTask(t),dis=ro?'disabled':'',cs=S.comments.filter(c=>c.task===t.id);
@@ -680,6 +748,7 @@ function vDrawer(){
  ${p?`<span>區段</span><select data-f="section" ${dis}>${p.sections.map(s=>`<option value="${h(s.id)}"${s.id===t.section?' selected':''}>${h(s.name)}</option>`).join('')}</select>`:''}
  <span>優先</span><select data-f="priority" ${dis}><option value="">—</option>${['高','中','低'].map(x=>`<option${x===t.priority?' selected':''}>${x}</option>`).join('')}</select>
  <span>部門</span><b>${h(dn(t.dept)||'—')}</b></div>
+ ${filesHTML(t)}
  <section><div class="acts" style="justify-content:space-between"><h3>進度</h3><b id="pval" style="font-size:18px">${tprog(t)}%</b></div>
  <input type="range" class="rng" min="0" max="100" step="5" value="${tprog(t)}" data-prog="1" ${dis} aria-label="進度">
  <div class="acts">${[0,25,50,75,100].map(v=>`<button class="small ghost" data-act="setProg" data-id="${v}" ${dis}>${v}%</button>`).join('')}</div></section>
@@ -725,7 +794,7 @@ function pastPool(m){const since=addD(-180),out=[],rel=x=>(m.series&&x.series===
  return out}
 function histOf(title,pool,exclude){if(!String(title||'').trim())return [];const seen=new Set();return pool.map(r=>({r,v:simil(title,r.title)})).filter(x=>x.v>=0.34&&x.r.id!==exclude).sort((a,b)=>b.v-a.v).filter(x=>{const k=x.r.title;if(seen.has(k))return false;seen.add(k);return true}).slice(0,3)}
 function histHTML(it,i,pool){const H=histOf(it.title,pool,it.match);if(!H.length)return '';
- return `<div class="hist"><div class="mut small" style="margin-bottom:4px">${I.clock||''}可能曾經討論過</div>${H.map(({r,v})=>{const pct=Math.round(v*100);
+ return `<div class="mhist"><div class="mut small" style="margin-bottom:4px">${I.clock||''}可能曾經討論過</div>${H.map(({r,v})=>{const pct=Math.round(v*100);
   const tag=r.k==='task'?['進行中 '+tprog(r.t)+'%','#4573d2']:r.k==='done'?['已完成','#5da283']:r.k==='decision'?['過去決議','#8d84e8']:['提過・未建任務','#f1bd6c'];
   const meta=r.k==='task'?`${h(uname(r.t.assignee)||'未指派')}${mcount(r.t)?`・已提 ${mcount(r.t)+1} 次`:''}`:r.k==='done'?`完成於 ${h(r.date||'—')}`:`${h(r.date)}「${h(r.mt)}」`;
   const btn=r.k==='task'?`<button type="button" class="small" data-act="useHist" data-id="${i}|${h(r.id)}">延續這個任務</button>`:r.k==='done'?`<button type="button" class="small" data-act="useHist" data-id="${i}|${h(r.id)}">重新開啟並延續</button>`:'';
@@ -904,7 +973,12 @@ const ago=t=>{if(!t)return '從未登入';const d=(Date.now()-Date.parse(t))/100
 const ATABS=[['members','成員'],['roles','角色與權限'],['depts','部門'],['login','登入與模組'],['ai','AI 模型'],['audit','稽核紀錄'],['data','資料']];
 const MTABS=[['list','最近會議'],['series','會議系列'],['drafts','待確認'],['issues','議題追蹤']];
 const tabsHTML=(base,list,cur,badges)=>`<nav class="ptabs" aria-label="分頁">${list.map(([k,l])=>`<a href="#${base}/${k}" class="${cur===k?'on':''}"${cur===k?' aria-current="page"':''}>${l}${badges&&badges[k]?`<span class="tbadge">${badges[k]}</span>`:''}</a>`).join('')}</nav>`;
-const AU={data:null,loading:false,err:''};
+const AU={data:null,loading:false,err:''},SU={data:null,loading:false};
+function vStorage(){if(!live)return '';if(SU.data===null&&!SU.loading){SU.loading=true;sb.rpc('storage_usage').then(({data,error})=>{SU.data=error?{err:error.message}:data||{}}).finally(()=>{SU.loading=false;if(view==='admin'&&ATAB==='data'){force=true;render()}})}
+ const d=SU.data||{},cap=1073741824;if(d.err)return `<section class="card" style="margin-bottom:18px"><h2>附件空間</h2><p class="small" style="color:var(--bad)">無法讀取：${h(d.err)}（請確認已執行 008_task_files.sql）</p></section>`;
+ const pct=Math.min(100,Math.round(100*(d.stored||0)/cap));
+ return `<section class="card" style="margin-bottom:18px"><h2 style="margin-bottom:8px">附件空間</h2>${SU.data===null?'<p class="mut small">讀取中…</p>':`<div class="stat" style="margin-bottom:10px">${[[d.files||0,'附件數'],[fmtB(d.stored||0),'實際使用'],[fmtB(d.original||0),'原始大小'],[d.original?Math.round(100*(1-d.stored/d.original))+'%':'—','壓縮省下']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
+ <div class="bar" style="height:8px;background:var(--side);border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pct}%;background:${pct>80?'var(--bad)':'var(--acc)'}"></i></div><p class="mut small">免費方案儲存空間 1 GB，已使用 ${pct}%。圖片上傳時自動縮圖並轉 WebP，文字檔以 gzip 儲存。</p>`}</section>`}
 const TBL={profiles:'成員',dept_members:'部門成員',roles:'角色',app_settings:'系統設定',depts:'部門',projects:'專案',tasks:'任務',meetings:'會議',meeting_series:'會議系列'},ACT={insert:['新增','#5da283'],update:['修改','#4573d2'],delete:['刪除','#e8897e']};
 function loadAudit(){if(!live||AU.loading)return;AU.loading=true;sb.from('audit_log').select('*').order('at',{ascending:false}).limit(500).then(({data,error})=>{AU.data=error?[]:data||[];AU.err=error?error.message:''}).finally(()=>{AU.loading=false;if(view==='admin'&&ATAB==='audit'){force=true;render()}})}
 const fmtV=v=>v==null?'空':typeof v==='object'?JSON.stringify(v).slice(0,80):String(v).slice(0,80);
@@ -937,7 +1011,7 @@ function vAdmin(){
  <div><button class="pri">儲存設定</button></div></form></div>`,
   ai:()=>vAI().replace('margin-top:18px','margin-top:0'),
   audit:()=>vAudit(),
-  data:()=>`<section class="card" style="margin-top:0"><h2 style="margin-bottom:8px">資料</h2><div class="acts"><button data-act="seed">載入示範專案</button><button class="ghost danger" data-act="clearAll">清除全部專案與任務</button></div></section>`};
+  data:()=>vStorage()+`<section class="card" style="margin-top:0"><h2 style="margin-bottom:8px">資料</h2><div class="acts"><button data-act="seed">載入示範專案</button><button class="ghost danger" data-act="clearAll">清除全部專案與任務</button></div></section>`};
  return `<header class="hd"><div><h1>權限與設定</h1><p class="mut small">成員、角色權限、部門、登入與 AI 設定</p></div></header>
  ${tabsHTML('admin',ATABS,ATAB,{members:pend.length})}
  ${(T[ATAB]||T.members)()}`;
@@ -1049,12 +1123,15 @@ document.addEventListener('click',e=>{
  handoffNow:()=>handoffForm(id),editMember:()=>memberForm(id),
  delSub:()=>{const t=S.tasks.find(x=>x.id===OT);upT(t,{subtasks:t.subtasks.filter(s=>s.id!==id)})},
  addCmt:()=>{const v=$('#cmtIn').value.trim();if(!v)return;force=true;put('comments',{id:nid(),task:OT,by:me.id,text:v.slice(0,4000),at:Date.now()})},
- delTask:()=>confirmM('刪除這個任務？',()=>{OT=null;del('tasks',id)}),
+ delTask:()=>confirmM('刪除這個任務？附件也會一併刪除。',async()=>{OT=null;const ps=S.files.filter(f=>f.task===id&&!f.demo).map(f=>f.path);if(live&&ps.length)await sb.storage.from('attachments').remove(ps);S.files=S.files.filter(f=>f.task!==id);del('tasks',id)}),
  delProject:()=>confirmM('刪除此專案？（任務會保留為個人任務）',()=>{del('projects',id);location.hash='#portfolio'}),
  delMeeting:()=>confirmM('刪除這場會議？（任務會保留）',()=>{del('meetings',id);location.hash='#meetings'}),
  delDept:()=>confirmM('刪除此部門？',()=>del('depts',id)),
  delRole:()=>{const r=roleOf(id);if(!r)return;if(S.dmembers.some(x=>x.role===id)){toast('還有成員使用這個角色，請先改成其他角色');return}confirmM(`刪除角色「${r.name}」？`,()=>del('roles',id))},
  account:accountModal,
+ openFile:()=>{const f=S.files.find(x=>x.id===id);if(f)viewFile(f)},
+ dlFile:()=>{const f=S.files.find(x=>x.id===id);if(f)dlFile(f)},
+ delFile:()=>{const f=S.files.find(x=>x.id===id);if(!f)return;confirmM(`刪除附件「${f.name}」？`,async()=>{if(live&&!f.demo){const r=await sb.storage.from('attachments').remove([f.path]);if(r.error){toast('刪除失敗：'+r.error.message);return}}DEMOF.delete(f.id);URLC.delete(f.id);del('files',f.id)})},
  auditReload:()=>{AU.data=null;force=true;render()},
  usageReload:()=>{UR.data=null;force=true;render()},
  delMember:()=>confirmM('移除這個帳號的成員資料？（登入帳號需到 Supabase 後台刪除）',()=>{closeM();S.dmembers=S.dmembers.filter(x=>x.user!==id);del('members',id)}),
@@ -1104,6 +1181,10 @@ function applyFilters(){const tg=new Set([...document.querySelectorAll('[data-fi
 function polish(){document.querySelectorAll('#main table.stack').forEach(t=>{const hs=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());t.querySelectorAll('tbody tr').forEach(r=>[...r.children].forEach((td,i)=>{if(!td.hasAttribute('data-l'))td.setAttribute('data-l',hs[i]||'')}))});
  document.querySelectorAll('#main .ptabs').forEach(n=>{const a=n.querySelector('.on');if(a&&n.scrollWidth>n.clientWidth){const l=a.offsetLeft-n.offsetLeft;if(l<n.scrollLeft||l+a.offsetWidth>n.scrollLeft+n.clientWidth)n.scrollLeft=Math.max(0,l-24)}})}
 new MutationObserver(()=>polish()).observe($('#main'),{childList:true});
+document.addEventListener('dragover',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z&&e.dataTransfer&&[...e.dataTransfer.types].includes('Files')){e.preventDefault();z.classList.add('over')}});
+document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(z&&!z.contains(e.relatedTarget))z.classList.remove('over')});
+document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z)return;e.preventDefault();z.classList.remove('over');const fl=[...((e.dataTransfer&&e.dataTransfer.files)||[])];if(fl.length)uploadFiles(z.dataset.drop,fl)});
+document.addEventListener('paste',e=>{if(!OT||$('#modal').innerHTML)return;const fl=[...((e.clipboardData&&e.clipboardData.files)||[])];if(!fl.length)return;e.preventDefault();uploadFiles(OT,fl.map((f,i)=>f.name&&f.name!=='image.png'?f:new File([f],`截圖-${today()}-${(Date.now()+i)%100000}.png`,{type:f.type})))});
 function filterMembers(){const q=(($('[data-msearch]')||{}).value||'').trim().toLowerCase(),st=($('[data-mstatus]')||{}).value||'';let n=0;document.querySelectorAll('#mtable tbody tr').forEach(r=>{const ok=(!q||r.dataset.ms.includes(q))&&(!st||r.dataset.st===st);r.style.display=ok?'':'none';if(ok)n++});const z=$('#mnone');if(z)z.style.display=n?'none':''}
 document.addEventListener('input',e=>{const t=e.target;if(t.dataset.msearch!==undefined){filterMembers();return}if(t.dataset.filter){applyFilters();return}
  if(t.dataset.m&&M)M[t.dataset.m]=t.value;
@@ -1116,6 +1197,7 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.msearch!==un
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='gs')setTimeout(()=>{const s=$('#sr');if(s)s.innerHTML=''},200)});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
+ if(t.dataset.upload){const fl=[...t.files];t.value='';uploadFiles(t.dataset.upload,fl);return}
  if(t.dataset.mstatus!==undefined){filterMembers();return}
  if(t.dataset.filterSel||t.dataset.filterSt){applyFilters();return}
  if(t.dataset.aip){const box=t.parentElement.querySelector('.mpick'),sel=box&&box.querySelector('select'),inp=box&&box.querySelector('input');if(sel&&inp){inp.value='';inp.style.display='none';sel.innerHTML=modelOpts(t.value,'');sel.value='';if(t.value&&!(AIX.models[t.value]||[]).length&&AIX.keys&&AIX.keys[t.value])loadModels(t.value,true)}return}
@@ -1206,7 +1288,7 @@ document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.o
   if(started||recovering)return;started=true;me.id=session.user.id;me.email=session.user.email||'';gate('<p class="mut">載入中…</p>');
   await loadAll();if(/access_token|code=|type=/.test(location.href))history.replaceState(null,'',location.pathname);route();toast('歡迎，'+(me.name||me.email));
   /* 即時更新：業務資料只套用變動的那一筆；權限相關變動才整份重新讀取 */
-  const RT={tasks:'tasks',projects:'projects',meetings:'meetings',comments:'comments',meeting_series:'series',depts:'depts'},FULL=new Set(['profiles','dept_members','roles','app_settings']);let rtTimer=null;
+  const RT={task_files:'files',tasks:'tasks',projects:'projects',meetings:'meetings',comments:'comments',meeting_series:'series',depts:'depts'},FULL=new Set(['profiles','dept_members','roles','app_settings']);let rtTimer=null;
   sb.channel('all').on('postgres_changes',{event:'*',schema:'public'},pl=>{const k=RT[pl.table];
    if(k){if(pl.eventType==='DELETE'){const oid=(pl.old||{}).id;S[k]=S[k].filter(x=>x.id!==oid)}else{const o=FROM[k](pl.new),i=S[k].findIndex(x=>x.id===o.id);if(k==='meetings'&&i>=0&&o.transcript===undefined){o.transcript=S[k][i].transcript;o.raw=S[k][i].raw}if(i>=0)S[k][i]=o;else S[k].push(o)}
     clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if(!$('#modal').innerHTML&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){force=true;render()}},300)}
