@@ -34,11 +34,21 @@ const MAX_IN: Record<string, number> = { meeting: 32000, correct: 26000, insight
 const JSON_KINDS = new Set(["meeting", "correct"]);
 const EFFORTS = new Set(["low", "medium", "high"]);
 
-const cors = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// 只允許公司網站呼叫（可用 ALLOWED_ORIGINS secret 覆寫，多個以逗號分隔）
+const ORIGINS = (Deno.env.get("ALLOWED_ORIGINS") ?? "https://chuan14786.github.io").split(",").map((x) => x.trim().replace(/\/+$/, "")).filter(Boolean);
+let cors: Record<string, string> = {};
+function setCors(req: Request) {
+  const o = (req.headers.get("origin") ?? "").replace(/\/+$/, "");
+  cors = {
+    "Access-Control-Allow-Origin": ORIGINS.includes(o) ? o : ORIGINS[0],
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+    "X-Content-Type-Options": "nosniff",
+  };
+  return !o || ORIGINS.includes(o);
+}
+const BURST_PER_MIN = 10; // 每人每分鐘最多 10 次，防止誤觸連點或被濫用
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
@@ -179,7 +189,9 @@ const clampInt = (v: unknown, lo: number, hi: number, d: number) => {
 };
 
 Deno.serve(async (req) => {
+  const okOrigin = setCors(req);
   if (req.method === "OPTIONS") return new Response("ok", { headers: cors });
+  if (!okOrigin) return json({ error: "來源網站不被允許" }, 403);
   if (req.method !== "POST") return json({ error: "method not allowed" }, 405);
 
   // 1. 確認登入者身分（用呼叫者自己的權限查資料庫）
@@ -236,10 +248,12 @@ Deno.serve(async (req) => {
   // 4. 用量限制（0 或空白＝不限）
   const svc = serviceClient();
   const L = cfg?.limits ?? {};
-  if (svc && (L.org_month_tokens || L.user_daily_calls || L.user_month_tokens)) {
+  if (svc) {
     const { data: tot } = await svc.rpc("ai_usage_totals", { p_user: user.id });
     const u = Array.isArray(tot) ? tot[0] : tot;
     if (u) {
+      if (Number(u.my_minute_calls) >= BURST_PER_MIN)
+        return json({ error: "操作太頻繁，請稍候一分鐘再試" }, 429);
       if (L.org_month_tokens && Number(u.org_month_tokens) >= L.org_month_tokens)
         return json({ error: "本月全公司 AI 用量已達上限，請聯絡管理者調整" }, 429);
       if (!isAdmin && L.user_daily_calls && Number(u.my_today_calls) >= L.user_daily_calls)

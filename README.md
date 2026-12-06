@@ -172,6 +172,12 @@ Supabase 免費版**沒有自動備份**，建議定期匯出到 NAS：
 
 ---
 
+## 資安與擴容
+
+詳見 [SECURITY.md](SECURITY.md)。需執行 `supabase/migrations/007_security_scale.sql`。重點：CSP＋SRI 防注入、AI 函式來源白名單與限流、稽核紀錄（權限與設定 → 稽核紀錄）、分頁讀取、逐字稿延遲載入、即時增量更新、RLS 效能最佳化、NAS 每日備份腳本。
+
+**修改 index.html 的程式後，請執行 `python3 tools/csp.py`**，否則瀏覽器會擋下網站程式。
+
 ## AI token 節省與用量控管
 
 需執行 `supabase/migrations/006_ai_usage.sql`。

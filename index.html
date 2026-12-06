@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>會議助手</title>
 <meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-T4NJ4X8IulMqii04cRaQZG/E0bIWhhuZxMnaHbWnVT0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob:; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -180,7 +182,7 @@ details summary{cursor:pointer;font-weight:500;min-height:40px;display:flex;alig
 .gbtn{justify-content:center;min-height:42px}.gl{text-align:left;color:var(--ink);font-size:13px}.pw{position:relative;display:block}.pw input{padding-right:64px}.pweye{position:absolute;right:4px;top:50%;transform:translateY(-50%);min-height:30px;font-size:12px;padding:0 8px;color:var(--mut)}.grow{display:flex;justify-content:space-between;margin-top:-4px}.glink{border:0;background:none;color:var(--acc);padding:0;min-height:auto;font-weight:500;font-size:13px}.glink:hover{background:none;text-decoration:underline}.gfoot{font-size:14px;color:var(--mut);margin-top:6px!important}.gok{background:color-mix(in srgb,var(--ok) 18%,transparent);border-radius:8px;padding:10px 12px;font-size:14px;text-align:left}.gicon{width:52px;height:52px;border-radius:50%;background:var(--accs);color:var(--acc);display:grid;place-items:center;justify-self:center}.gicon svg{width:26px;height:26px}.gsteps{text-align:left;margin:4px 0;padding-left:1.3em;font-size:14px;display:grid;gap:6px}.gerr{background:color-mix(in srgb,var(--bad) 18%,transparent);border-radius:8px;padding:8px 12px;font-size:13px;text-align:left}
 </style>
 <div id="gate"></div>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js" integrity="sha384-A97u3Qnt9GZHURO9YJZRe7VQgGUeFzcv6I1oIGnUTxQrCxnpQMwR0/G8F2zt9abZ" crossorigin="anonymous"></script>
 <script>
 {
 /* ============================================================
@@ -315,7 +317,7 @@ const FROM={
  series:r=>({id:r.id,name:r.name,dept:r.dept_id||'',cadence:r.cadence||'',context:r.context||'',glossary:r.glossary||[],attendees:r.attendees||[],active:r.active!==false}),
  projects:r=>({id:r.id,name:r.name,dept:r.dept_id||'',owner:r.owner||'',status:r.status,start:r.start_on||'',due:r.due_on||'',desc:r.descr||'',color:r.color,sections:r.sections,updates:r.updates||[]}),
  tasks:r=>({id:r.id,title:r.title,project:r.project_id||'',dept:r.dept_id||'',section:r.section||'',assignee:r.assignee||'',start:r.start_on||'',due:r.due_on||'',priority:r.priority||'',done:!!r.done,doneAt:r.done_at||'',desc:r.descr||'',subtasks:r.subtasks||[],meeting:r.meeting_id||'',progress:r.progress||0,stages:r.stages||[],handoffs:r.handoffs||[],series:r.series_id||'',needsAssign:!!r.needs_assign,mentions:r.mentions||[]}),
- meetings:r=>({id:r.id,title:r.title,dept:r.dept_id||'',project:r.project_id||'',date:r.mdate||'',people:r.people||'',summary:r.summary||'',decisions:r.decisions||[],risks:r.risks||[],transcript:r.transcript||'',series:r.series_id||'',status:r.status||'confirmed',items:r.items||[],raw:r.raw_transcript||'',by:r.created_by||''}),
+ meetings:r=>({id:r.id,title:r.title,dept:r.dept_id||'',project:r.project_id||'',date:r.mdate||'',people:r.people||'',summary:r.summary||'',decisions:r.decisions||[],risks:r.risks||[],transcript:r.transcript===undefined?undefined:(r.transcript||''),series:r.series_id||'',status:r.status||'confirmed',items:r.items||[],raw:r.raw_transcript===undefined?undefined:(r.raw_transcript||''),by:r.created_by||''}),
  comments:r=>({id:r.id,task:r.task_id,by:r.author,text:r.body,at:Date.parse(r.created_at)})
 };
 const TO={
@@ -324,7 +326,7 @@ const TO={
  series:o=>({id:o.id,name:o.name,dept_id:o.dept||null,cadence:o.cadence||'',context:o.context||'',glossary:(o.glossary||[]).filter(g=>g.term&&g.term.trim()).map(g=>({term:g.term.trim(),kind:g.kind||'其他',aliases:(g.aliases||[]).map(a=>String(a).trim()).filter(Boolean)})),attendees:o.attendees||[],active:o.active!==false}),
  projects:o=>({id:o.id,name:o.name,dept_id:o.dept||null,owner:o.owner||null,status:o.status,start_on:o.start||null,due_on:o.due||null,descr:o.desc||'',color:o.color,sections:o.sections,updates:o.updates||[]}),
  tasks:o=>({id:o.id,title:o.title,project_id:o.project||null,dept_id:o.dept||null,section:o.section||'',assignee:o.assignee||null,start_on:o.start||null,due_on:o.due||null,priority:o.priority||'',done:!!o.done,done_at:o.doneAt||null,descr:o.desc||'',subtasks:o.subtasks||[],meeting_id:o.meeting||null,progress:Math.max(0,Math.min(100,+o.progress||0)),stages:o.stages||[],handoffs:o.handoffs||[],series_id:o.series||null,needs_assign:!!o.needsAssign}),
- meetings:o=>({id:o.id,title:o.title,dept_id:o.dept||null,project_id:o.project||null,mdate:o.date||null,people:o.people||'',summary:o.summary||'',decisions:o.decisions||[],risks:o.risks||[],transcript:o.transcript||'',series_id:o.series||null,status:o.status||'confirmed',items:o.items||[],raw_transcript:o.raw||''}),
+ meetings:o=>{const r={id:o.id,title:o.title,dept_id:o.dept||null,project_id:o.project||null,mdate:o.date||null,people:o.people||'',summary:o.summary||'',decisions:o.decisions||[],risks:o.risks||[],series_id:o.series||null,status:o.status||'confirmed',items:o.items||[]};if(o.transcript!==undefined)r.transcript=o.transcript||'';if(o.raw!==undefined)r.raw_transcript=o.raw||'';return r},
  comments:o=>({id:o.id,task_id:o.task,author:me.id,body:o.text})
 };
 function saveLocal(){if(live)return;try{localStorage.setItem('mtg-gh-demo2',JSON.stringify(S))}catch(e){}}
@@ -341,13 +343,20 @@ async function put(c,o){
 async function del(c,id){S[c]=S[c].filter(x=>x.id!==id);saveLocal();render();if(!live)return;const {error}=await sb.from(c==='members'?'profiles':TB[c]).delete().eq('id',id);if(error){toast('刪除失敗：'+error.message);loadAll()}}
 const upT=(t,ch)=>put('tasks',{...t,...ch});
 let loadTimer=null;
+let lastLoad=0;
+const MCOLS='id,title,dept_id,project_id,mdate,people,summary,decisions,risks,series_id,status,items,created_by,created_at';
+async function fetchAll(t,cols,ord){const out=[];for(let from=0;from<500000;from+=1000){const {data,error}=await sb.from(t).select(cols).order(ord).range(from,from+999);if(error)return {error};out.push(...(data||[]));if(!data||data.length<1000)break}return {data:out}}
+async function ensureFull(m){if(!live||!m||m.transcript!==undefined)return m;const {data,error}=await sb.from('meetings').select('transcript,raw_transcript').eq('id',m.id).maybeSingle();if(!error&&data){m.transcript=data.transcript||'';m.raw=data.raw_transcript||''}else{m.transcript=m.transcript||'';m.raw=m.raw||''}return m}
 async function loadAll(){
- const q=t=>sb.from(t).select('*');
- const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings'),q('comments').order('created_at'),q('app_settings'),q('dept_members'),q('meeting_series'),q('roles').order('position')]);
+ /* 分頁讀取：Supabase 單次最多回傳 1000 筆，資料多時分批取完；會議逐字稿不在清單中載入（開啟時才讀） */
+ const q=(t,cols='*',ord='id')=>fetchAll(t,cols,ord);
+ const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings',MCOLS),q('comments','*','created_at'),q('app_settings'),q('dept_members','*','user_id'),q('meeting_series'),q('roles','*','position')]);
  if(r[9].error)r[9]={data:[]};/* 尚未執行 005 時改用預設角色 */
  const bad=r.find(x=>x.error);if(bad){toast('讀取失敗：'+bad.error.message);return}
  const [d,pr,p,t,m,c,s,dm,ser,rl]=r.map(x=>x.data||[]);
+ const keepTr=new Map((S.meetings||[]).filter(x=>x.transcript!==undefined).map(x=>[x.id,[x.transcript,x.raw]]));
  S={roles:rl.map(FROM.roles),series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
+ S.meetings.forEach(x=>{const k=keepTr.get(x.id);if(k&&x.transcript===undefined){x.transcript=k[0];x.raw=k[1]}});lastLoad=Date.now();
  fix();whoami();render();
 }
 function whoami(){const m=mem(me.id);me.name=m?uname(m.id):me.email;const rows=udepts(me.id);
@@ -800,6 +809,7 @@ function resHTML(r,ed){const cands=candTasks(M),pool=pastPool(M),used=new Set(r.
  ${carry.length?`<div class="carry"><h3 style="margin:0 0 4px">這次沒有討論到的未完成議題（${carry.length}）</h3><p class="mut small" style="margin:0 0 6px">這個系列之前提過、還沒完成的事項。可以加入本次追蹤（會記錄在任務留言），避免被遺忘。</p>${carry.slice(0,12).map(t=>`<div class="hrow"><span class="chip" style="--c:${late(t)?'var(--bad)':'#4573d2'}">${late(t)?'逾期':tprog(t)+'%'}</span><span class="ht">${h(t.title)}<span class="mut small">　${h(uname(t.assignee)||'未指派')}${t.due?`・期限 ${h(t.due)}`:''}${mcount(t)?`・已提 ${mcount(t)+1} 次`:''}</span></span><button type="button" class="small" data-act="carryAdd" data-id="${h(t.id)}">加入本次追蹤</button></div>`).join('')}${carry.length>12?`<p class="mut small">另有 ${carry.length-12} 項，可到「議題追蹤」查看。</p>`:''}</div>`:''}
  <div class="acts">${ed?`<button type="button" class="pri" data-act="saveMeeting" data-id="confirm">確認並建立任務</button><button type="button" data-act="saveMeeting" data-id="draft">先存草稿</button>`:`<button type="button" class="pri" data-act="saveMeeting" data-id="draft">送交主管確認</button><span class="mut small">你不是這個部門的主管，會議會存成草稿，由主管確認後才建立任務。</span>`}</div>`}
 function vMeeting(){const m=vis('meetings').find(x=>x.id===MID);if(!m)return '<p class="empty">找不到這場會議</p>';
+ if(live&&m.transcript===undefined&&!m._ld){m._ld=1;ensureFull(m).then(()=>{if(view==='meeting'&&MID===m.id){force=true;render()}})}
  const s=sr(m.series),items=m.items||[],news=S.tasks.filter(t=>t.meeting===m.id),ments=items.filter(x=>x.action==='mention'&&x.task).map(x=>({x,t:S.tasks.find(t=>t.id===x.task)})).filter(o=>o.t);
  const draft=m.status==='draft';
  return `<header class="hd"><div><p class="mut small">${h(m.date)} · ${h(dn(m.dept))}${s?` · <a href="#series-${h(s.id)}">${h(s.name)}</a>`:''}${m.project?' · '+h(pn(m.project)):''}</p><h1>${h(m.title)} ${draft?'<span class="chip" style="--c:var(--warn);vertical-align:middle">待主管確認</span>':''}</h1><p class="mut small">與會：${h(m.people||'—')}</p></div><div class="acts"><a class="btn" href="#meetings">返回</a>${draft&&canEdit(m.dept)?`<button class="pri" data-act="reviewDraft" data-id="${h(m.id)}">審核並確認</button>`:''}${draft?'':`<button class="pri" data-act="emailMeeting" data-id="${h(m.id)}">${I.mail}寄送會議記錄</button>`}${canEdit(m.dept)?`<button class="ghost danger" data-act="delMeeting" data-id="${h(m.id)}">刪除</button>`:''}</div></header>
@@ -807,7 +817,7 @@ function vMeeting(){const m=vis('meetings').find(x=>x.id===MID);if(!m)return '<p
  <section class="card">${draft?`<h2 style="margin-bottom:8px">待確認的待辦（${items.length}）</h2>${items.map(x=>`<div class="glr"><span class="chip"${x.action==='mention'?' style="--c:var(--bad)"':''}>${x.action==='mention'?'延續議題':x.action==='skip'?'略過':'新任務'}</span><span>${h(x.title)}</span>${x.action==='new'?`<span class="mut small">${h(uname(x.assignee)||'未指派')}</span>`:''}</div>`).join('')||'<p class="empty">沒有</p>'}`
  :`<h2 style="margin-bottom:8px">新建立的任務（${news.length}）</h2><div class="lst">${news.map(t=>tRow(t)).join('')||'<p class="empty">沒有</p>'}</div>
  <h2 style="margin:16px 0 8px">延續議題（${ments.length}）</h2>${ments.length?`<p class="mut small" style="margin-top:0">這些議題之前就提過，這次又被提出，已記錄在原本的任務上。</p>`:''}<div class="lst">${ments.map(o=>tRow(o.t)+(o.x.note?`<div class="mnote">本次：${h(o.x.note)}</div>`:'')).join('')||'<p class="empty">沒有</p>'}</div>`}</section></div>
- ${m.transcript?`<details style="margin-top:16px"><summary>逐字稿${m.raw&&m.raw!==m.transcript?'（校正後）':''}</summary><div class="pre">${h(m.transcript)}</div></details>`:''}
+ ${m.transcript===undefined?'<p class="mut small" style="margin-top:16px">逐字稿載入中…</p>':''}${m.transcript?`<details style="margin-top:16px"><summary>逐字稿${m.raw&&m.raw!==m.transcript?'（校正後）':''}</summary><div class="pre">${h(m.transcript)}</div></details>`:''}
  ${m.raw&&m.raw!==m.transcript?`<details><summary>原始逐字稿（校正前）</summary><div class="pre">${h(m.raw)}</div></details>`:''}`}
 function localExtract(txt){const L=txt.split(/[\n。！？!?]/).map(s=>s.trim()).filter(Boolean),cut=l=>l.replace(/^[^:：]{1,6}[:：]/,''),own=l=>(l.match(/^([一-龥A-Za-z]{2,4})[:：]/)||[])[1]||'';
  return {title:'',summary:L.slice(0,3).map(cut).join('。'),decisions:L.filter(l=>/決定|確認|同意|通過/.test(l)).map(cut).slice(0,5),risks:L.filter(l=>/風險|延誤|落後|卡住|又|還沒/.test(l)).map(cut).slice(0,5),tasks:L.filter(l=>/負責|請你|請.{1,4}(去|在|把)|我來|我可以|前要|之前|完成|送件|催|處理|追蹤/.test(l)).slice(0,12).map(l=>({title:cut(l).slice(0,60),owner:own(l),due:'',priority:'中'}))}}
@@ -890,9 +900,20 @@ async function ask(q){q=(q||'').trim();if(!q)return;Q.q=q;Q.busy=true;Q.a='';for
 const LL={map:null,loading:false};
 function loadLogins(){if(!live||LL.loading)return;LL.loading=true;sb.rpc('admin_last_logins').then(({data,error})=>{LL.map={};if(!error)(data||[]).forEach(r=>{LL.map[r.id]=r.last_sign_in_at})}).finally(()=>{LL.loading=false;if(view==='admin'&&!$('#modal').innerHTML){force=true;render()}})}
 const ago=t=>{if(!t)return '從未登入';const d=(Date.now()-Date.parse(t))/1000;if(d<3600)return Math.max(1,Math.round(d/60))+' 分鐘前';if(d<86400)return Math.round(d/3600)+' 小時前';if(d<86400*30)return Math.round(d/86400)+' 天前';return String(t).slice(0,10)};
-const ATABS=[['members','成員'],['roles','角色與權限'],['depts','部門'],['login','登入與模組'],['ai','AI 模型'],['data','資料']];
+const ATABS=[['members','成員'],['roles','角色與權限'],['depts','部門'],['login','登入與模組'],['ai','AI 模型'],['audit','稽核紀錄'],['data','資料']];
 const MTABS=[['list','最近會議'],['series','會議系列'],['drafts','待確認'],['issues','議題追蹤']];
 const tabsHTML=(base,list,cur,badges)=>`<nav class="ptabs" aria-label="分頁">${list.map(([k,l])=>`<a href="#${base}/${k}" class="${cur===k?'on':''}"${cur===k?' aria-current="page"':''}>${l}${badges&&badges[k]?`<span class="tbadge">${badges[k]}</span>`:''}</a>`).join('')}</nav>`;
+const AU={data:null,loading:false,err:''};
+const TBL={profiles:'成員',dept_members:'部門成員',roles:'角色',app_settings:'系統設定',depts:'部門',projects:'專案',tasks:'任務',meetings:'會議',meeting_series:'會議系列'},ACT={insert:['新增','#5da283'],update:['修改','#4573d2'],delete:['刪除','#e8897e']};
+function loadAudit(){if(!live||AU.loading)return;AU.loading=true;sb.from('audit_log').select('*').order('at',{ascending:false}).limit(500).then(({data,error})=>{AU.data=error?[]:data||[];AU.err=error?error.message:''}).finally(()=>{AU.loading=false;if(view==='admin'&&ATAB==='audit'){force=true;render()}})}
+const fmtV=v=>v==null?'空':typeof v==='object'?JSON.stringify(v).slice(0,80):String(v).slice(0,80);
+function vAudit(){if(!live)return '<section class="card"><h2>稽核紀錄</h2><p class="mut small">連上 Supabase 後，會自動記錄權限、角色、成員、設定的變更與資料刪除。</p></section>';
+ if(AU.data===null)loadAudit();if(AU.err)return `<section class="card"><p class="small" style="color:var(--bad)">無法讀取稽核紀錄：${h(AU.err)}（請確認已執行 007_security_scale.sql）</p></section>`;
+ const rows=(AU.data||[]).map(a=>{const ac=ACT[a.action]||[a.action,'#c7c4c4'],d=a.detail||{},chg=a.action==='update'?Object.entries(d).map(([k,v])=>`${h(k)}：${h(fmtV(v&&v.from))} → ${h(fmtV(v&&v.to))}`).join('<br>'):'';
+  return `<tr data-st="${h(a.action)} ${h(a.tbl)}"><td class="mut small" style="white-space:nowrap">${h(new Date(a.at).toLocaleString('zh-TW',{hour12:false}))}</td><td>${h(uname(a.actor)||(a.actor?'已移除的帳號':'系統'))}</td><td><span class="chip" style="--c:${ac[1]}">${ac[0]}</span> ${h(TBL[a.tbl]||a.tbl)}</td><td>${h(a.summary||'')}${chg?`<div class="mut small" style="margin-top:2px">${chg}</div>`:''}</td></tr>`}).join('');
+ return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px"><h2>稽核紀錄</h2><div class="acts"><input type="search" data-filter="#atable" placeholder="搜尋操作者或內容" style="width:200px"><select data-filter-st="#atable" style="width:auto"><option value="">全部</option><option value="delete">只看刪除</option>${Object.entries(TBL).map(([k,v])=>`<option value="${k}">${v}</option>`).join('')}</select><button class="small ghost" data-act="auditReload">重新整理</button></div></div>
+ <p class="mut small">自動記錄權限、角色、成員、部門、系統設定的變更，以及專案、任務、會議的刪除。紀錄由資料庫寫入，任何人（包含管理者）都無法修改或刪除。顯示最近 500 筆。</p>
+ ${AU.data===null?'<p class="mut small">讀取中…</p>':rows?`<table class="stack small" id="atable"><thead><tr><th>時間</th><th>操作者</th><th>動作</th><th>內容</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="mut small">目前沒有紀錄</p>'}</section>`}
 const mstate=m=>m.role==='pending'?'pending':m.locked?'locked':'active';
 function vAdmin(){
  const c=cfg(),pend=S.members.filter(m=>m.role==='pending'),act=S.members.filter(m=>m.role!=='pending').sort((a,b)=>uname(a.id).localeCompare(uname(b.id),'zh-Hant'));
@@ -914,6 +935,7 @@ function vAdmin(){
  <label style="display:flex;gap:10px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="beta" ${c.beta?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">顯示 AI 工具（會議記錄、AI 分析，Beta）</label>
  <div><button class="pri">儲存設定</button></div></form></div>`,
   ai:()=>vAI().replace('margin-top:18px','margin-top:0'),
+  audit:()=>vAudit(),
   data:()=>`<section class="card" style="margin-top:0"><h2 style="margin-bottom:8px">資料</h2><div class="acts"><button data-act="seed">載入示範專案</button><button class="ghost danger" data-act="clearAll">清除全部專案與任務</button></div></section>`};
  return `<header class="hd"><div><h1>權限與設定</h1><p class="mut small">成員、角色權限、部門、登入與 AI 設定</p></div></header>
  ${tabsHTML('admin',ATABS,ATAB,{members:pend.length})}
@@ -1032,6 +1054,7 @@ document.addEventListener('click',e=>{
  delDept:()=>confirmM('刪除此部門？',()=>del('depts',id)),
  delRole:()=>{const r=roleOf(id);if(!r)return;if(S.dmembers.some(x=>x.role===id)){toast('還有成員使用這個角色，請先改成其他角色');return}confirmM(`刪除角色「${r.name}」？`,()=>del('roles',id))},
  account:accountModal,
+ auditReload:()=>{AU.data=null;force=true;render()},
  usageReload:()=>{UR.data=null;force=true;render()},
  delMember:()=>confirmM('移除這個帳號的成員資料？（登入帳號需到 Supabase 後台刪除）',()=>{closeM();S.dmembers=S.dmembers.filter(x=>x.user!==id);del('members',id)}),
  mic:micToggle,import:()=>$('#fileIn').click(),
@@ -1047,7 +1070,7 @@ document.addEventListener('click',e=>{
  useHist:()=>{const [i,tid]=id.split('|'),x=M.result.items[+i],tk=S.tasks.find(t=>t.id===tid);if(!x||!tk)return;x.action='mention';x.match=tid;x.why=tk.done?'與已完成的任務相似，確認後會重新開啟':'與過去的任務相似';if(!x.note)x.note=x.title;force=true;render();toast(tk.done?'已改為延續，確認後會重新開啟這個任務':'已改為延續既有任務')},
  carryAdd:()=>{const tk=S.tasks.find(t=>t.id===id);if(!tk)return;M.result.items.push({action:'mention',title:tk.title,owner:'',assignee:tk.assignee,needs:false,due:'',priority:tk.priority||'中',match:tk.id,note:'本次會議未討論，持續追蹤',why:'上次提過、尚未完成'});force=true;render()},
  addItem:()=>{const o=resolveOwner('',M.dept);M.result.items.push({action:'new',title:'',owner:'',assignee:o.assignee,needs:o.needs,due:'',priority:'中',match:'',note:'',why:''});force=true;render()},
- reviewDraft:()=>{const m=S.meetings.find(x=>x.id===id);M={id:m.id,series:m.series,title:m.title,dept:m.dept,project:m.project,date:m.date,people:m.people,transcript:m.transcript||'',raw:m.raw||'',busy:'',result:{title:m.title,summary:m.summary,decisions:m.decisions||[],risks:m.risks||[],items:(m.items||[]).map(x=>({...x}))}};location.hash='#meeting-new'},
+ reviewDraft:async()=>{const m=await ensureFull(S.meetings.find(x=>x.id===id));if(!m)return;M={id:m.id,series:m.series,title:m.title,dept:m.dept,project:m.project,date:m.date,people:m.people,transcript:m.transcript||'',raw:m.raw||'',busy:'',result:{title:m.title,summary:m.summary,decisions:m.decisions||[],risks:m.risks||[],items:(m.items||[]).map(x=>({...x}))}};location.hash='#meeting-new'},
  copyAgenda:()=>copy($('#agTxt').value),mailAgenda:()=>{const s=sr(id);emailModal(`【${s.name}】追蹤事項（${today()}）`,$('#agTxt').value,emailsFor(s.attendees||[]))},
  preset:()=>ask(PRESETS[+id]),copyAns:()=>copy(Q.a),emailAns:()=>emailModal(`【AI 分析】${Q.q.slice(0,30)}`,Q.a.replace(/\*\*/g,''),''),
  emailLate:mailLate,emailTask:()=>mailTask(id),emailMeeting:()=>mailMeeting(id),
@@ -1177,7 +1200,14 @@ document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.o
  const start=async session=>{
   if(started||recovering)return;started=true;me.id=session.user.id;me.email=session.user.email||'';gate('<p class="mut">載入中…</p>');
   await loadAll();if(/access_token|code=|type=/.test(location.href))history.replaceState(null,'',location.pathname);route();toast('歡迎，'+(me.name||me.email));
-  sb.channel('all').on('postgres_changes',{event:'*',schema:'public'},()=>{clearTimeout(loadTimer);loadTimer=setTimeout(loadAll,500)}).subscribe();
+  /* 即時更新：業務資料只套用變動的那一筆；權限相關變動才整份重新讀取 */
+  const RT={tasks:'tasks',projects:'projects',meetings:'meetings',comments:'comments',meeting_series:'series',depts:'depts'},FULL=new Set(['profiles','dept_members','roles','app_settings']);let rtTimer=null;
+  sb.channel('all').on('postgres_changes',{event:'*',schema:'public'},pl=>{const k=RT[pl.table];
+   if(k){if(pl.eventType==='DELETE'){const oid=(pl.old||{}).id;S[k]=S[k].filter(x=>x.id!==oid)}else{const o=FROM[k](pl.new),i=S[k].findIndex(x=>x.id===o.id);if(k==='meetings'&&i>=0&&o.transcript===undefined){o.transcript=S[k][i].transcript;o.raw=S[k][i].raw}if(i>=0)S[k][i]=o;else S[k].push(o)}
+    clearTimeout(rtTimer);rtTimer=setTimeout(()=>{if(!$('#modal').innerHTML&&!(document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName))){force=true;render()}},300)}
+   else if(FULL.has(pl.table)){clearTimeout(loadTimer);loadTimer=setTimeout(loadAll,800)}}).subscribe();
+  // 回到頁面且超過 10 分鐘沒同步，就整份重新讀取（補上權限變動或斷線期間的變化）
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden&&Date.now()-lastLoad>6e5)loadAll()});
  };
  startAuth=start;
  sb.auth.onAuthStateChange((ev,session)=>{if(ev==='PASSWORD_RECOVERY'){recovering=true;authMode='reset';loginView();return}if(session)setTimeout(()=>start(session),0);else if(ev==='SIGNED_OUT')location.reload()});
