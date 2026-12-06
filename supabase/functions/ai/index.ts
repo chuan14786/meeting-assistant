@@ -157,6 +157,13 @@ function pick(task: string, cfg: AiCfg): { id: string; model: string }[] {
   const t = cfg?.tasks?.[task];
   if (t?.provider) out.push({ id: t.provider, model: t.model || PROVIDERS[t.provider]?.defaultModel || "" });
   if (cfg?.fallback?.provider) out.push({ id: cfg.fallback.provider, model: cfg.fallback.model || PROVIDERS[cfg.fallback.provider]?.defaultModel || "" });
+  // 沒指定的用途：沿用其他用途已設定的供應商與模型（會議分析優先）
+  if (!out.length) {
+    for (const k of ["meeting", ...TASKS]) {
+      const o = cfg?.tasks?.[k];
+      if (o?.provider && (o.model || PROVIDERS[o.provider]?.defaultModel)) { out.push({ id: o.provider, model: o.model || PROVIDERS[o.provider]!.defaultModel! }); break; }
+    }
+  }
   if (!out.length) {
     for (const id of Object.keys(PROVIDERS)) {
       const p = resolveProv(id, cfg);
