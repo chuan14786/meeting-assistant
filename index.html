@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-9iMMnKTGvadQ5l4g5Zx9Y+VHfnArLFQlDLlsT6W9qxQ='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-exFi73vKhMUUUjYw4FQbPBWmz3ruYL0Sn1CPyCKyUNY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -355,9 +355,8 @@ async function loadAll(){
  /* 分頁讀取：Supabase 單次最多回傳 1000 筆，資料多時分批取完；會議逐字稿不在清單中載入（開啟時才讀） */
  const q=(t,cols='*',ord='id')=>fetchAll(t,cols,ord);
  const r=await Promise.all([q('depts'),q('profiles'),q('projects'),q('tasks'),q('meetings',MCOLS),q('comments','*','created_at'),q('app_settings'),q('dept_members','*','user_id'),q('meeting_series'),q('roles','*','position'),q('task_files','*','created_at')]);
- if(r[9].error)r[9]={data:[]};/* 尚未執行 005 時改用預設角色 */
+ if(r[9].error)r[9]={data:[]};if(r[10].error)r[10]={data:[]};/* 選用功能的資料表還沒建立時，略過不影響其他資料 *//* 尚未執行 005 時改用預設角色 */
  const bad=r.find(x=>x.error);if(bad){toast('讀取失敗：'+bad.error.message);return}
- if(r[10].error)r[10]={data:[]};/* 尚未執行 008 時沒有附件 */
  const [d,pr,p,t,m,c,s,dm,ser,rl,tf]=r.map(x=>x.data||[]);
  const keepTr=new Map((S.meetings||[]).filter(x=>x.transcript!==undefined).map(x=>[x.id,[x.transcript,x.raw]]));
  S={files:tf.map(FROM.files),roles:rl.map(FROM.roles),series:ser.map(FROM.series),depts:d.map(FROM.depts),members:pr.map(FROM.members),dmembers:dm.map(FROM.dmembers),projects:p.map(FROM.projects),tasks:t.map(FROM.tasks),meetings:m.map(FROM.meetings),comments:c.map(FROM.comments),config:s[0]?[{id:'app',beta:!!s[0].beta,auto:!!s[0].auto_approve_domain,allowed_domains:s[0].allowed_domains||[],admin_emails:s[0].admin_emails||[],ai:s[0].ai||{}}]:[]};
