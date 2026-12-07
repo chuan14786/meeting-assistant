@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-exFi73vKhMUUUjYw4FQbPBWmz3ruYL0Sn1CPyCKyUNY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-RaY3sBi79RiBepIxtsHbRTa4VDQitooDCs2eNrDYFF4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -520,7 +520,8 @@ function loginView(msg,ok){
  const f=$('#gate input:not([value]),#gate input[value=""]');if(f&&matchMedia('(min-width:700px)').matches)f.focus();
 }
 function pwModal(){modal(`<form class="mbox" data-form="pw"><h2>修改密碼</h2><p class="mut small">${h(me.email)}</p>${pwField('password','新密碼','new-password','至少 8 個字元')}${pwField('password2','確認新密碼','new-password')}<div class="acts"><button class="pri">更新密碼</button><button type="button" data-act="close">取消</button></div></form>`)}
-function pendingView(){gate(`<h1>等待核准</h1><p>你的帳號 <b>${h(me.email)}</b> 已建立，正在等待管理者核准並分派部門。</p><p class="mut small">管理者核准後，重新整理此頁即可使用。</p><div class="acts" style="justify-content:center"><button data-act="reload">重新整理</button><button class="ghost" data-act="signout">登出</button></div>`)}
+let pendT=null;
+function pendingView(){clearTimeout(pendT);if(live)pendT=setTimeout(()=>loadAll(),20000);/* 每 20 秒自動檢查是否已核准 */gate(`<h1>等待核准</h1><p>你的帳號 <b>${h(me.email)}</b> 已建立，正在等待管理者核准並分派部門。</p><p class="mut small">管理者核准後，這個頁面會在 20 秒內自動進入系統。</p><div class="acts" style="justify-content:center"><button data-act="reload">重新整理</button><button class="ghost" data-act="signout">登出</button></div>`)}
 
 /* ---------- 版面 ---------- */
 function paint(el,html){const a=document.activeElement;if(!force&&a&&el.contains(a)&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)){pending=true;return}el.innerHTML=html}
@@ -1063,7 +1064,7 @@ function memberForm(uid){const m=mem(uid),ds=udepts(uid),self=uid===me.id;
  <div class="fs"><label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.name||'')}"></label><label>帳號（登入用）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="例：xiaoming.wang"></label>
  <label class="w">Email<input value="${h(m.email)}" disabled></label>
  <label>職稱<input name="title" maxlength="60" value="${h(m.title||'')}"></label><label>電話／分機<input name="phone" maxlength="40" value="${h(m.phone||'')}"></label>
- <label>系統角色<select name="role" ${self?'disabled':''}>${Object.entries(SYS).map(([k,v])=>`<option value="${k}"${(m.role===k||(m.role==='pending'&&k==='member'))?' selected':''}>${v}</option>`).join('')}</select></label>
+ <label>系統角色<select name="role" ${self?'disabled':''}>${Object.entries(SYS).map(([k,v])=>`<option value="${k}"${(m.role==='pending'?k==='member':m.role===k)?' selected':''}>${v}</option>`).join('')}</select></label>
  <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;align-self:end;min-height:40px"><input type="checkbox" name="locked" ${m.locked?'checked':''} ${self?'disabled':''} style="width:18px;min-height:18px;accent-color:var(--bad)">停用帳號（無法登入與查看資料）</label></div>
  ${self?'<p class="mut small" style="margin:0">不能變更自己的系統角色或停用自己。</p>':'<p class="mut small" style="margin:0">管理者可看全公司並管理所有設定；一般成員依下方部門與角色決定權限。</p>'}
  <div><h3 style="margin-bottom:6px">部門與角色</h3>${S.depts.map(d=>{const x=ds.find(y=>y.dept===d.id);return `<div class="drow"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;flex:1"><input type="checkbox" name="d_${h(d.id)}" ${x?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">${h(d.name)}</label><select name="r_${h(d.id)}" style="width:auto">${S.roles.map(r=>`<option value="${h(r.id)}"${(x?x.role:'member')===r.id?' selected':''}>${h(r.name)}</option>`).join('')}</select></div>`}).join('')||'<p class="mut small">請先建立部門</p>'}</div>
@@ -1254,7 +1255,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   await put('roles',{id:'r_'+sid().replace(/[^a-z0-9]/g,'')+sid().replace(/[^a-z0-9]/g,'').slice(0,3),name,position:Math.max(0,...S.roles.map(r=>r.position||0))+10,permissions:src?src.permissions.slice():[],builtin:false});S.roles.sort((a,b)=>(a.position||0)-(b.position||0));force=true;render();toast(`已新增角色「${name}」，請勾選它的權限`);return}
  if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;const ok=await handoff(t,to,v.note.trim(),+v.progress,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務交接】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已交接給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${v.progress}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n交接說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
  if(k==='series'){const d=SD;if(!d.name.trim()){toast('請填寫系列名稱');return}const o={...d,id:d.id||nid(),name:d.name.trim(),glossary:d.glossary.filter(g=>g.term&&g.term.trim())};delete o.bulk;delete o.bulkText;closeM();await put('series',o);SD=null;toast('已儲存會議系列');if(!d.id)location.hash='#series-'+o.id;return}
- if(k==='ai'){const base=(v.custom_base||'').trim().replace(/\/+$/,'');if(base&&!/^https:\/\//.test(base)){toast('自訂服務網址必須以 https:// 開頭');return}
+ if(k==='ai'){if(live&&!S.config.length){toast('系統設定尚未讀取完成，請重新整理後再儲存');return}
+ const base=(v.custom_base||'').trim().replace(/\/+$/,'');if(base&&!/^https:\/\//.test(base)){toast('自訂服務網址必須以 https:// 開頭');return}
   const tasks={};for(const u of Object.keys(AIUSE)){const mt=Math.max(0,Math.min(32000,parseInt(v['x_'+u],10)||0)),re=['low','medium','high'].includes(v['e_'+u])?v['e_'+u]:'';
    if(v['p_'+u]||mt||re)tasks[u]={provider:v['p_'+u]||'',model:v['p_'+u]?(v['m_'+u]||'').trim():'',max_tokens:mt,reasoning:re}}
   const miss=Object.entries(tasks).find(([u,x])=>x.provider&&!x.model&&!AIP[x.provider].def);if(miss){toast(`請填寫「${AIUSE[miss[0]][0]}」的模型名稱`);return}
@@ -1263,7 +1265,9 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   const ai={tasks,fallback:v.p_fallback?{provider:v.p_fallback,model:(v.m_fallback||'').trim()}:null,custom_base:base,minimax_region:v.minimax_region||'global',limits:{org_month_tokens:lim('l_org'),user_daily_calls:lim('l_daily'),user_month_tokens:lim('l_user')}};
   await put('config',{...cfg(),ai,_ai:true});toast('已儲存 AI 設定');return}
  if(k==='dept'){put('depts',{id:nid(),name:v.name.trim()});f.reset()}
- if(k==='settings'){const sp=s=>s.split(/[,，\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);put('config',{...cfg(),id:'app',beta:!!v.beta,auto:!!v.auto,allowed_domains:sp(v.domains||''),admin_emails:sp(v.admins||'')});toast('已儲存設定')}
+ if(k==='settings'){if(live&&!S.config.length){toast('系統設定尚未讀取完成，為避免覆蓋設定，請重新整理後再儲存');return}
+  if(live&&!(v.admins||'').trim()){toast('管理者 Email 不可空白，否則管理者帳號會失去自動權限');return}
+ const sp=s=>s.split(/[,，\s]+/).map(x=>x.trim().toLowerCase()).filter(Boolean);put('config',{...cfg(),id:'app',beta:!!v.beta,auto:!!v.auto,allowed_domains:sp(v.domains||''),admin_emails:sp(v.admins||'')});toast('已儲存設定')}
 });
 /* 看板拖曳 */
 document.addEventListener('dragstart',e=>{const c=e.target.closest&&e.target.closest('[data-drag]');if(!c)return;drag=c.dataset.drag;c.classList.add('dragging');e.dataTransfer.setData('text/plain',drag)});
