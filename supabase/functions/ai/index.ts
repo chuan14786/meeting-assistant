@@ -24,6 +24,7 @@ const PROVIDERS: Record<string, Prov> = {
   gemini: { kind: "openai", base: "https://generativelanguage.googleapis.com/v1beta/openai", secret: "GEMINI_API_KEY" },
   grok: { kind: "openai", base: "https://api.x.ai/v1", secret: "XAI_API_KEY", convHeader: "x-grok-conv-id" },
   minimax: { kind: "openai", base: "https://api.minimax.io/v1", secret: "MINIMAX_API_KEY" },
+  groq: { kind: "openai", base: "https://api.groq.com/openai/v1", secret: "GROQ_API_KEY" },
   custom: { kind: "openai", base: "", secret: "CUSTOM_AI_API_KEY" },
 };
 const TASKS = ["meeting", "correct", "insight", "polish"];
@@ -49,6 +50,30 @@ function setCors(req: Request) {
   return !o || ORIGINS.includes(o);
 }
 const BURST_PER_MIN = 10; // 每人每分鐘最多 10 次，防止誤觸連點或被濫用
+const BURST_STT = 40;     // 語音轉文字是分段上傳，上限放寬
+// 語音轉文字（錄音）：支援 OpenAI、Groq 與自訂的 OpenAI 相容服務（/audio/transcriptions）
+const STT_DEFAULT: Record<string, string> = { openai: "gpt-4o-mini-transcribe", groq: "whisper-large-v3-turbo" };
+const STT_MAX = 25 * 1024 * 1024;
+
+async function transcribe(p: Prov, model: string, file: File, prompt: string): Promise<{ text: string; usage: Usage; sec: number }> {
+  const key = keyOf(p);
+  if (!key) throw new Error(`尚未設定 ${p.secret}`);
+  const fd = new FormData();
+  fd.append("file", file, file.name || "audio.webm");
+  fd.append("model", model);
+  fd.append("language", "zh");
+  fd.append("response_format", /whisper/i.test(model) ? "verbose_json" : "json");
+  if (prompt) fd.append("prompt", prompt.slice(0, 800));
+  const r = await timed(`${p.base}/audio/transcriptions`, { method: "POST", headers: { Authorization: `Bearer ${key}` }, body: fd }, 140000);
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j?.error?.message ?? j?.message ?? `HTTP ${r.status}`);
+  const u = j.usage ?? {};
+  return {
+    text: String(j.text ?? "").trim(),
+    usage: { input: num(u.input_tokens), cached: 0, output: num(u.output_tokens), reasoning: 0 },
+    sec: Math.round(num(j.duration) || num(u.seconds)),
+  };
+}
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...cors, "Content-Type": "application/json" } });
 
@@ -209,9 +234,62 @@ Deno.serve(async (req) => {
 
   // deno-lint-ignore no-explicit-any
   let body: any;
-  try { body = await req.json(); } catch { return json({ error: "格式錯誤" }, 400); }
+  let audio: File | null = null;
+  if ((req.headers.get("content-type") ?? "").includes("multipart/form-data")) {
+    try {
+      const fd = await req.formData();
+      const f = fd.get("file");
+      audio = f instanceof File ? f : null;
+      body = { kind: String(fd.get("kind") ?? ""), prompt: String(fd.get("prompt") ?? "") };
+    } catch { return json({ error: "格式錯誤" }, 400); }
+  } else {
+    try { body = await req.json(); } catch { return json({ error: "格式錯誤" }, 400); }
+  }
   const kind = String(body?.kind ?? "");
   const isAdmin = prof.role === "admin";
+
+  // 語音轉文字是否可用（給錄音畫面判斷要用哪種模式）
+  if (kind === "stt_status") {
+    const st = cfg?.stt ?? {};
+    const sid = String(st.provider || (Deno.env.get("OPENAI_API_KEY") ? "openai" : Deno.env.get("GROQ_API_KEY") ? "groq" : ""));
+    const p = sid ? resolveProv(sid, cfg) : null;
+    return json({ ready: !!(p && keyOf(p)), provider: sid, model: String(st.model || STT_DEFAULT[sid] || "") });
+  }
+  // 語音轉文字（錄音分段上傳）
+  if (kind === "transcribe") {
+    if (!audio || !audio.size) return json({ error: "沒有收到錄音檔" }, 400);
+    if (audio.size > STT_MAX) return json({ error: "錄音檔超過 25 MB，請分段上傳" }, 413);
+    if (!isAdmin) {
+      const { data: a } = await sb.rpc("has_any_perm", { p: "record_meetings" });
+      const { data: b } = a ? { data: true } : await sb.rpc("has_any_perm", { p: "confirm_meetings" });
+      if (!a && !b) return json({ error: "你的角色沒有記錄會議的權限" }, 403);
+    }
+    const st = cfg?.stt ?? {};
+    const sid = String(st.provider || (Deno.env.get("OPENAI_API_KEY") ? "openai" : Deno.env.get("GROQ_API_KEY") ? "groq" : ""));
+    const p = sid ? resolveProv(sid, cfg) : null;
+    if (!p || !keyOf(p)) return json({ error: "尚未設定語音轉文字服務：請到「權限與設定 → AI 模型」選擇並新增 OPENAI_API_KEY 或 GROQ_API_KEY", code: "no_stt" }, 503);
+    const model = String(st.model || STT_DEFAULT[sid] || "");
+    if (!model) return json({ error: "請設定語音轉文字的模型名稱" }, 400);
+    const svc0 = serviceClient();
+    if (svc0) {
+      const { data: tot } = await svc0.rpc("ai_usage_totals", { p_user: user.id });
+      const u = Array.isArray(tot) ? tot[0] : tot;
+      if (u && Number(u.my_minute_calls) >= BURST_STT) return json({ error: "上傳太頻繁，請稍候再試" }, 429);
+      const L0 = cfg?.limits ?? {};
+      if (u && L0.org_month_tokens && Number(u.org_month_tokens) >= L0.org_month_tokens) return json({ error: "本月全公司 AI 用量已達上限" }, 429);
+    }
+    const t0 = Date.now();
+    try {
+      const r = await transcribe(p, model, audio, String(body.prompt ?? ""));
+      if (svc0) {
+        await svc0.from("ai_usage").insert({ user_id: user.id, kind, provider: sid, model, ms: Date.now() - t0,
+          input_tokens: r.usage.input, output_tokens: r.usage.output, cached_tokens: 0, reasoning_tokens: 0 }).then(() => {}, () => {});
+      }
+      return json({ text: r.text, provider: sid, model, sec: r.sec });
+    } catch (e) {
+      return json({ error: (e as Error).message }, 502);
+    }
+  }
 
   // 2. 管理用：金鑰狀態、模型清單、測試連線（僅管理者）
   if (kind === "status" || kind === "models" || kind === "test") {
