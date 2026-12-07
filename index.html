@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-6MHzvrEtyrt2dVVtxTipc25mg2zeabT45+IrB3oTsOA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-lHfQgSypWO2U4h7lm05gGA0H39CX/sHnF6MThgVrwH4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -84,6 +84,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .files .dropz{border:1.5px dashed var(--line);border-radius:10px;padding:16px;text-align:center;color:var(--mut);font-size:14px;line-height:1.6}.files.over{outline:2px dashed var(--acc);outline-offset:4px;border-radius:10px}.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;margin:8px 0}.fthumb{padding:0;border:1px solid var(--line);border-radius:8px;overflow:hidden;aspect-ratio:1;background:var(--side);min-height:0}.fthumb img{width:100%;height:100%;object-fit:cover;display:block}.frow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.ficon{flex:0 0 42px;height:42px;border-radius:8px;background:var(--side);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--mut)}.fmeta{flex:1;min-width:0;display:grid}.fmeta b{font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fview{background:var(--side);border-radius:10px;display:grid;place-items:center;max-height:70vh;overflow:auto}.fview img{max-width:100%;max-height:70vh;display:block}label.btn{cursor:pointer}label.btn.dis{opacity:.5;pointer-events:none}
 .mhist{margin-top:6px;padding:8px 10px;background:var(--side);border-radius:8px}.hrow{display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap}.hrow .ht{flex:1;min-width:180px;font-size:14px}.carry{border:1px dashed var(--line);border-radius:10px;padding:12px 14px}
 .seg{display:flex;gap:4px;background:var(--side);padding:4px;border-radius:10px;margin-bottom:10px;overflow-x:auto}.seg button{flex:1 1 0;min-height:36px;border:0;background:transparent;border-radius:7px;color:var(--mut);font:inherit;font-size:14px;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:0 10px;cursor:pointer}.seg button.on{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}.seg .sc{font-size:12px;background:var(--hov);border-radius:9px;padding:0 6px;line-height:18px}.seg .sc.warn{background:var(--warn);color:#fff}tr.hl td{animation:hl 4s ease-out}@keyframes hl{0%,40%{background:color-mix(in srgb,var(--ok) 22%,transparent)}100%{background:transparent}}
+.seg label{flex:1 1 0;min-height:36px;border-radius:7px;color:var(--mut);font-size:14px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;white-space:nowrap;padding:0 10px}.seg label.on{background:var(--bg);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.08)}#detect{min-height:22px;margin:2px 0 4px}.dk{display:inline-block;padding:6px 10px;border-radius:8px;line-height:1.5}.dk-direct{background:color-mix(in srgb,var(--ok) 14%,var(--bg))}.dk-ai{background:color-mix(in srgb,var(--acc) 12%,var(--bg))}.dk-none{background:color-mix(in srgb,var(--bad) 12%,var(--bg))}
 .recbox{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--side)}.recbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.rdot{width:10px;height:10px;border-radius:50%;background:#e8384f;animation:blink 1.2s infinite}@keyframes blink{50%{opacity:.25}}.recbar b{font-variant-numeric:tabular-nums;font-size:18px}.lvl{flex:1;min-width:80px;max-width:240px;height:8px;background:var(--line);border-radius:4px;overflow:hidden}.lvl i{display:block;height:100%;width:0;background:#5da283;transition:width .1s}#rwarn{color:var(--bad)}.recbar .mic{margin-left:auto}.rstat{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:14px}.recov{margin-top:8px;padding:10px;border-radius:8px;background:color-mix(in srgb,var(--warn) 18%,var(--bg));font-size:14px;display:grid;gap:6px}
 .mpick{display:grid;gap:6px}.mpick select,.mpick input{width:100%}
 .aiadv{border:1px solid var(--line);border-radius:10px;padding:10px 12px}.aiadv summary{cursor:pointer;font-weight:500;font-size:14px}.aiadv[open] summary{margin-bottom:6px}.airow2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end;padding:6px 0;border-top:1px solid var(--line)}@media(max-width:700px){.airow2{grid-template-columns:1fr 1fr}.airow2>b{grid-column:1/-1}}
@@ -865,11 +866,12 @@ function vEditor(){const r=M.result,s=sr(M.series),gl=glossaryOf(M),ed=can('conf
   <label>相關專案<select data-m="project">${projOpts(M.project,M.dept)}</select></label><label>與會者<input data-m="people" value="${h(M.people)}" placeholder="以頓號分隔"></label>
   ${gl.length?`<div class="w gnote">${I.check}<span>已套用「${h(s.name)}」的 ${gl.length} 個專有名詞與會議背景，錄音時會即時改正常見誤寫。</span></div>`:(M.series?'':'<p class="w mut small" style="margin:0">選擇會議系列，可套用該系列的專有名詞與背景，提升轉錄與分析的準確度。</p>')}
   <div class="w recbox">${REC.on?`<div class="recbar"><span class="rdot"></span><b id="rtime">${mmss(Math.round((Date.now()-REC.t0)/1000))}</b><span class="lvl" title="收音音量"><i id="rlvl"></i></span><span id="rwarn" class="small"></span><button type="button" class="mic on" data-act="mic">${I.mic}停止錄音</button></div>`:
-  `<div class="acts"><button type="button" class="mic pri" data-act="mic">${I.mic}開始錄音</button><button type="button" data-act="plaud">${I.file}匯入 Plaud 整理結果</button><label class="btn">${I.file}上傳錄音檔<input type="file" hidden data-audio="1" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg"></label><button type="button" class="ghost" data-act="import">匯入逐字稿</button><button type="button" class="ghost" data-act="sampleTr">載入範例</button></div>`}
+  `<div class="acts"><button type="button" class="mic pri" data-act="mic">${I.mic}開始錄音</button><button type="button" data-act="importC">${I.file}匯入會議內容</button><label class="btn">${I.file}上傳錄音檔<input type="file" hidden data-audio="1" accept="audio/*,.m4a,.mp3,.wav,.webm,.ogg"></label><button type="button" class="ghost" data-act="import">匯入逐字稿</button><button type="button" class="ghost" data-act="sampleTr">載入範例</button></div>`}
   <div id="recstat">${recStatHTML()}</div>
-  ${REC.on?'':'<p class="mut small" style="margin:6px 0 0">錄音會完整保存並每 4 分鐘自動轉成文字，網路中斷也不會遺失；錄音時請保持這個頁面開著，手機請勿鎖定螢幕。用 Plaud 錄音的話，請用「匯入 Plaud 整理結果」。</p>'}</div>
+  ${REC.on?'':'<p class="mut small" style="margin:6px 0 0">錄音會完整保存並每 4 分鐘自動轉成文字，網路中斷也不會遺失；錄音時請保持這個頁面開著，手機請勿鎖定螢幕。用錄音筆或其他 AI 工具整理過的，請用「匯入會議內容」。</p>'}</div>
   <label class="w">逐字稿<textarea id="tr" data-m="transcript" placeholder="錄音內容會即時出現在這裡，也可以直接貼上">${h(M.transcript)}</textarea></label><div id="partial" class="w">${h(partial)}</div>
-  <div class="w acts">${gl.length?`<button type="button" data-act="fixTerms" ${M.busy?'disabled':''}>名詞自動替換</button>`:''}<button type="button" data-act="aiCorrect" ${M.busy?'disabled':''}>${I.ai}${M.busy==='correct'?'AI 校正中…':'AI 校正逐字稿'}</button><button type="button" class="pri" data-act="analyze" ${M.busy?'disabled':''}>${I.ai}${M.busy==='analyze'?'AI 分析中…':'AI 分析'}</button></div>
+  <div class="w acts">${gl.length?`<button type="button" data-act="fixTerms" ${M.busy?'disabled':''}>名詞自動替換</button>`:''}<button type="button" data-act="aiCorrect" ${M.busy?'disabled':''}>${I.ai}${M.busy==='correct'?'AI 校正中…':'AI 校正逐字稿'}</button><button type="button" data-act="extract" ${M.busy?'disabled':''} title="內容已有整理好的待辦清單時使用，不花 AI">${I.list}直接取出待辦</button><button type="button" class="pri" data-act="analyze" ${M.busy?'disabled':''}>${I.ai}${M.busy==='analyze'?'AI 分析中…':'AI 完整分析'}</button></div>
+  ${M.transcript.trim()&&!r?(()=>{const d=detectImport(M.transcript);return d.kind==='summary'?`<p class="w small dk dk-direct" style="margin:0">這份內容已有 ${d.n} 項整理好的待辦，可按「直接取出待辦」（不花 AI）；想要 AI 重新整理摘要與待辦，按「AI 完整分析」。</p>`:''})():''}
   ${M.raw&&M.raw!==M.transcript?'<p class="w mut small" style="margin:0">已保留校正前的原始逐字稿，儲存後可在會議記錄中對照。</p>':''}
  </section>
  <section class="res card">${r?resHTML(r,ed):'<p class="mut">分析結果會出現在這裡：摘要、決議、風險，以及每項待辦要「建立新任務」還是「延續既有議題」。會議中沒指定負責人的待辦，會先指派給部門主管並標記「待分配」。</p>'}</section></div>`}
@@ -882,7 +884,7 @@ function itemRow(it,i,cands,pool){
  return `<div class="item it-${it.action}">${head}<input data-t="${i}" data-k="title" value="${h(it.title)}" aria-label="內容">${body}${it.action!=='skip'&&pool?histHTML(it,i,pool):''}</div>`;
 }
 function resHTML(r,ed){const cands=candTasks(M),pool=pastPool(M),used=new Set(r.items.filter(x=>x.action==='mention').map(x=>x.match)),carry=M.series?seriesOpen(M.series).filter(t=>!used.has(t.id)).sort((a,b)=>mcount(b)-mcount(a)||(a.due||'9').localeCompare(b.due||'9')):[];
- return `<label>會議摘要<textarea rows="4" data-r="summary">${h(r.summary)}</textarea></label>
+ return `${r.src==='import'?`<div class="gnote" style="margin-bottom:10px">${I.check}<span>待辦直接取自匯入內容（未使用 AI）。如果想讓 AI 對照完整內容檢查遺漏，<button type="button" class="small" data-act="analyze" style="margin-left:4px">${I.ai}AI 完整分析</button></span></div>`:''}<label>會議摘要<textarea rows="4" data-r="summary">${h(r.summary)}</textarea></label>
  <div><h3>決議事項</h3><ul>${(r.decisions||[]).map(d=>`<li>${h(d)}</li>`).join('')||'<li class="mut">無</li>'}</ul></div><div><h3>風險</h3><ul>${(r.risks||[]).map(d=>`<li>${h(d)}</li>`).join('')||'<li class="mut">無</li>'}</ul></div>
  <div><h3>待辦與議題（${r.items.length}）</h3>${r.items.map((it,i)=>itemRow(it,i,cands,pool)).join('')||'<p class="mut">沒有找到待辦</p>'}<button type="button" class="small ghost" data-act="addItem">${I.plus}手動新增一項</button></div>
  ${carry.length?`<div class="carry"><h3 style="margin:0 0 4px">這次沒有討論到的未完成議題（${carry.length}）</h3><p class="mut small" style="margin:0 0 6px">這個系列之前提過、還沒完成的事項。可以加入本次追蹤（會記錄在任務留言），避免被遺忘。</p>${carry.slice(0,12).map(t=>`<div class="hrow"><span class="chip" style="--c:${late(t)?'var(--bad)':'#4573d2'}">${late(t)?'逾期':tprog(t)+'%'}</span><span class="ht">${h(t.title)}<span class="mut small">　${h(uname(t.assignee)||'未指派')}${t.due?`・期限 ${h(t.due)}`:''}${mcount(t)?`・已提 ${mcount(t)+1} 次`:''}</span></span><button type="button" class="small" data-act="carryAdd" data-id="${h(t.id)}">加入本次追蹤</button></div>`).join('')}${carry.length>12?`<p class="mut small">另有 ${carry.length-12} 項，可到「議題追蹤」查看。</p>`:''}</div>`:''}
@@ -1173,7 +1175,7 @@ async function importAudio(f){if(!f)return;if(f.size>300*1048576){toast('錄音�
   const d=buf.getChannelData(0),per=16000*240;for(let o=0;o<d.length;o+=per){const seg={...base,id:REC.key+'-'+REC.segs.length,i:REC.segs.length,state:'queued',blob:wav(d.subarray(o,Math.min(d.length,o+per)),16000)};REC.segs.push(seg)}
   toast(`已切成 ${Math.ceil(d.length/per)} 段，開始轉錄`);pump();paintRec()}catch(e){toast('無法讀取這個錄音檔：'+e.message)}}
 
-/* ---------- 匯入 Plaud（或其他錄音工具）的 AI 摘要與逐字稿 ----------
+/* ---------- 匯入會議內容（任何錄音筆或 AI 工具：Plaud、其他錄音筆、Teams／Zoom 摘要、ChatGPT 等） ----------
    Plaud 可匯出：摘要（TXT、Markdown、DOCX、PDF）、逐字稿（TXT、SRT、DOCX、PDF）。
    這裡支援 TXT、Markdown、SRT、VTT、DOCX，以及直接貼上文字。
    摘要裡的「待辦事項／Action Items」會直接轉成待辦，並比對既有任務與過去討論（不花 AI token）。 */
@@ -1196,7 +1198,7 @@ function parseDue(s,base){if(!s)return '';const b=base||today(),B=new Date(b+'T0
 const SECT=[['tasks',/待辦|行動項目|行動方案|Action\s*Items?|To-?\s?do|Next\s*steps?|下一步|後續(行動|事項|追蹤)|追蹤事項|任務分配|工作分配|執行事項/i],['decisions',/決議|決策|決定事項|結論|共識|Decisions?|Conclusions?/i],['risks',/風險|待解|問題與|疑慮|障礙|Risks?|Issues?|Blockers?/i],['summary',/摘要|概要|重點|總結|概述|Summary|Overview|Highlights|主要討論|會議內容|討論事項/i]];
 function parsePlaud(text,base){const out={title:'',summary:'',decisions:[],risks:[],tasks:[]},sumL=[];let sec='',heads=0;
  const clean=l=>l.replace(/\*\*|__|`/g,'').replace(/^\s*(?:[-*•●○▪◦·]|\d+[.、)]|[（(]\d+[)）]|[一二三四五六七八九十]+、|\[[ xX]\]|☐|☑|✅|□)\s*/,'').trim();
- const isHead=l=>/^\s*#{1,6}\s/.test(l)||/^\s*【.+】\s*$/.test(l)||/^\s*(?:[一二三四五六七八九十]+、|\d+[.、]\s*)?[^\s:：]{2,14}[:：]\s*$/.test(l)||/^\s*\*\*[^*]{2,20}\*\*[:：]?\s*$/.test(l);
+ const isHead=l=>/^\s*#{1,6}\s/.test(l)||/^\s*【.+】\s*$/.test(l)||/^\s*(?:[一二三四五六七八九十]+、|\d+[.、]\s*)?[^\s:：]{2,14}[:：]\s*$/.test(l)||/^\s*\*\*[^*]{2,20}\*\*[:：]?\s*$/.test(l)||(l.trim().length<=16&&!/[，。,!?！？;；]/.test(l)&&!/^\s*[-*•●☐□\[]/.test(l)&&SECT.some(([,re])=>re.test(l)));
  const L=String(text).replace(/\r/g,'').split('\n');let tbl=null;
  for(let raw of L){const line=raw.trim();if(!line)continue;
   if(/^\|.*\|$/.test(line)){const cells=line.slice(1,-1).split('|').map(c=>c.replace(/\*\*/g,'').trim());if(cells.every(c=>/^:?-{2,}:?$/.test(c)))continue;
@@ -1220,22 +1222,29 @@ function taskFrom(c,base){let t=c,owner='',due='',pr='中',m;
  if(!due){const d=parseDue(t,base);if(d)due=d}
  if(m=t.match(/[（(【\[]?\s*(?:優先(?:級|度)?|Priority)\s*[:：]?\s*(高|中|低|High|Medium|Low)[）)】\]]?/i)){pr=/高|High/i.test(m[1])?'高':/低|Low/i.test(m[1])?'低':'中';t=t.replace(m[0],'')}else if(/緊急|盡快|ASAP/i.test(t))pr='高';
  t=t.replace(/[，,；;。\s]+$/,'').replace(/^[，,；;\s]+/,'').trim();return t?{title:t.slice(0,80),owner,due,priority:pr}:null}
-function plaudModal(){modal(`<form class="mbox wide" data-form="plaud"><h2>匯入 Plaud 或其他錄音工具的整理結果</h2>
- <p class="mut small" style="margin-top:-4px">在 Plaud App／網頁版開啟錄音 → 右上角分享 → 匯出「摘要」（建議 Markdown 或 DOCX）與「逐字稿」（TXT 或 DOCX，可含說話者）。也可以直接複製貼上。</p>
- <label>AI 摘要（含待辦事項、決議）<textarea name="summary" rows="8" placeholder="貼上 Plaud 的摘要內容，或按下方「選擇檔案」"></textarea></label>
- <div class="acts" style="margin-top:-4px"><label class="btn small">${I.file}選擇摘要檔<input type="file" hidden data-pfile="summary" accept=".md,.txt,.docx,.markdown"></label><span class="mut small">支援 Markdown、TXT、DOCX</span></div>
- <label>逐字稿（選填，保留完整內容並可再用 AI 分析）<textarea name="transcript" rows="5" placeholder="貼上 Plaud 的逐字稿"></textarea></label>
- <div class="acts" style="margin-top:-4px"><label class="btn small">${I.file}選擇逐字稿檔<input type="file" hidden data-pfile="transcript" accept=".txt,.srt,.vtt,.docx,.md"></label><span class="mut small">支援 TXT、SRT、VTT、DOCX</span></div>
- <div class="gnote">${I.check}<span>摘要中的待辦會直接轉成待辦清單，並自動比對既有任務與過去的會議（不花 AI token）。如果摘要沒有待辦，會改用 AI 從逐字稿整理。</span></div>
- <div class="acts"><button class="pri">匯入並整理待辦</button><button type="button" data-act="close">取消</button></div></form>`)}
-async function applyPlaud(sum,tr){sum=String(sum||'').trim();tr=String(tr||'').trim();if(!sum&&!tr){toast('請貼上摘要或逐字稿');return false}
- if(sum&&!tr&&looksTranscript(sum)){tr=sum;sum=''}
- const gl=glossaryOf(M);if(tr){M.transcript=(M.transcript?M.transcript+'\n':'')+applyAliases(tr,gl).txt}
- if(sum){const fixed=applyAliases(sum,gl).txt,r=parsePlaud(fixed,M.date);M.raw=(M.raw?M.raw+'\n\n':'')+'【Plaud 摘要】\n'+sum;
-  if(!M.transcript.trim())M.transcript=fixed;
-  if(r.tasks.length){const cands=candTasks(M);M.result={title:r.title,summary:r.summary,decisions:r.decisions,risks:r.risks,items:r.tasks.map(t=>mkItem(t,cands,false)),src:'plaud'};if(!M.title&&r.title)M.title=r.title;
-   force=true;render();toast(`已從摘要整理出 ${r.tasks.length} 項待辦${r.decisions.length?`、${r.decisions.length} 項決議`:''}，請確認後儲存`);return true}}
- force=true;render();if(M.transcript.trim()){toast('摘要中沒有找到待辦，改用 AI 從內容整理…');analyze()}return true}
+/* 判斷內容類型：有「重點／待辦」結構的整理結果 → 直接建立待辦；只有逐字稿 → AI 完整分析 */
+function detectImport(text){const t=String(text||'').trim();if(!t)return {kind:'empty',n:0};const r=parsePlaud(t,M&&M.date);
+ if(r.tasks.length)return {kind:'summary',n:r.tasks.length,d:r.decisions.length,r};if(looksTranscript(t)||t.length>1500)return {kind:'transcript',n:0};return {kind:'unknown',n:0}}
+function detectHTML(text,mode){const d=detectImport(text);if(d.kind==='empty')return '<span class="mut small">貼上內容後，會自動判斷要直接建立待辦，還是用 AI 完整分析。</span>';
+ const will=mode==='direct'?(d.n?'direct':'none'):mode==='ai'?'ai':d.kind==='summary'?'direct':'ai';
+ const what=d.kind==='summary'?`偵測到「會議重點／待辦」：${d.n} 項待辦${d.d?`、${d.d} 項決議`:''}`:d.kind==='transcript'?'偵測到「逐字稿」：沒有整理好的待辦清單':'無法判斷內容類型';
+ return `<span class="dk dk-${will}">${what} → ${will==='direct'?'<b>直接建立待辦</b>（不使用 AI，幾秒完成）':will==='ai'?'<b>AI 完整分析</b>（產生摘要、決議、待辦）':'<b>找不到待辦</b>，請改選「AI 完整分析」'}</span>`}
+function importModal(){modal(`<form class="mbox wide" data-form="import"><h2>匯入會議內容</h2>
+ <p class="mut small" style="margin-top:-4px">支援各種錄音筆與 AI 工具的整理結果（例如 Plaud、其他錄音筆 App、Teams／Zoom 會議摘要、ChatGPT 整理），也可以貼上逐字稿讓 AI 完整分析。</p>
+ <label>會議內容<textarea name="text" rows="11" data-detect="1" placeholder="貼上「會議重點＋待辦事項」，或整份逐字稿；也可以兩者一起貼上"></textarea></label>
+ <div class="acts" style="margin-top:-4px"><label class="btn small">${I.file}選擇檔案<input type="file" hidden multiple data-ifile="1" accept=".md,.markdown,.txt,.docx,.srt,.vtt"></label><span class="mut small">TXT、Markdown、DOCX、SRT、VTT（可多選，例如重點檔＋逐字稿檔）</span></div>
+ <div class="seg" role="radiogroup" aria-label="處理方式">${[['auto','自動判斷'],['direct','直接建立待辦'],['ai','AI 完整分析']].map(([k,l],i)=>`<label class="${i?'':'on'}"><input type="radio" name="mode" value="${k}" ${i?'':'checked'} hidden>${l}</label>`).join('')}</div>
+ <div id="detect" class="small">${detectHTML('','auto')}</div>
+ <div class="acts"><button class="pri">匯入</button><button type="button" data-act="close">取消</button></div></form>`)}
+function extractNow(){if(!M.transcript.trim()){toast('請先貼上內容');return}const d=detectImport(M.transcript);if(!d.n){toast('找不到整理好的待辦清單，請按「AI 完整分析」');return}
+ const r=d.r,cands=candTasks(M);M.result={title:r.title,summary:r.summary,decisions:r.decisions,risks:r.risks,items:r.tasks.map(t=>mkItem(t,cands,false)),src:'import'};if(!M.title&&r.title)M.title=r.title;force=true;render();toast(`已取出 ${r.tasks.length} 項待辦，請確認後儲存`)}
+async function applyImport(text,mode){text=String(text||'').trim();if(!text){toast('請貼上會議內容或選擇檔案');return false}
+ const gl=glossaryOf(M),fixed=applyAliases(text,gl).txt,d=detectImport(fixed),go=mode==='direct'?'direct':mode==='ai'?'ai':d.kind==='summary'?'direct':'ai';
+ if(go==='direct'&&!d.n){toast('內容中找不到待辦清單，請改選「AI 完整分析」');return false}
+ M.transcript=(M.transcript&&M.transcript.trim()?M.transcript+'\n\n':'')+fixed;
+ if(go==='direct'){const r=d.r,cands=candTasks(M);M.result={title:r.title,summary:r.summary,decisions:r.decisions,risks:r.risks,items:r.tasks.map(t=>mkItem(t,cands,false)),src:'import'};if(!M.title&&r.title)M.title=r.title;
+  force=true;render();toast(`已建立 ${r.tasks.length} 項待辦${r.decisions.length?`、${r.decisions.length} 項決議`:''}，請確認負責人與期限後儲存`);return true}
+ force=true;render();analyze();return true}
 /* ---------- 事件 ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){if($('#modal').innerHTML)closeM();else if(OT){OT=null;force=true;render()}}
  const t=e.target;if(e.key!=='Enter'||e.isComposing)return;
@@ -1282,7 +1291,7 @@ document.addEventListener('click',e=>{
  auditReload:()=>{AU.data=null;force=true;render()},
  usageReload:()=>{UR.data=null;force=true;render()},
  delMember:()=>confirmM('移除這個帳號的成員資料？（登入帳號需到 Supabase 後台刪除）',()=>{closeM();S.dmembers=S.dmembers.filter(x=>x.user!==id);del('members',id)}),
- mic:()=>REC.on?recStop():recStart(),import:()=>$('#fileIn').click(),plaud:plaudModal,recResume:recResume,recDiscard:()=>confirmM('捨棄這些尚未轉錄的錄音？刪除後無法復原。',recDiscard),recDl:recDownload,recRetry:()=>{REC.stt=null;REC.segs.forEach(x=>{if(x.state==='fail'||x.state==='wait'){x.state='queued';x.tries=0}});pump();paintRec()},
+ mic:()=>REC.on?recStop():recStart(),import:()=>$('#fileIn').click(),importC:importModal,extract:extractNow,recResume:recResume,recDiscard:()=>confirmM('捨棄這些尚未轉錄的錄音？刪除後無法復原。',recDiscard),recDl:recDownload,recRetry:()=>{REC.stt=null;REC.segs.forEach(x=>{if(x.state==='fail'||x.state==='wait'){x.state='queued';x.tries=0}});pump();paintRec()},
  sampleTr:()=>{M.transcript=SAMPLE_TR;if(!M.series&&sr('s1')){M.series='s1';M.dept='d2'}M.title=M.title||'研發部週會';M.people=M.people||'王大明、張小華、林工程師';force=true;render()},
  analyze,aiCorrect,fixTerms:()=>fixTerms(false),saveMeeting:()=>saveMeeting(id),
  newMeeting:()=>{M=null;newM();if(location.hash==='#meeting-new'){force=true;render()}else location.hash='#meeting-new'},
@@ -1334,7 +1343,8 @@ document.addEventListener('dragleave',e=>{const z=e.target.closest&&e.target.clo
 document.addEventListener('drop',e=>{const z=e.target.closest&&e.target.closest('[data-drop]');if(!z)return;e.preventDefault();z.classList.remove('over');const fl=[...((e.dataTransfer&&e.dataTransfer.files)||[])];if(fl.length)uploadFiles(z.dataset.drop,fl)});
 document.addEventListener('paste',e=>{if(!OT||$('#modal').innerHTML)return;const fl=[...((e.clipboardData&&e.clipboardData.files)||[])];if(!fl.length)return;e.preventDefault();uploadFiles(OT,fl.map((f,i)=>f.name&&f.name!=='image.png'?f:new File([f],`截圖-${today()}-${(Date.now()+i)%100000}.png`,{type:f.type})))});
 function filterMembers(){const q=(($('[data-msearch]')||{}).value||'').trim().toLowerCase(),st=($('[data-mstatus]')||{}).value||'';let n=0;document.querySelectorAll('#mtable tbody tr').forEach(r=>{const ok=(!q||r.dataset.ms.includes(q))&&(!st||r.dataset.st===st);r.style.display=ok?'':'none';if(ok)n++});const z=$('#mnone');if(z)z.style.display=n?'none':''}
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.msearch!==undefined){filterMembers();return}if(t.dataset.filter){applyFilters();return}
+function refreshDetect(fm){const el=fm.querySelector('#detect');if(el)el.innerHTML=detectHTML(fm.querySelector('[name=text]').value,(fm.querySelector('[name=mode]:checked')||{}).value||'auto')}
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.detect){refreshDetect(t.closest('form'));return}if(t.dataset.msearch!==undefined){filterMembers();return}if(t.dataset.filter){applyFilters();return}
  if(t.dataset.m&&M)M[t.dataset.m]=t.value;
  if(t.dataset.r&&M&&M.result)M.result[t.dataset.r]=t.value;
  if(t.dataset.t!==undefined&&M&&M.result){const x=M.result.items[+t.dataset.t];if(x){x[t.dataset.k]=t.value;if(t.dataset.k==='assignee')x.needs=false}}
@@ -1346,7 +1356,8 @@ document.addEventListener('input',e=>{const t=e.target;if(t.dataset.msearch!==un
 document.addEventListener('focusout',e=>{if(e.target.id==='gs')setTimeout(()=>{const s=$('#sr');if(s)s.innerHTML=''},200)});
 document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
  if(t.dataset.audio){const f=t.files[0];t.value='';importAudio(f);return}
- if(t.dataset.pfile){const f=t.files[0],k=t.dataset.pfile;t.value='';if(!f)return;readText(f).then(x=>{const ta=t.closest('form').querySelector(`[name=${k}]`);if(ta){ta.value=x;toast(`已讀入 ${f.name}`)}}).catch(e=>toast(e.message));return}
+ if(t.dataset.ifile){const fl=[...t.files],fm=t.closest('form');t.value='';(async()=>{const ta=fm.querySelector('[name=text]');for(const f of fl){try{const x=await readText(f);ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+x}catch(e){toast(`${f.name}：${e.message}`)}}refreshDetect(fm);if(fl.length)toast(`已讀入 ${fl.length} 個檔案`)})();return}
+ if(t.name==='mode'&&t.closest('form[data-form=import]')){const fm=t.closest('form');fm.querySelectorAll('.seg label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));refreshDetect(fm);return}
  if(t.dataset.upload){const fl=[...t.files];t.value='';uploadFiles(t.dataset.upload,fl);return}
  if(t.dataset.mstatus!==undefined){filterMembers();return}
  if(t.dataset.filterSel||t.dataset.filterSt){applyFilters();return}
@@ -1407,7 +1418,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   await put('roles',{id:'r_'+sid().replace(/[^a-z0-9]/g,'')+sid().replace(/[^a-z0-9]/g,'').slice(0,3),name,position:Math.max(0,...S.roles.map(r=>r.position||0))+10,permissions:src?src.permissions.slice():[],builtin:false});S.roles.sort((a,b)=>(a.position||0)-(b.position||0));force=true;render();toast(`已新增角色「${name}」，請勾選它的權限`);return}
  if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;const ok=await handoff(t,to,v.note.trim(),+v.progress,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務交接】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已交接給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${v.progress}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n交接說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
  if(k==='series'){const d=SD;if(!d.name.trim()){toast('請填寫系列名稱');return}const o={...d,id:d.id||nid(),name:d.name.trim(),glossary:d.glossary.filter(g=>g.term&&g.term.trim())};delete o.bulk;delete o.bulkText;closeM();await put('series',o);SD=null;toast('已儲存會議系列');if(!d.id)location.hash='#series-'+o.id;return}
- if(k==='plaud'){const ok=await applyPlaud(v.summary,v.transcript);if(ok)closeM();return}
+ if(k==='import'){const ok=await applyImport(v.text,v.mode||'auto');if(ok)closeM();return}
  if(k==='ai'){if(live&&!S.config.length){toast('系統設定尚未讀取完成，請重新整理後再儲存');return}
  const base=(v.custom_base||'').trim().replace(/\/+$/,'');if(base&&!/^https:\/\//.test(base)){toast('自訂服務網址必須以 https:// 開頭');return}
   const tasks={};for(const u of Object.keys(AIUSE)){const mt=Math.max(0,Math.min(32000,parseInt(v['x_'+u],10)||0)),re=['low','medium','high'].includes(v['e_'+u])?v['e_'+u]:'';
