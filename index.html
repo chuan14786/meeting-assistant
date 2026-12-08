@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-qpd7g/TuwH6RahVv0w2WX/aHHpeJPoZzCuY0QTFjIWY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-p1QO8yHj5UmBbiHf/bHk0T403hkR9JcOs036NT1FfWI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .lh{font-size:12px;color:var(--mut);min-height:34px;border-bottom:1px solid var(--line)}
 .tr{min-height:42px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.tr:hover{background:var(--hov)}
 .tn{display:flex;align-items:center;gap:8px;min-width:0}.tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn small{color:var(--mut);white-space:nowrap}
+.tn .ttl{display:flex;flex-direction:column;min-width:0;gap:1px}.tn .ttl>span:first-child{color:var(--ink)}.tr.done .tn .ttl>span:first-child{color:var(--mut)}.tsrc{display:flex;flex-wrap:wrap;align-items:center;gap:2px 5px;white-space:normal!important;font-size:12px;color:var(--mut)!important;text-decoration:none!important;min-width:0}.tsrc .sx{display:inline-flex;align-items:center;gap:4px;min-width:0;overflow:hidden;text-overflow:ellipsis;color:var(--mut)}.tsrc .sx svg{width:12px;height:12px;flex:none}.tsrc .dot{display:inline-block;width:8px;height:8px;flex:none}.tsrc b{font-weight:400;opacity:.6}
 .ck{width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;background:none;flex:none;color:transparent}
 .ck:hover{border-color:var(--ok);color:var(--ok);background:none}.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}.ck svg{width:12px;height:12px;stroke-width:3}
 .done .tn span{color:var(--mut);text-decoration:line-through}
@@ -588,7 +589,13 @@ function banner(){
 /* ---------- 任務列 ---------- */
 const dueCls=t=>late(t)?'late':(!t.done&&t.due&&t.due<=addD(1)?'soon':'');
 const ckBtn=t=>`<button class="ck" data-act="toggle" data-id="${h(t.id)}" aria-label="${t.done?'標為未完成':'標為完成'}" ${canEditTask(t)?'':'disabled'}>${I.tick}</button>`;
-const tRow=(t,showProj)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}<span>${h(t.title)}</span>${t.subtasks.length?`<small>${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}</small>`:''}${n?`<small>留言 ${n}</small>`:''}${fcount(t.id)?`<small>附件 ${fcount(t.id)}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}${showProj&&t.project?`<span class="chip" style="--c:${h((pj(t.project)||{}).color)}">${h(pn(t.project))}</span>`:''}</div><div class="stc">${stChip(t)}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
+const tsrc=t=>{const P=pj(t.project),M=t.meeting&&S.meetings.find(m=>m.id===t.meeting),SR=sr(t.series),dp=t.dept||(P&&P.dept)||(M&&M.dept)||'',out=[];
+ if(P)out.push(`<span class="sx"><i class="dot" style="--c:${h(P.color)}"></i>${h(P.name)}</span>`);
+ if(M||SR||t.meeting)out.push(`<span class="sx" title="來自會議">${I.meet}${h(M?(M.title+(M.date?' '+fmtD(M.date):'')):SR?SR.name:'會議')}</span>`);
+ if(dn(dp))out.push(`<span class="sx">${h(dn(dp))}</span>`);
+ if(!P&&!t.meeting&&!SR)out.unshift('<span class="sx">個人任務</span>');
+ return `<span class="tsrc">${out.join('<b>·</b>')}</span>`};
+const tRow=(t,showProj)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}${showProj?`<span class="ttl"><span>${h(t.title)}</span>${tsrc(t)}</span>`:`<span>${h(t.title)}</span>`}${t.subtasks.length?`<small>${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}</small>`:''}${n?`<small>留言 ${n}</small>`:''}${fcount(t.id)?`<small>附件 ${fcount(t.id)}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}</div><div class="stc">${stChip(t)}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
 const lhead=()=>`<div class="lh"><span>任務名稱</span><span>狀態</span><span>負責人</span><span>截止日</span><span>進度</span><span>優先</span></div>`;
 
 /* ---------- 首頁 ---------- */
@@ -601,7 +608,7 @@ function vHome(){
  return `${banner()}${(()=>{const dr=vis('meetings').filter(m=>m.status==='draft'&&can('confirm_meetings',m.dept)).length,na=vis('tasks').filter(t=>t.needsAssign&&!t.done&&can('edit_tasks',t.dept)).length;return dr||na?`<div class="note"><span>${dr?`有 ${dr} 場會議草稿等你確認。`:''}${na?`有 ${na} 項會議任務待分配負責人。`:''}</span><span class="acts">${dr?'<a class="btn" href="#meetings/drafts">確認會議</a>':''}${na?'<a class="btn" href="#mytasks">分配任務</a>':''}</span></div>`:''})()}<div class="greet"><p class="mut">${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}</p><h1>${hr<11?'早安':hr<18?'午安':'晚安'}，${h(me.name)}</h1><div class="sum"><span>本週已完成 <b>${wk}</b> 項</span><span>逾期 <b>${vis('tasks').filter(late).length}</b> 項</span><span>協作者 <b>${people}</b> 位</span></div></div>
  <div class="cards"><section class="card"><div class="acts" style="justify-content:space-between">${av(me.name)}<h2 style="flex:1">我的任務</h2><a class="btn ghost" href="#mytasks">全部</a></div>
  <div class="minitabs">${[['soon','即將到期'],['late','逾期'],['done','已完成']].map(([k,t])=>`<button class="${hTab===k?'on':''}" data-act="htab" data-id="${k}">${t}${k!=='done'?` (${lists[k].length})`:''}</button>`).join('')}</div>
- ${L.map(t=>`<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="tn">${ckBtn(t)}<span>${h(t.title)}</span></div><div class="due ${dueCls(t)}">${t.project?`<span class="chip" style="--c:${h((pj(t.project)||{}).color)}">${h(pn(t.project))}</span> `:''}${h(fmtD(t.due))}</div></div>`).join('')||`<p class="empty">${hTab==='late'?'沒有逾期的任務':'這裡目前是空的'}</p>`}
+ ${L.map(t=>`<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="tn">${ckBtn(t)}<span class="ttl"><span>${h(t.title)}</span>${tsrc(t)}</span></div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div></div>`).join('')||`<p class="empty">${hTab==='late'?'沒有逾期的任務':'這裡目前是空的'}</p>`}
  <button class="ghost" data-act="newTask" style="margin-top:6px">${I.plus}新增任務</button></section>
  <section class="card"><div class="acts" style="justify-content:space-between"><h2>專案</h2><a class="btn ghost" href="#portfolio">專案組合</a></div>
  <div class="ptiles">${canAny('add_project')?`<div class="ptile add" data-act="newProject"><span class="picon">${I.plus}</span>建立專案</div>`:''}${ps.map(p=>{const s=pstat(p.id),hl=health(p);return `<a class="ptile" href="#project-${h(p.id)}" style="color:inherit;text-decoration:none"><span class="picon" style="--c:${h(p.color)}">${I.list}</span><span><b style="font-weight:500">${h(p.name)}</b><br><span class="mut small">${hl?`<span class="dot" style="--c:${hl[1]};display:inline-block"></span> ${hl[0]} · `:''}${s.p}%</span></span></a>`}).join('')}</div></section></div>`;
@@ -1083,6 +1090,17 @@ function mailMeeting(id){const m=S.meetings.find(x=>x.id===id),ts=S.tasks.filter
 /* ---------- Modal / 表單 ---------- */
 function modal(html){$('#modal').innerHTML=`<div class="mbg" data-act="closebg">${html}</div>`;const f=$('#modal input:not([type=radio]):not([type=hidden]),#modal textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
 const closeM=()=>{$('#modal').innerHTML='';if(pending){pending=false;render()}};
+function delProjectModal(id){const p=pj(id),ts=S.tasks.filter(t=>t.project===id),nf=S.files.filter(f=>ts.some(t=>t.id===f.task)).length;
+ modal(`<div class="mbox"><h2>刪除專案「${h(p?p.name:'')}」？</h2><p>這個專案底下有 <b>${ts.length}</b> 項任務${nf?`、${nf} 個附件`:''}。</p>
+ ${ts.length?`<label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px"><input type="checkbox" id="dp-tasks" checked style="width:18px;min-height:18px;margin-top:2px;accent-color:var(--acc)"><span>一併刪除這些任務與附件<br><span class="mut small">取消勾選則任務保留，移到負責人的「個人任務」。</span></span></label>`:''}
+ <p class="mut small">刪除後無法復原（操作紀錄會保留在稽核紀錄）。來自會議的紀錄不會被刪除。</p>
+ <div class="acts"><button class="pri danger" data-act="delProjectGo" data-id="${h(id)}">刪除專案</button><button data-act="close">取消</button></div></div>`)}
+async function delProjectGo(id){const cb=document.getElementById('dp-tasks'),wt=cb?cb.checked:false,tids=new Set(S.tasks.filter(t=>t.project===id).map(t=>t.id));closeM();toast('刪除中…');
+ if(live){if(wt){const ps=S.files.filter(f=>tids.has(f.task)&&!f.demo).map(f=>f.path);for(let i=0;i<ps.length;i+=100)await sb.storage.from('attachments').remove(ps.slice(i,i+100))}
+  const {error}=await sb.rpc('delete_project',{p_id:id,p_with_tasks:wt});if(error){toast('刪除失敗：'+error.message);loadAll();return}}
+ S.projects=S.projects.filter(p=>p.id!==id);
+ if(wt){S.tasks=S.tasks.filter(t=>!tids.has(t.id));S.files=S.files.filter(f=>!tids.has(f.task))}else S.tasks.forEach(t=>{if(tids.has(t.id)){t.project='';t.section=''}});
+ S.meetings.forEach(m=>{if(m.project===id)m.project=''});saveLocal();location.hash='#portfolio';render();toast(wt?`已刪除專案與 ${tids.size} 項任務`:'已刪除專案，任務已保留')}
 function confirmM(msg,fn){confirmM.fn=fn;modal(`<div class="mbox"><h2>${h(msg)}</h2><div class="acts"><button class="pri" data-act="ok">確定</button><button data-act="close">取消</button></div></div>`)}
 function projectForm(id){const p=pj(id)||{name:'',dept:(deptsWith('add_project')[0]||{}).id,status:'進行中',start:today(),due:addD(30),desc:'',color:PCOL[Math.floor(Math.random()*PCOL.length)],owner:me.id};
  if(!id&&!deptsWith('add_project').length){toast(S.depts.length?'你沒有新增專案的權限':'請先在「權限與設定」建立部門');return}
@@ -1306,7 +1324,8 @@ document.addEventListener('click',e=>{
  delSub:()=>{const t=S.tasks.find(x=>x.id===OT);upT(t,{subtasks:t.subtasks.filter(s=>s.id!==id)})},
  addCmt:()=>{const v=$('#cmtIn').value.trim();if(!v)return;force=true;put('comments',{id:nid(),task:OT,by:me.id,text:v.slice(0,4000),at:Date.now()})},
  delTask:()=>confirmM('刪除這個任務？附件也會一併刪除。',async()=>{OT=null;const ps=S.files.filter(f=>f.task===id&&!f.demo).map(f=>f.path);if(live&&ps.length)await sb.storage.from('attachments').remove(ps);S.files=S.files.filter(f=>f.task!==id);del('tasks',id)}),
- delProject:()=>confirmM('刪除此專案？（任務會保留為個人任務）',()=>{del('projects',id);location.hash='#portfolio'}),
+ delProject:()=>delProjectModal(id),
+ delProjectGo:()=>delProjectGo(id),
  delMeeting:()=>confirmM('刪除這場會議？（任務會保留）',()=>{del('meetings',id);location.hash='#meetings'}),
  delDept:()=>confirmM('刪除此部門？',()=>del('depts',id)),
  delRole:()=>{const r=roleOf(id);if(!r)return;if(S.dmembers.some(x=>x.role===id)){toast('還有成員使用這個角色，請先改成其他角色');return}confirmM(`刪除角色「${r.name}」？`,()=>del('roles',id))},
