@@ -1,6 +1,6 @@
 // =========================================================
 // admin-users：管理者在系統內直接建立帳號、重設密碼
-// - 只有管理者（is_admin）可以呼叫
+// - 只有管理者（is_admin，含系統管理員）可以呼叫；重設管理者／系統管理員的密碼需要系統管理員
 // - 建立帳號：Email 直接標記為已驗證，產生一組臨時密碼回傳給管理者（只顯示一次）
 // - 使用者第一次登入時，前端會要求先改成自己的密碼（user_metadata.must_change_password）
 // - 服務金鑰只存在 Edge Function 環境變數，不會出現在網頁
@@ -94,6 +94,11 @@ Deno.serve(async (req) => {
     const id = String(body.id ?? "");
     if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "參數錯誤" }, 400);
     if (id === user.id) return json({ error: "請用「我的帳號 → 修改密碼」變更自己的密碼" }, 400);
+    const { data: tp } = await admin.from("profiles").select("role").eq("id", id).maybeSingle();
+    if (tp && (tp.role === "superadmin" || tp.role === "admin")) {
+      const { data: sup } = await sb.rpc("is_super");
+      if (sup !== true) return json({ error: "只有系統管理員可以重設管理者的密碼" }, 403);
+    }
     const { data: u0, error: e1 } = await admin.auth.admin.getUserById(id);
     if (e1 || !u0?.user) return json({ error: "找不到這個帳號" }, 404);
     const password = tempPassword();
