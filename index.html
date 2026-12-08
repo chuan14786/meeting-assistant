@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-Hk622t9RPjd++LQp+c/+TgxX80Xw+oNhu3ghIsuzj2s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DdayED4qOczpAWzxWYhltejRgeN3p0FeR057txKqxYs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -587,10 +587,9 @@ const ckBtn=t=>`<button class="ck" data-act="toggle" data-id="${h(t.id)}" aria-l
 const DCOL=['#4573d2','#5da283','#e8897e','#f1bd6c','#62c1d6','#b36bd4','#f06a99','#8a9a5b'],dcol=id=>{const k=S.depts.findIndex(x=>x.id===id);return DCOL[(k<0?0:k)%DCOL.length]};
 const tsrc=t=>{const P=pj(t.project),M=t.meeting&&S.meetings.find(m=>m.id===t.meeting),SR=sr(t.series),dp=t.dept||(P&&P.dept)||(M&&M.dept)||'',out=[];
  const tag=(c,txt,tip)=>`<span class="sx" style="--c:${h(c)}" title="${h(tip)}：${h(txt)}">${h(txt)}</span>`;
- if(P)out.push(tag(P.color||'#a2a0a2',P.name,'專案'));
  if(M||SR||t.meeting)out.push(tag('#8d84e8',M?M.title:SR?SR.name:'會議','會議'));
- if(dn(dp))out.push(tag(dcol(dp),dn(dp),'部門'));
- if(!P&&!t.meeting&&!SR)out.unshift(tag('#a2a0a2','個人任務','來源'));
+ else if(P)out.push(tag(P.color||'#a2a0a2',P.name,'專案'));
+ else out.push(tag('#a2a0a2','個人任務','來源'));
  return `<span class="tsrc">${out.join('')}</span>`};
 const tRow=(t,showProj)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}${showProj?`<span class="tb"><span class="ttl">${h(t.title)}</span>${tsrc(t)}</span>`:`<span>${h(t.title)}</span>`}${t.subtasks.length?`<small>${t.subtasks.filter(s=>s.done).length}/${t.subtasks.length}</small>`:''}${n?`<small>留言 ${n}</small>`:''}${fcount(t.id)?`<small>附件 ${fcount(t.id)}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}</div><div class="tstc">${stChip(t)}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
 const lhead=()=>`<div class="lh"><span>任務名稱</span><span>狀態</span><span>負責人</span><span>截止日</span><span>進度</span><span>優先</span></div>`;
