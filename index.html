@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-WTU5a67ZeevLNFVXwR0UCFsItw5V4vPE762fCj9iLZ0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-6hbwgAAqNfrZog/By1o46PpldRzrGLLRkwzbkLpDmlk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -897,7 +897,7 @@ function vMeetings(){
  const T={
   list:()=>`<div class="acts" style="margin-bottom:10px"><input type="search" data-filter="#mlist" placeholder="搜尋會議主題、系列、部門" style="max-width:320px"><select data-filter-sel="#mlist" style="width:auto"><option value="">全部系列</option>${ss.map(s=>`<option value="${h(s.name)}">${h(s.name)}</option>`).join('')}</select></div>
    <div class="lst" id="mlist">${ms.slice(0,100).map(mRow).join('')||'<p class="empty">還沒有會議記錄</p>'}</div>`,
-  series:()=>`<div class="sgrid">${ss.map(s=>{const last=ms.find(m=>m.series===s.id),open=seriesOpen(s.id),rep=open.filter(t=>mcount(t)>0).length;return `<article class="scard" data-act="goSeries" data-id="${h(s.id)}"><div class="acts" style="justify-content:space-between"><h3>${h(s.name)}</h3><span class="mut small">${h(s.cadence||'')}</span></div><div class="mut small">${h(dn(s.dept))} · ${(s.glossary||[]).length} 個專有名詞 · 上次 ${last?h(last.date):'—'}</div><div class="acts"><span class="chip">${open.length} 項未完成</span>${rep?`<span class="chip" style="--c:var(--bad)">${rep} 項重複提出</span>`:''}</div><div><button class="small pri" data-act="startSeries" data-id="${h(s.id)}">${I.mic}開始這次會議</button></div></article>`}).join('')||`<p class="empty" style="text-align:left">${canSeries?'建立第一個會議系列，例如「每週店長會議」，並設定分店、人名等專有名詞。':'目前沒有會議系列。'}</p>`}</div>`,
+  series:()=>`<div class="sgrid">${ss.map(s=>{const last=ms.find(m=>m.series===s.id),open=seriesOpen(s.id),rep=open.filter(t=>mcount(t)>0).length;return `<article class="scard" data-act="goSeries" data-id="${h(s.id)}"><div class="acts" style="justify-content:space-between"><h3>${h(s.name)}</h3><span class="mut small">${h(s.cadence||'')}</span></div><div class="mut small">${h(dn(s.dept))} · ${(s.glossary||[]).length} 個專有名詞 · 上次 ${last?h(last.date):'—'}</div><div class="acts"><span class="chip">${open.length} 項未完成</span>${rep?`<span class="chip" style="--c:var(--bad)">${rep} 項重複提出</span>`:''}</div><div class="acts"><button class="small" data-act="agenda" data-id="${h(s.id)}">${I.list}會前議程</button><button class="small pri" data-act="startSeries" data-id="${h(s.id)}">${I.mic}開始這次會議</button></div></article>`}).join('')||`<p class="empty" style="text-align:left">${canSeries?'建立第一個會議系列，例如「每週店長會議」，並設定分店、人名等專有名詞。':'目前沒有會議系列。'}</p>`}</div>`,
   drafts:()=>`${drafts.length?`<p class="mut small">成員記錄的會議草稿，確認後才會建立任務。</p><div class="lst">${drafts.map(mRow).join('')}</div>`:''}
    ${mine.length?`<h3 style="margin:16px 0 6px">我送出、等待主管確認</h3><div class="lst">${mine.map(mRow).join('')}</div>`:''}
    ${!drafts.length&&!mine.length?'<p class="empty">沒有待確認的會議</p>':''}`,
@@ -911,7 +911,7 @@ function vMeetings(){
 function vSeries(){
  const s=sr(SID);if(!s||!inScope(s))return '<p class="empty">找不到會議系列，或你沒有權限檢視。</p>';
  const ms=S.meetings.filter(m=>m.series===s.id).sort((a,b)=>(b.date||'').localeCompare(a.date||'')),open=sortT(seriesOpen(s.id)).sort((a,b)=>mcount(b)-mcount(a)),ed=can('manage_series',s.dept);
- return `${banner()}<header class="hd"><div><p class="mut small"><a href="#meetings">會議記錄</a> · ${h(dn(s.dept))}${s.cadence?' · '+h(s.cadence):''}</p><h1>${h(s.name)}</h1></div><div class="acts">${ed?`<button data-act="editSeries" data-id="${h(s.id)}">編輯系列</button>`:''}<button data-act="agenda" data-id="${h(s.id)}">${I.list}追蹤清單</button><button class="pri" data-act="startSeries" data-id="${h(s.id)}">${I.mic}開始新會議</button></div></header>
+ return `${banner()}<header class="hd"><div><p class="mut small"><a href="#meetings">會議記錄</a> · ${h(dn(s.dept))}${s.cadence?' · '+h(s.cadence):''}</p><h1>${h(s.name)}</h1></div><div class="acts">${ed?`<button data-act="editSeries" data-id="${h(s.id)}">編輯系列</button>`:''}<button data-act="agenda" data-id="${h(s.id)}">${I.list}會前議程</button><button class="pri" data-act="startSeries" data-id="${h(s.id)}">${I.mic}開始新會議</button></div></header>
  <section class="card" style="margin-bottom:18px"><h2 style="margin-bottom:4px">未解決議題（${open.length}）</h2><p class="mut small" style="margin-top:0">依重複提出的次數排序。會議中再次提到時，AI 會把它連結到這裡的任務。</p><div class="lst">${lhead()}${open.map(t=>tRow(t)).join('')||'<p class="empty">沒有未完成的議題</p>'}</div></section>
  <div class="ov"><div style="display:grid;gap:18px;align-content:start">
   <section class="card"><h2 style="margin-bottom:8px">歷次會議（${ms.length}）</h2><div class="lst">${ms.map(mRow).join('')||'<p class="empty">還沒有會議</p>'}</div></section></div>
@@ -934,9 +934,31 @@ function drawSeriesForm(){const d=SD;
  ${d.bulk?`<label style="margin-top:8px">每行一個：<b>正確名詞＝誤寫1、誤寫2</b>（類別可加在最前面，例如「分店：信義店＝新義店」）<textarea data-sd="bulkText" rows="5" placeholder="分店：信義店＝新義店、心義店&#10;人名：陳美華＝陳美花&#10;草莓季">${h(d.bulkText||'')}</textarea></label><div><button type="button" class="small" data-act="gApply">加入名詞表</button></div>`:''}</div>
  <div><h3 style="margin-bottom:6px">固定與會者</h3><div class="attd">${active().map(m=>`<label class="ck2"><input type="checkbox" data-att="${h(m.id)}" ${d.attendees.includes(m.id)?'checked':''}>${h(uname(m.id))}</label>`).join('')||'<span class="mut small">尚無成員</span>'}</div></div>
  <div class="acts"><button class="pri">儲存</button><button type="button" data-act="close">取消</button>${d.id?`<button type="button" class="ghost danger" data-act="delSeries" data-id="${h(d.id)}">刪除系列</button>`:''}</div></form>`)}
-function agendaModal(id){const s=sr(id),open=sortT(seriesOpen(id)).sort((a,b)=>mcount(b)-mcount(a));
- const txt=`【${s.name}】${today()} 追蹤事項\n\n`+(open.map((t,i)=>`${i+1}. ${t.title}\n   負責人：${uname(t.assignee)||'未指派'}｜進度 ${tprog(t)}%｜截止 ${t.due||'未定'}${mcount(t)?`｜已提出 ${mcount(t)+1} 次`:''}`).join('\n')||'目前沒有未完成的議題。');
- modal(`<div class="mbox"><h2>下次會議追蹤清單</h2><p class="mut small">列出「${h(s.name)}」所有未完成的議題，可貼到會議通知或投影片。</p><textarea id="agTxt" rows="14">${h(txt)}</textarea><div class="acts"><button class="pri" data-act="copyAgenda">複製</button><button data-act="mailAgenda" data-id="${h(id)}">${I.mail}寄給與會者</button><button class="ghost" data-act="close">關閉</button></div></div>`)}
+/* ---------- 會前議程 ----------
+   依系列的未完成議題自動整理，不花 AI token：
+   1. 上次會議回顧（決議、上次產生或延續的待辦目前進度）
+   2. 優先討論：逾期、重複提出 2 次以上、待審核、一週以上沒有進度
+   3. 其他追蹤中的事項 */
+function agendaData(id){const ms=S.meetings.filter(m=>m.series===id&&m.status!=='draft').sort((a,b)=>(b.date||'').localeCompare(a.date||'')),last=ms[0]||null;
+ const lastIds=new Set(last?[...S.tasks.filter(t=>t.meeting===last.id).map(t=>t.id),...(last.items||[]).filter(x=>x.task).map(x=>x.task)]:[]);
+ const lastTasks=S.tasks.filter(t=>lastIds.has(t.id));
+ const why=t=>{const r=[];if(late(t))r.push('已逾期');if(mcount(t)>=2)r.push(`第 ${mcount(t)+1} 次提出`);if(tstat(t)==='review')r.push('待審核');if(!t.done&&(+t.progress||0)===0&&tstat(t)==='todo'&&t.start&&t.start<=addD(-7))r.push('一週以上沒有進度');return r};
+ const open=sortT(seriesOpen(id)).sort((a,b)=>mcount(b)-mcount(a)),focus=open.filter(t=>why(t).length),rest=open.filter(t=>!why(t).length&&!lastIds.has(t.id));
+ return {last,lastTasks,focus,rest,why}}
+function agendaText(id){const s=sr(id),d=agendaData(id),ln=t=>`${t.title}（${uname(t.assignee)||'未指派'}｜${t.done?'已完成':ST[tstat(t)][0]+' '+tprog(t)+'%'}${t.due?'｜截止 '+t.due:''}）`;
+ let o=`【${s.name}】會前議程　${today()}\n`;
+ if(d.last){o+=`\n一、上次會議回顧（${d.last.date}）\n`;(d.last.decisions||[]).forEach(x=>o+=`  ・決議：${x}\n`);d.lastTasks.forEach(t=>o+=`  ・${ln(t)}\n`);if(!(d.last.decisions||[]).length&&!d.lastTasks.length)o+='  ・（無）\n'}
+ o+=`\n${d.last?'二':'一'}、優先討論（${d.focus.length}）\n`+(d.focus.map(t=>`  ・${ln(t)}　⚠ ${d.why(t).join('、')}`).join('\n')||'  ・（無）')+'\n';
+ o+=`\n${d.last?'三':'二'}、其他追蹤事項（${d.rest.length}）\n`+(d.rest.map(t=>`  ・${ln(t)}`).join('\n')||'  ・（無）')+'\n';
+ o+=`\n${d.last?'四':'三'}、本次新議題\n  ・\n`;return o}
+function agendaModal(id){const s=sr(id),d=agendaData(id);
+ const row=(t,tags)=>`<div class="tr" data-act="openTask" data-id="${h(t.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="tn">${t.done?`<span class="st st-done">已完成</span>`:stChip(t)}<span class="tb"><span class="ttl">${h(t.title)}</span>${(tags||[]).length?`<span class="tsrc">${tags.map(x=>`<span class="sx" style="--c:#e8897e">${h(x)}</span>`).join('')}</span>`:''}</span></div><div class="mut small">${h(uname(t.assignee)||'未指派')}${t.due?' · '+h(fmtD(t.due)):''}</div></div>`;
+ modal(`<div class="mbox wide"><h2>會前議程｜${h(s.name)}</h2><p class="mut small" style="margin-top:-4px">依這個系列的未完成議題自動整理。開會先檢討上次的事，再談新議題。</p>
+ ${d.last?`<h3 style="margin:14px 0 6px">上次會議回顧 <span class="mut small">${h(d.last.date)}</span></h3>${(d.last.decisions||[]).length?`<ul class="small" style="margin:0 0 6px;padding-left:20px">${d.last.decisions.map(x=>`<li>${h(x)}</li>`).join('')}</ul>`:''}<div class="lst">${d.lastTasks.map(t=>row(t)).join('')||'<p class="mut small">上次沒有產生待辦</p>'}</div>`:''}
+ <h3 style="margin:16px 0 6px">優先討論 <span class="mut small">${d.focus.length}</span></h3><div class="lst">${d.focus.map(t=>row(t,d.why(t))).join('')||'<p class="mut small">沒有逾期或卡住的議題</p>'}</div>
+ ${d.rest.length?`<details style="margin-top:12px"><summary class="small">其他追蹤事項（${d.rest.length}）</summary><div class="lst">${d.rest.map(t=>row(t)).join('')}</div></details>`:''}
+ <details style="margin-top:12px"><summary class="small">文字版（可貼到會議通知或投影片）</summary><textarea id="agTxt" rows="12" style="margin-top:6px">${h(agendaText(id))}</textarea></details>
+ <div class="acts" style="margin-top:14px"><button class="pri" data-act="startSeries" data-id="${h(id)}">${I.mic}開始這次會議</button><button data-act="copyAgenda">複製文字版</button><button data-act="mailAgenda" data-id="${h(id)}">${I.mail}寄給與會者</button><button class="ghost" data-act="close">關閉</button></div></div>`)}
 
 function newM(seriesId){const s=sr(seriesId);M={id:'',series:s?s.id:'',title:s?s.name:'',dept:s?s.dept:(me.dept||(S.depts.find(d=>inScope(d)||me.role==='admin')||{}).id||''),project:'',date:today(),people:s?(s.attendees||[]).map(uname).filter(Boolean).join('、'):'',transcript:'',raw:'',result:null,busy:''}}
 function vEditor(){const r=M.result,s=sr(M.series),gl=glossaryOf(M),ed=can('confirm_meetings',M.dept);
@@ -1373,7 +1395,7 @@ document.addEventListener('click',e=>{
  nAllRead:()=>markRead(NT.filter(x=>!x.read).map(x=>x.id)),
  nOpen:()=>{const x=NT.find(n=>n.id===id);if(!x)return;markRead([x.id]);NOPEN=false;paintBell();if(x.task&&S.tasks.some(t=>t.id===x.task)){OT=x.task;force=true;render()}else if(x.task)toast('這個任務已刪除或你沒有權限查看')},
  nTask:()=>{NOPEN=false;paintBell();OT=id;force=true;render()},
- openTask:()=>{OT=id;force=true;render()},closeTask:()=>{OT=null;force=true;render()},
+ openTask:()=>{if($('#modal').innerHTML)closeM();OT=id;force=true;render()},closeTask:()=>{OT=null;force=true;render()},
  toggle:()=>{const t=S.tasks.find(x=>x.id===id);if(!canEditTask(t))return;if(!t.done){applyProgress(t,100);toast(`完成「${t.title}」`)}else upT(t,{done:false,doneAt:'',progress:t.progress===100?90:t.progress,status:(t.progress||0)>0?'doing':'todo'})},
  htab:()=>{hTab=id;force=true;render()},pgroup:()=>{PG=id;try{localStorage.setItem('mtg-pg',id)}catch(e){}force=true;render()},pmine:()=>{PFM=!PFM;force=true;render()},
  tidySecs:()=>confirmM('把狀態型的區段合併成一個「任務」區段？任務的狀態會保留（例如原本在「審核中」的任務會標為待審核）。',async()=>{const p=pj(id);if(!p)return;const keep=p.sections[0];
@@ -1408,7 +1430,7 @@ document.addEventListener('click',e=>{
  sampleTr:()=>{M.transcript=SAMPLE_TR;if(!M.series&&sr('s1')){M.series='s1';M.dept='d2'}M.title=M.title||'研發部週會';M.people=M.people||'王大明、張小華、林工程師';force=true;render()},
  analyze,aiCorrect,fixTerms:()=>fixTerms(false),saveMeeting:()=>saveMeeting(id),
  newMeeting:()=>{M=null;newM();if(location.hash==='#meeting-new'){force=true;render()}else location.hash='#meeting-new'},
- startSeries:()=>{M=null;newM(id);if(location.hash==='#meeting-new'){force=true;render()}else location.hash='#meeting-new'},
+ startSeries:()=>{closeM();M=null;newM(id);if(location.hash==='#meeting-new'){force=true;render()}else location.hash='#meeting-new'},
  goSeries:()=>location.hash='#series-'+id,newSeries:()=>seriesForm(),editSeries:()=>seriesForm(id),agenda:()=>agendaModal(id),
  delSeries:()=>confirmM('刪除這個會議系列？（會議與任務會保留）',()=>{del('series',id);location.hash='#meetings'}),
  gAdd:()=>{SD.glossary.push({term:'',kind:'其他',aliases:[]});drawSeriesForm();const g=document.querySelectorAll('[data-g$="|term"]');if(g.length)g[g.length-1].focus()},
@@ -1418,7 +1440,7 @@ document.addEventListener('click',e=>{
  carryAdd:()=>{const tk=S.tasks.find(t=>t.id===id);if(!tk)return;M.result.items.push({action:'mention',title:tk.title,owner:'',assignee:tk.assignee,needs:false,due:'',priority:tk.priority||'中',match:tk.id,note:'本次會議未討論，持續追蹤',why:'上次提過、尚未完成'});force=true;render()},
  addItem:()=>{const o=resolveOwner('',M.dept);M.result.items.push({action:'new',title:'',owner:'',assignee:o.assignee,needs:o.needs,mentioned:o.mentioned,due:'',priority:'中',match:'',note:'',why:''});force=true;render()},
  reviewDraft:async()=>{const m=await ensureFull(S.meetings.find(x=>x.id===id));if(!m)return;M={id:m.id,series:m.series,title:m.title,dept:m.dept,project:m.project,date:m.date,people:m.people,transcript:m.transcript||'',raw:m.raw||'',busy:'',result:{title:m.title,summary:m.summary,decisions:m.decisions||[],risks:m.risks||[],items:(m.items||[]).map(x=>({...x}))}};location.hash='#meeting-new'},
- copyAgenda:()=>copy($('#agTxt').value),mailAgenda:()=>{const s=sr(id);emailModal(`【${s.name}】追蹤事項（${today()}）`,$('#agTxt').value,emailsFor(s.attendees||[]))},
+ copyAgenda:()=>copy(($('#agTxt')||{}).value||''),mailAgenda:()=>{const s=sr(id);emailModal(`【${s.name}】會前議程（${today()}）`,agendaText(id),emailsFor(s.attendees||[]))},
  preset:()=>ask(PRESETS[+id]),copyAns:()=>copy(Q.a),emailAns:()=>emailModal(`【AI 分析】${Q.q.slice(0,30)}`,Q.a.replace(/\*\*/g,''),''),
  emailLate:mailLate,emailTask:()=>mailTask(id),emailMeeting:()=>mailMeeting(id),
  copyEmail:()=>copy(`收件人：${$('#em-to').value}\n主旨：${$('#em-sub').value}\n\n${$('#em-body').value}`),
