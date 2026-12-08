@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-DdayED4qOczpAWzxWYhltejRgeN3p0FeR057txKqxYs='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-6UmyGEHvpUvfJVfTv8M7uJHRR/2HcytnvocEM2EeVF0='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .lh{font-size:12px;color:var(--mut);min-height:34px;border-bottom:1px solid var(--line)}
 .tr{min-height:42px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.tr:hover{background:var(--hov)}
 .tn{display:flex;align-items:center;gap:8px;min-width:0}.tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn small{color:var(--mut);white-space:nowrap}
+.cred{display:grid;gap:8px;background:var(--hov);border-radius:10px;padding:12px 14px;margin:6px 0 4px}.cred>div{display:grid;grid-template-columns:5em 1fr;align-items:center;gap:8px}.cred code{font:500 14px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;word-break:break-all;user-select:all}#cred-pw{font-size:17px;letter-spacing:.04em}
 .tn .tb{display:flex;flex-wrap:wrap;align-items:center;gap:3px 6px;min-width:0;white-space:normal}.tn .tb>.ttl{max-width:100%}.tsrc{display:inline-flex;flex-wrap:wrap;gap:4px;min-width:0;max-width:100%;overflow:visible!important;color:inherit!important;text-decoration:none!important}.tsrc .sx{flex:0 1 auto;min-width:2.5em;max-width:11em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:11.5px;line-height:18px;padding:0 7px;border-radius:5px;border:1px solid color-mix(in srgb,var(--c) 55%,transparent);background:color-mix(in srgb,var(--c) 12%,transparent);color:color-mix(in srgb,var(--c) 70%,#1e1f21)}.tr.done .tsrc .sx{opacity:.55}
 .ck{width:20px;height:20px;min-height:20px;padding:0;border-radius:50%;border:1.5px solid var(--mut);display:grid;place-items:center;background:none;flex:none;color:transparent}
 .ck:hover{border-color:var(--ok);color:var(--ok);background:none}.done .ck{background:var(--ok);border-color:var(--ok);color:#fff}.ck svg{width:12px;height:12px;stroke-width:3}
@@ -373,7 +374,7 @@ async function loadAll(){
 function whoami(){const m=mem(me.id);me.name=m?uname(m.id):me.email;const rows=udepts(me.id);
  me.realRole=!m||m.role==='pending'?'pending':m.locked?'locked':m.role==='admin'?'admin':rows.some(x=>rhas(x.role,'edit_tasks'))?'manager':'member';
  if(!preview){me.role=me.realRole;me.depts=rows.map(x=>x.dept);me.perm={};rows.forEach(x=>{me.perm[x.dept]=((roleOf(x.role)||{}).permissions||[]).slice()});me.mgr=me.depts.filter(d=>me.perm[d].includes('edit_tasks'));me.dept=me.mgr[0]||me.depts[0]||''}}
-async function saveMember(uid,o,rows){
+async function saveMember(uid,o,rows,quiet){
  const role=o.role,m=mem(uid);if(m)Object.assign(m,o);S.dmembers=S.dmembers.filter(x=>x.user!==uid).concat(rows.map(r=>({id:uid+'|'+r.dept,user:uid,dept:r.dept,role:r.role})));saveLocal();whoami();render();
  if(!live)return;
  const e1=(await sb.from('profiles').update({role,name:o.name,username:o.username||null,title:o.title,phone:o.phone,locked:!!o.locked}).eq('id',uid)).error;
@@ -381,7 +382,7 @@ async function saveMember(uid,o,rows){
  let q=sb.from('dept_members').delete().eq('user_id',uid);if(keep.length)q=q.not('dept_id','in','('+keep.join(',')+')');
  const e2=(await q).error;
  const e3=rows.length?(await sb.from('dept_members').upsert(rows.map(r=>({user_id:uid,dept_id:r.dept,role:r.role})),{onConflict:'user_id,dept_id'})).error:null;
- const e=e1||e2||e3;if(e){toast('儲存失敗：'+(e.code==='23505'?'這個帳號已經有人使用':e.message));loadAll()}else toast(HLM===uid?`已核准 ${o.name||''}，已移到「已核准」`:'已更新成員資料');
+ const e=e1||e2||e3;if(e){toast('儲存失敗：'+(e.code==='23505'?'這個帳號已經有人使用':e.message));loadAll()}else if(!quiet)toast(HLM===uid?`已核准 ${o.name||''}，已移到「已核准」`:'已更新成員資料');
 }
 async function handoff(t,to,note,prog,stage){
  prog=Math.max(0,Math.min(100,prog==null?t.progress:prog));
@@ -512,7 +513,7 @@ const parseJSON=t=>{const m=String(t).match(/\{[\s\S]*\}/);if(!m)throw {code:'pa
 
 /* ---------- 登入畫面 ---------- */
 function gate(html){const g=$('#gate');g.innerHTML=html?`<div class="gbox"><div class="logo" style="justify-content:center;padding:0 0 6px"><i></i>會議助手</div>${html}</div>`:'';g.classList.toggle('on',!!html)}
-let authMode='login',authEmail='',recovering=false;
+let authMode='login',authEmail='',recovering=false,pwFirstDone=false;
 const GOOGLE_SVG='<svg viewBox="0 0 24 24" width="18" height="18"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.3h5.9a5 5 0 0 1-2.2 3.3v2.7h3.5c2.1-1.9 3.3-4.7 3.3-8z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.2-2.7l-3.5-2.7c-1 .7-2.2 1-3.7 1-2.9 0-5.3-1.9-6.2-4.5H2.2v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.1a6.6 6.6 0 0 1 0-4.2V7.1H2.2a11 11 0 0 0 0 9.8z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3 .6 4.2 1.6l3.1-3.1A11 11 0 0 0 2.2 7.1l3.6 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></svg>';
 const pwField=(name,label,ac,ph)=>`<label class="gl">${label}<span class="pw"><input name="${name}" type="password" autocomplete="${ac}" ${ph?`placeholder="${ph}"`:''} required minlength="8"><button type="button" class="ghost pweye" data-act="pwEye" aria-label="顯示密碼">顯示</button></span></label>`;
 const AUTH_ERR=m=>{m=m||'';if(/Invalid login credentials/i.test(m))return 'Email 或密碼錯誤。';if(/already registered|already exists/i.test(m))return '這個 Email 已經註冊過，請直接登入。';if(/Email not confirmed/i.test(m))return '這個帳號尚未完成 Email 驗證。';if(/at least|Password should/i.test(m))return '密碼至少需要 8 個字元。';if(/rate|seconds|too many/i.test(m))return '操作太頻繁，請稍候一分鐘再試。';if(/not authorized/i.test(m))return '目前無法寄信到這個信箱，請聯絡管理者重設密碼。';if(/same.*password|different from the old/i.test(m))return '新密碼不能和舊密碼相同。';return m};
@@ -523,6 +524,7 @@ function loginView(msg,ok){
   login:`<h1>登入</h1>${err}<form data-form="login" class="gform"><label class="gl">帳號或 Email<input name="email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" value="${em}" placeholder="帳號 或 name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','current-password')}<div class="grow"><span></span><button type="button" class="glink" data-act="authMode" data-id="forgot">忘記密碼？</button></div><button class="pri">登入</button></form>${google}<p class="gfoot">還沒有帳號？<button class="glink" data-act="authMode" data-id="signup">註冊</button></p>`,
   signup:`<h1>建立帳號</h1><p class="mut small">請使用公司 Email${dom?`（@${h(dom)}）`:''}註冊。</p>${err}<form data-form="signup" class="gform"><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" placeholder="name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','new-password','至少 8 個字元')}${pwField('password2','確認密碼','new-password')}<button class="pri">註冊</button></form><p class="mut small">帳號就是你的 Email。姓名、部門與角色由管理者核准時設定，核准後即可登入使用。</p><p class="gfoot">已經有帳號？<button class="glink" data-act="authMode" data-id="login">登入</button></p>`,
   forgot:`<h1>忘記密碼</h1><p class="mut small">輸入註冊時的 Email，我們會寄送重設密碼的連結。</p>${err}<form data-form="forgot" class="gform"><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" required></label><button class="pri">寄送重設連結</button></form><p class="gfoot"><button class="glink" data-act="authMode" data-id="login">返回登入</button></p>`,
+  firstpw:`<h1>設定你的密碼</h1><p class="mut small">管理者已為你建立帳號（${h(authEmail)}）。請先設定自己的密碼，之後就用這組密碼登入。</p>${err}<form data-form="reset" class="gform">${pwField('password','新密碼','new-password','至少 8 個字元')}${pwField('password2','確認新密碼','new-password')}<button class="pri">設定密碼並開始使用</button></form>`,
   reset:`<h1>設定新密碼</h1>${err}<form data-form="reset" class="gform">${pwField('password','新密碼','new-password','至少 8 個字元')}${pwField('password2','確認新密碼','new-password')}<button class="pri">更新密碼並登入</button></form>`,
   sent:`<h1>請到信箱收信</h1>${err}<p class="gfoot"><button class="glink" data-act="authMode" data-id="login">返回登入</button></p>`
  };
@@ -1035,7 +1037,7 @@ function vAdmin(){
  if(!MF)MF=pend.length?'pending':'active';
  const list=(MF==='pending'?pend:MF==='locked'?lockd:MF==='all'?[...pend,...act]:okm);
  const T={members:()=>`<section class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2>使用者</h2>
- <input data-msearch type="search" placeholder="搜尋姓名、帳號、Email、職稱" style="width:240px;max-width:100%"></div>
+ <div class="acts" style="flex:1;justify-content:flex-end"><input data-msearch type="search" placeholder="搜尋姓名、帳號、Email、職稱" style="width:240px;max-width:100%"><button class="pri" data-act="newMember">${I.plus}新增帳號</button></div></div>
  <div class="seg" role="tablist" aria-label="使用者狀態">${[['active','已核准'],['pending','待核准'],['locked','已停用'],['all','全部']].map(([k,l])=>`<button type="button" role="tab" class="${MF===k?'on':''}" aria-selected="${MF===k}" data-act="memFilter" data-id="${k}">${l}<span class="sc${k==='pending'&&cnt.pending?' warn':''}">${cnt[k]}</span></button>`).join('')}</div>
  <p class="mut small">${MF==='pending'?'新註冊的帳號只有 Email。確認是公司同事後按「核准」，填入真實姓名、職稱、部門與角色，核准後會移到「已核准」。':MF==='locked'?'已停用的帳號無法登入、也看不到任何資料，過去的紀錄會保留。':'一個人可以屬於多個部門，並在每個部門擔任不同角色。角色能做什麼由「角色與權限」分頁決定。'}</p>
  ${list.length?`<table class="stack" id="mtable">${head}<tbody>${list.map(mrow).join('')}</tbody></table><p class="mut small" id="mnone" style="display:none">沒有符合的使用者</p>`:`<p class="empty">${MF==='pending'?'目前沒有待核准的帳號':MF==='locked'?'沒有已停用的帳號':'沒有使用者'}</p>`}</section>`,
@@ -1109,16 +1111,23 @@ function taskForm(proj){const ps=vis('projects').filter(x=>can('add_task',x.dept
  <div class="fs"><label class="w">專案<select name="project">${!mgr||!ps.length?'<option value="">（無，個人任務）</option>':''}${ps.map(x=>`<option value="${h(x.id)}"${x.id===proj?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
  ${!mgr&&me.depts.length>1?`<label class="w">部門<select name="dept">${deptOpts(me.dept,false,true)}</select></label>`:''}<label>負責人<select name="assignee" ${mgr?'':'disabled'}>${mgr?memOpts(proj?'':me.id,true):`<option value="${h(me.id)}">${h(me.name)}</option>`}</select></label><label>截止日<input type="date" name="due" value="${addD(7)}"></label><label>優先<select name="priority"><option value="">—</option><option>高</option><option selected>中</option><option>低</option></select></label></div>
  <div class="acts"><button class="pri">建立任務</button><button type="button" data-act="close">取消</button></div></form>`)}
-function memberForm(uid){const m=mem(uid),ds=udepts(uid),self=uid===me.id;
- modal(`<form class="mbox wide" data-form="member" data-id="${h(uid)}"><h2>${m.role==='pending'?'核准帳號':'編輯成員'}</h2>
- <div class="fs"><label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.role==='pending'&&m.name===(m.email||'').split('@')[0]?'':(m.name||''))}" placeholder="請填真實姓名"${m.role==='pending'?' autofocus':''}></label><label>登入帳號（預設為 Email）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="${h(m.email||'')}"><span class="mut small">留空即用 Email 登入；也可另設短帳號</span></label>
- <label class="w">Email<input value="${h(m.email)}" disabled></label>
+function memberForm(uid){const isNew=!uid,m=isNew?{email:'',name:'',role:'member',username:'',title:'',phone:'',locked:false}:mem(uid),ds=isNew?[]:udepts(uid),self=!isNew&&uid===me.id;
+ modal(`<form class="mbox wide" data-form="${isNew?'newmember':'member'}" data-id="${h(uid||'')}"><h2>${isNew?'新增帳號':m.role==='pending'?'核准帳號':'編輯成員'}</h2>${isNew?'<p class="mut small" style="margin:-4px 0 0">建立後系統會產生一組臨時密碼，交給同仁登入；第一次登入時會要求改成自己的密碼。</p>':''}
+ <div class="fs"><label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.role==='pending'&&m.name===(m.email||'').split('@')[0]?'':(m.name||''))}" placeholder="請填真實姓名"${m.role==='pending'&&!isNew?' autofocus':''}></label><label>登入帳號（預設為 Email）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="${h(m.email||'同 Email')}"><span class="mut small">留空即用 Email 登入；也可另設短帳號</span></label>
+ <label class="w">Email${isNew?`<input name="email" type="email" required maxlength="254" autocomplete="off" autofocus placeholder="name@${h((cfg().allowed_domains||[])[0]||'company.com')}">`:`<input value="${h(m.email)}" disabled>`}</label>
  <label>職稱<input name="title" maxlength="60" value="${h(m.title||'')}"></label><label>電話／分機<input name="phone" maxlength="40" value="${h(m.phone||'')}"></label>
  <label>系統角色<select name="role" ${self?'disabled':''}>${Object.entries(SYS).map(([k,v])=>`<option value="${k}"${(m.role==='pending'?k==='member':m.role===k)?' selected':''}>${v}</option>`).join('')}</select></label>
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;align-self:end;min-height:40px"><input type="checkbox" name="locked" ${m.locked?'checked':''} ${self?'disabled':''} style="width:18px;min-height:18px;accent-color:var(--bad)">停用帳號（無法登入與查看資料）</label></div>
+ ${isNew?'':`<label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;align-self:end;min-height:40px"><input type="checkbox" name="locked" ${m.locked?'checked':''} ${self?'disabled':''} style="width:18px;min-height:18px;accent-color:var(--bad)">停用帳號（無法登入與查看資料）</label>`}</div>
  ${self?'<p class="mut small" style="margin:0">不能變更自己的系統角色或停用自己。</p>':'<p class="mut small" style="margin:0">管理者可看全公司並管理所有設定；一般成員依下方部門與角色決定權限。</p>'}
  <div><h3 style="margin-bottom:6px">部門與角色</h3>${S.depts.map(d=>{const x=ds.find(y=>y.dept===d.id);return `<div class="drow"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;flex:1"><input type="checkbox" name="d_${h(d.id)}" ${x?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">${h(d.name)}</label><select name="r_${h(d.id)}" style="width:auto">${S.roles.map(r=>`<option value="${h(r.id)}"${(x?x.role:'member')===r.id?' selected':''}>${h(r.name)}</option>`).join('')}</select></div>`}).join('')||'<p class="mut small">請先建立部門</p>'}</div>
- <div class="acts"><button class="pri">${m.role==='pending'?'核准並儲存':'儲存'}</button><button type="button" data-act="close">取消</button>${!self?`<button type="button" class="ghost danger" data-act="delMember" data-id="${h(uid)}">移除帳號資料</button>`:''}</div></form>`)}
+ <div class="acts"><button class="pri">${isNew?'建立帳號':m.role==='pending'?'核准並儲存':'儲存'}</button><button type="button" data-act="close">取消</button>${!self&&!isNew?`${live?`<button type="button" class="ghost" data-act="resetPw" data-id="${h(uid)}">重設密碼</button>`:''}<button type="button" class="ghost danger" data-act="delMember" data-id="${h(uid)}">移除帳號資料</button>`:''}</div></form>`)}
+async function adminUsers(body){if(!live){const id=nid();return {id,email:body.email,password:'Demo'+Math.random().toString(36).slice(2,10)}}const {data,error}=await sb.functions.invoke('admin-users',{body});if(error){let msg=error.message;try{const j=await error.context.json();msg=j.error||msg}catch(e){}if(/Failed to send|Function not found|404/i.test(msg))msg='帳號管理服務尚未部署（admin-users），請聯絡系統維護者';throw new Error(msg)}return data}
+function credModal(r,name,isReset){const url=location.origin+location.pathname;
+ credModal.r={...r,name};
+ modal(`<div class="mbox"><h2>${isReset?'密碼已重設':'帳號已建立'}</h2><p class="mut small">請把以下資訊交給${h(name||'同仁')}。<b>臨時密碼只會顯示這一次</b>，關閉後就看不到了；對方第一次登入時會被要求改成自己的密碼。</p>
+ <div class="cred"><div><span class="mut small">網址</span><code>${h(url)}</code></div><div><span class="mut small">帳號</span><code>${h(r.email)}</code></div><div><span class="mut small">臨時密碼</span><code id="cred-pw">${h(r.password)}</code></div></div>
+ <div class="acts"><button class="pri" data-act="credCopy">複製登入資訊</button><button data-act="credMail">${I.mail}開啟通知信</button><button data-act="close">完成</button></div></div>`)}
+const credText=()=>{const r=credModal.r,url=location.origin+location.pathname;return `${r.name||''} 您好，\n\n已為您建立「會議助手」帳號：\n\n網址：${url}\n帳號：${r.email}\n臨時密碼：${r.password}\n\n第一次登入後，系統會請您設定自己的密碼。\n\n${me.name}`};
 function handoffForm(id){const t=S.tasks.find(x=>x.id===id);
  modal(`<form class="mbox" data-form="handoff" data-id="${h(id)}"><h2>指派任務</h2><p class="mut small">${h(t.title)}｜目前負責人：${h(uname(t.assignee)||'未指派')}</p>
  <label>指派給<select name="to" required><option value="">請選擇…</option>${active().filter(m=>m.id!==t.assignee&&m.role!=='pending').map(m=>`<option value="${h(m.id)}">${h(uname(m.id))}</option>`).join('')}</select></label>
@@ -1311,7 +1320,10 @@ document.addEventListener('click',e=>{
   await put('projects',{...p,sections:[{...keep,name:'任務'}]});PG='status';force=true;render();toast('已整理：區段合併為「任務」，請改用「狀態」分組檢視')}),ptab:()=>{ptab=id;force=true;render()},showDone:()=>{showDone=!showDone;force=true;render()},
  delSec:()=>{const p=pj(PID);put('projects',{...p,sections:p.sections.filter(s=>s.id!==id)})},
  setProg:()=>{const t=S.tasks.find(x=>x.id===OT);if(canEditTask(t))applyProgress(t,+id)},
- handoffNow:()=>handoffForm(id),editMember:()=>memberForm(id),
+ handoffNow:()=>handoffForm(id),editMember:()=>memberForm(id),newMember:()=>memberForm(''),
+ resetPw:()=>{const m=mem(id);confirmM(`重設 ${uname(id)} 的密碼？會產生新的臨時密碼，舊密碼立即失效。`,async()=>{try{const r=await adminUsers({action:'reset',id});credModal(r,uname(id),true)}catch(e){toast(e.message)}})},
+ credCopy:async()=>{try{await navigator.clipboard.writeText(credText());toast('已複製登入資訊')}catch(e){toast('無法自動複製，請手動選取文字')}},
+ credMail:()=>{const r=credModal.r;emailModal('【會議助手】您的帳號已建立',credText(),r.email)},
  delSub:()=>{const t=S.tasks.find(x=>x.id===OT);upT(t,{subtasks:t.subtasks.filter(s=>s.id!==id)})},
  addCmt:()=>{const v=$('#cmtIn').value.trim();if(!v)return;force=true;put('comments',{id:nid(),task:OT,by:me.id,text:v.slice(0,4000),at:Date.now()})},
  delTask:()=>confirmM('刪除這個任務？附件也會一併刪除。',async()=>{OT=null;const ps=S.files.filter(f=>f.task===id&&!f.demo).map(f=>f.path);if(live&&ps.length)await sb.storage.from('attachments').remove(ps);S.files=S.files.filter(f=>f.task!==id);del('tasks',id)}),
@@ -1430,15 +1442,24 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){authMode='login';loginView('這個 Email 已經註冊過，請直接登入。');return}
   if(!data.session){authMode='sent';loginView(`驗證信已寄到 ${authEmail}，點信中的連結完成註冊後即可用帳密登入。`,true)}return}
  if(k==='forgot'){authEmail=v.email.trim().toLowerCase();busy('寄送中…');const {error}=await sb.auth.resetPasswordForEmail(authEmail,{redirectTo:redirect});if(error){busy();loginView(AUTH_ERR(error.message));return}authMode='sent';loginView(`如果 ${authEmail} 有註冊，重設密碼的連結已寄出，請點信中的連結設定新密碼。`,true);return}
- if(k==='reset'||k==='pw'){if(v.password!==v.password2){if(k==='reset')loginView('兩次輸入的密碼不一致。');else toast('兩次輸入的密碼不一致');return}busy('更新中…');const {error}=await sb.auth.updateUser({password:v.password});
+ if(k==='reset'||k==='pw'){if(v.password!==v.password2){if(k==='reset')loginView('兩次輸入的密碼不一致。');else toast('兩次輸入的密碼不一致');return}busy('更新中…');const {error}=await sb.auth.updateUser(k==='reset'?{password:v.password,data:{must_change_password:false}}:{password:v.password});
   if(error){busy();if(k==='reset')loginView(AUTH_ERR(error.message));else toast('更新失敗：'+AUTH_ERR(error.message));return}
-  if(k==='pw'){closeM();toast('密碼已更新，下次請用新密碼登入')}else{recovering=false;history.replaceState(null,'',location.pathname);const {data:{session}}=await sb.auth.getSession();toast('密碼已更新');startAuth&&startAuth(session)}return}
+  if(k==='pw'){closeM();toast('密碼已更新，下次請用新密碼登入')}else{recovering=false;pwFirstDone=true;history.replaceState(null,'',location.pathname);const {data:{session}}=await sb.auth.getSession();toast('密碼已更新');startAuth&&startAuth(session)}return}
  if(k==='ask'){ask(Q.q);return}
  if(k==='project'&&v.start&&v.due&&v.start>v.due){toast('結束日不能早於開始日');return}
  if(k==='project'){const o=pj(f.dataset.id);if(o)put('projects',{...o,name:v.name.trim(),dept:v.dept,owner:v.owner,status:v.status,start:v.start,due:v.due,color:v.color||o.color,desc:v.desc});
   else{const id=nid();put('projects',{id,name:v.name.trim(),dept:v.dept,owner:v.owner,status:v.status,start:v.start,due:v.due,color:v.color||PCOL[0],desc:v.desc,sections:TPL[v.tpl||'基本'].map((n,i)=>({id:'s'+i,name:n})),updates:[]});ptab='list';location.hash='#project-'+id}closeM()}
  if(k==='task'){const p=pj(v.project);put('tasks',blankT({title:v.title.trim(),project:v.project,dept:p?p.dept:(v.dept||me.dept),section:p?p.sections[0].id:'',assignee:can('add_task',p?p.dept:(v.dept||me.dept))?(v.assignee||''):me.id,due:v.due,priority:v.priority}));closeM();toast('已建立任務')}
  if(k==='status'){const p=pj(f.dataset.id);put('projects',{...p,updates:[...(p.updates||[]),{state:v.state,note:v.note.trim(),date:today(),by:me.id}]});closeM();toast('已發布狀態更新')}
+ if(k==='newmember'){const em=(v.email||'').trim().toLowerCase(),un=(v.username||'').trim().toLowerCase(),nm=(v.name||'').trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)){toast('請輸入正確的 Email');return}if(!nm){toast('請填寫顯示名稱');return}
+  if(S.members.some(x=>(x.email||'').toLowerCase()===em)){toast('這個 Email 已經有帳號了');return}
+  if(un&&!UNRE.test(un)){toast('帳號只能用英文小寫、數字與 . _ -，2 到 32 個字元');return}if(un&&S.members.some(x=>x.username===un)){toast('這個帳號已經有人使用');return}
+  const rows=S.depts.filter(d=>v['d_'+d.id]).map(d=>({dept:d.id,role:v['r_'+d.id]||'member'}));busy('建立中…');
+  let r;try{r=await adminUsers({action:'create',email:em,name:nm})}catch(e){busy();toast(e.message);return}
+  const o={role:v.role||'member',name:nm,username:un,title:(v.title||'').trim(),phone:(v.phone||'').trim(),locked:false};
+  S.members.push({id:r.id,email:em,...o});MF='active';HLM=r.id;setTimeout(()=>{HLM=''},4000);
+  await saveMember(r.id,o,rows,true);credModal(r,nm,false);return}
  if(k==='member'){const uid=f.dataset.id,m0=mem(uid),un=(v.username||'').trim().toLowerCase();if(un&&!UNRE.test(un)){toast('帳號只能用英文小寫、數字與 . _ -，2 到 32 個字元');return}
   if(un&&S.members.some(x=>x.id!==uid&&x.username===un)){toast('這個帳號已經有人使用');return}
   const rows=S.depts.filter(d=>v['d_'+d.id]).map(d=>({dept:d.id,role:v['r_'+d.id]||'member'}));closeM();
@@ -1489,7 +1510,9 @@ document.addEventListener('dragend',()=>{drag=null;document.querySelectorAll('.o
  recovering=hp.get('type')==='recovery';
  let started=false;
  const start=async session=>{
-  if(started||recovering)return;started=true;me.id=session.user.id;me.email=session.user.email||'';gate('<p class="mut">載入中…</p>');
+  if(started||recovering)return;
+  if(!pwFirstDone&&session.user.user_metadata&&session.user.user_metadata.must_change_password){recovering=true;authEmail=session.user.email||'';authMode='firstpw';loginView();return}
+  started=true;me.id=session.user.id;me.email=session.user.email||'';gate('<p class="mut">載入中…</p>');
   await loadAll();if(/access_token|code=|type=/.test(location.href))history.replaceState(null,'',location.pathname);route();toast('歡迎，'+(me.name||me.email));
   /* 即時更新：業務資料只套用變動的那一筆；權限相關變動才整份重新讀取 */
   const RT={task_files:'files',tasks:'tasks',projects:'projects',meetings:'meetings',comments:'comments',meeting_series:'series',depts:'depts'},FULL=new Set(['profiles','dept_members','roles','app_settings']);let rtTimer=null;
