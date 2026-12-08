@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-fACZRJoABYqNSFMUcDikhtESEcfpBt8CPF5BJhSAafU='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-qpd7g/TuwH6RahVv0w2WX/aHHpeJPoZzCuY0QTFjIWY='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -525,7 +525,7 @@ function loginView(msg,ok){
  const google=CONFIG.ENABLE_GOOGLE?`<div class="gor"><span>或</span></div><button class="gbtn" data-act="google">${GOOGLE_SVG}使用 Google 帳號登入</button>`:'';
  const V={
   login:`<h1>登入</h1>${err}<form data-form="login" class="gform"><label class="gl">帳號或 Email<input name="email" type="text" autocomplete="username" autocapitalize="off" spellcheck="false" value="${em}" placeholder="帳號 或 name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','current-password')}<div class="grow"><span></span><button type="button" class="glink" data-act="authMode" data-id="forgot">忘記密碼？</button></div><button class="pri">登入</button></form>${google}<p class="gfoot">還沒有帳號？<button class="glink" data-act="authMode" data-id="signup">註冊</button></p>`,
-  signup:`<h1>建立帳號</h1><p class="mut small">請使用公司 Email${dom?`（@${h(dom)}）`:''}註冊。</p>${err}<form data-form="signup" class="gform"><label class="gl">顯示名稱（真實姓名）<input name="name" autocomplete="name" required maxlength="60" placeholder="王小明"></label><label class="gl">帳號（選填，可用來登入）<input name="username" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="32" placeholder="例：xiaoming.wang"></label><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" placeholder="name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','new-password','至少 8 個字元')}${pwField('password2','確認密碼','new-password')}<button class="pri">註冊</button></form><p class="mut small">註冊後需由管理者核准並分派部門，才能看到專案資料。</p><p class="gfoot">已經有帳號？<button class="glink" data-act="authMode" data-id="login">登入</button></p>`,
+  signup:`<h1>建立帳號</h1><p class="mut small">請使用公司 Email${dom?`（@${h(dom)}）`:''}註冊。</p>${err}<form data-form="signup" class="gform"><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" placeholder="name@${h(dom||'company.com')}" required></label>${pwField('password','密碼','new-password','至少 8 個字元')}${pwField('password2','確認密碼','new-password')}<button class="pri">註冊</button></form><p class="mut small">帳號就是你的 Email。姓名、部門與角色由管理者核准時設定，核准後即可登入使用。</p><p class="gfoot">已經有帳號？<button class="glink" data-act="authMode" data-id="login">登入</button></p>`,
   forgot:`<h1>忘記密碼</h1><p class="mut small">輸入註冊時的 Email，我們會寄送重設密碼的連結。</p>${err}<form data-form="forgot" class="gform"><label class="gl">Email<input name="email" type="email" autocomplete="username" value="${em}" required></label><button class="pri">寄送重設連結</button></form><p class="gfoot"><button class="glink" data-act="authMode" data-id="login">返回登入</button></p>`,
   reset:`<h1>設定新密碼</h1>${err}<form data-form="reset" class="gform">${pwField('password','新密碼','new-password','至少 8 個字元')}${pwField('password2','確認新密碼','new-password')}<button class="pri">更新密碼並登入</button></form>`,
   sent:`<h1>請到信箱收信</h1>${err}<p class="gfoot"><button class="glink" data-act="authMode" data-id="login">返回登入</button></p>`
@@ -1036,7 +1036,7 @@ function vAdmin(){
  const T={members:()=>`<section class="card" style="margin-bottom:18px"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px"><h2>使用者</h2>
  <input data-msearch type="search" placeholder="搜尋姓名、帳號、Email、職稱" style="width:240px;max-width:100%"></div>
  <div class="seg" role="tablist" aria-label="使用者狀態">${[['active','已核准'],['pending','待核准'],['locked','已停用'],['all','全部']].map(([k,l])=>`<button type="button" role="tab" class="${MF===k?'on':''}" aria-selected="${MF===k}" data-act="memFilter" data-id="${k}">${l}<span class="sc${k==='pending'&&cnt.pending?' warn':''}">${cnt[k]}</span></button>`).join('')}</div>
- <p class="mut small">${MF==='pending'?'新註冊或剛建立的帳號。確認是公司同事後按「核准」，設定顯示名稱、部門與角色，核准後會移到「已核准」。':MF==='locked'?'已停用的帳號無法登入、也看不到任何資料，過去的紀錄會保留。':'一個人可以屬於多個部門，並在每個部門擔任不同角色。角色能做什麼由「角色與權限」分頁決定。'}</p>
+ <p class="mut small">${MF==='pending'?'新註冊的帳號只有 Email。確認是公司同事後按「核准」，填入真實姓名、職稱、部門與角色，核准後會移到「已核准」。':MF==='locked'?'已停用的帳號無法登入、也看不到任何資料，過去的紀錄會保留。':'一個人可以屬於多個部門，並在每個部門擔任不同角色。角色能做什麼由「角色與權限」分頁決定。'}</p>
  ${list.length?`<table class="stack" id="mtable">${head}<tbody>${list.map(mrow).join('')}</tbody></table><p class="mut small" id="mnone" style="display:none">沒有符合的使用者</p>`:`<p class="empty">${MF==='pending'?'目前沒有待核准的帳號':MF==='locked'?'沒有已停用的帳號':'沒有使用者'}</p>`}</section>`,
   roles:()=>vRoles(),
   depts:()=>`<div class="cards"><section class="card"><h2 style="margin-bottom:8px">部門</h2>${S.depts.map(d=>`<div class="tr" style="grid-template-columns:minmax(0,1fr) auto auto;cursor:default"><b style="font-weight:500">${h(d.name)}</b><span class="mut small">${S.dmembers.filter(x=>x.dept===d.id).length} 人 · ${S.projects.filter(p=>p.dept===d.id).length} 專案</span><button class="ghost small" data-act="delDept" data-id="${h(d.id)}">刪除</button></div>`).join('')||'<p class="mut small">尚未建立部門</p>'}
@@ -1066,7 +1066,7 @@ function vRoles(){
 function accountModal(){const m=mem(me.id)||{};
  modal(`<form class="mbox" data-form="account"><h2>我的帳號</h2>
  <label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.name||'')}"></label>
- <label>帳號（可用來登入，英文小寫、數字與 . _ -）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="例：xiaoming.wang"></label>
+ <label>登入帳號（預設為 Email；可另設短帳號，英文小寫、數字與 . _ -）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="${h(m.email||me.email||'')}"></label>
  <label>Email<input value="${h(m.email||me.email||'')}" disabled></label>
  <div class="fs"><label>職稱<input name="title" maxlength="60" value="${h(m.title||'')}"></label><label>電話／分機<input name="phone" maxlength="40" value="${h(m.phone||'')}"></label></div>
  <div class="acts"><button class="pri">儲存</button>${live?'<button type="button" data-act="pwModal">修改密碼</button>':''}<button type="button" data-act="close">取消</button></div></form>`)}
@@ -1099,7 +1099,7 @@ function taskForm(proj){const ps=vis('projects').filter(x=>can('add_task',x.dept
  <div class="acts"><button class="pri">建立任務</button><button type="button" data-act="close">取消</button></div></form>`)}
 function memberForm(uid){const m=mem(uid),ds=udepts(uid),self=uid===me.id;
  modal(`<form class="mbox wide" data-form="member" data-id="${h(uid)}"><h2>${m.role==='pending'?'核准帳號':'編輯成員'}</h2>
- <div class="fs"><label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.name||'')}"></label><label>帳號（登入用）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="例：xiaoming.wang"></label>
+ <div class="fs"><label>顯示名稱（真實姓名）<input name="name" required maxlength="60" value="${h(m.role==='pending'&&m.name===(m.email||'').split('@')[0]?'':(m.name||''))}" placeholder="請填真實姓名"${m.role==='pending'?' autofocus':''}></label><label>登入帳號（預設為 Email）<input name="username" maxlength="32" value="${h(m.username||'')}" autocapitalize="off" spellcheck="false" placeholder="${h(m.email||'')}"><span class="mut small">留空即用 Email 登入；也可另設短帳號</span></label>
  <label class="w">Email<input value="${h(m.email)}" disabled></label>
  <label>職稱<input name="title" maxlength="60" value="${h(m.title||'')}"></label><label>電話／分機<input name="phone" maxlength="40" value="${h(m.phone||'')}"></label>
  <label>系統角色<select name="role" ${self?'disabled':''}>${Object.entries(SYS).map(([k,v])=>`<option value="${k}"${(m.role==='pending'?k==='member':m.role===k)?' selected':''}>${v}</option>`).join('')}</select></label>
@@ -1414,8 +1414,8 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
  if(k==='login'){authEmail=v.email.trim().toLowerCase();busy('登入中…');let em=authEmail;
   if(!em.includes('@')){const {data,error:e0}=await sb.rpc('login_email',{p_login:em});if(e0||!data){busy();loginView('帳號或密碼錯誤。若剛註冊，請確認已被管理者核准，或改用 Email 登入。');return}em=data}
   const {error}=await sb.auth.signInWithPassword({email:em,password:v.password});if(error){busy();loginView(AUTH_ERR(error.message))}return}
- if(k==='signup'){authEmail=v.email.trim().toLowerCase();const un=(v.username||'').trim().toLowerCase();if(v.password!==v.password2){loginView('兩次輸入的密碼不一致。');return}if(un&&!UNRE.test(un)){loginView('帳號只能用英文小寫、數字與 . _ -，2 到 32 個字元。');return}busy('註冊中…');
-  const {data,error}=await sb.auth.signUp({email:authEmail,password:v.password,options:{data:{full_name:v.name.trim(),username:un},emailRedirectTo:redirect}});
+ if(k==='signup'){authEmail=v.email.trim().toLowerCase();if(v.password!==v.password2){loginView('兩次輸入的密碼不一致。');return}busy('註冊中…');
+  const {data,error}=await sb.auth.signUp({email:authEmail,password:v.password,options:{emailRedirectTo:redirect}});
   if(error){loginView(AUTH_ERR(error.message));return}
   if(data&&data.user&&Array.isArray(data.user.identities)&&!data.user.identities.length){authMode='login';loginView('這個 Email 已經註冊過，請直接登入。');return}
   if(!data.session){authMode='sent';loginView(`驗證信已寄到 ${authEmail}，點信中的連結完成註冊後即可用帳密登入。`,true)}return}
