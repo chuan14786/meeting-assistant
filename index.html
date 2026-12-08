@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-bZ8f5xS2l8VhxYnf21CNC6O1iRLGUBrLHmaq9GtJWus='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-Hk622t9RPjd++LQp+c/+TgxX80Xw+oNhu3ghIsuzj2s='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -231,7 +231,7 @@ const PERSONA={admin:'u1',manager:'u4',member:'u5'};
 const SYS={admin:'管理者',member:'一般成員',pending:'待核准'};
 /* Redmine 式權限：每個角色勾選細項權限，再到成員設定指定他在各部門的角色（管理者不受限） */
 const PERMS=[['專案',[['view_projects','檢視專案'],['add_project','新增專案'],['edit_project','編輯專案（區段、狀態更新）'],['delete_project','刪除專案']]],
- ['任務',[['view_tasks','檢視部門任務'],['add_task','新增任務並指派給他人'],['edit_tasks','管理部門所有任務（改派、交接、進度）'],['delete_tasks','刪除任務']]],
+ ['任務',[['view_tasks','檢視部門任務'],['add_task','新增任務並指派給他人'],['edit_tasks','管理部門所有任務（改派、指派、進度）'],['delete_tasks','刪除任務']]],
  ['會議記錄',[['view_meetings','檢視會議記錄'],['record_meetings','記錄會議（存成草稿）'],['confirm_meetings','確認會議並建立任務'],['manage_series','管理會議系列與名詞表']]],
  ['AI',[['use_ai_insight','AI 分析部門狀態']]]];
 const ALLP=PERMS.flatMap(g=>g[1].map(x=>x[0]));
@@ -256,9 +256,7 @@ function sampleData(){
   .map(([title,project,si,owner,done,d,priority])=>{const p=Pj.find(x=>x.id===project),due=addD(d);return {id:nid(),title,project,dept:p.dept,section:p.sections[Math.min(si,p.sections.length-1)].id,assignee:uid(owner),done:!!done,doneAt:done?due:'',due,start:addD(-(5+(title.length%9)),due),priority,desc:'',subtasks:[],meeting:'',progress:done?100:Math.min(90,(title.length*13)%10*10),stages:[],handoffs:[]}});
  T[6].subtasks=[{id:'a',t:'取得金流商串接文件',done:false},{id:'b',t:'沙盒環境測試',done:false},{id:'c',t:'退款流程確認',done:false}];
  T[1].desc='約 300 筆重複資料需先清理，由業務助理協助。';
- T[5].stages=[{at:80,to:'u4',note:'評估報告交主管確認',done:false}];
- T[7].stages=[{at:100,to:'u5',note:'設計稿完成後交給前端開發',done:false}];
- const C=[{id:nid(),task:T[6].id,by:'u4',text:'金流商說週五前會補齊文件，請先做 UI 端。',at:Date.now()-864e5}];
+   const C=[{id:nid(),task:T[6].id,by:'u4',text:'金流商說週五前會補齊文件，請先做 UI 端。',at:Date.now()-864e5}];
  const SS=[{id:'s1',name:'研發部週會',dept:'d2',cadence:'每週一 10:00',context:'研發部每週同步行動 App 2.0 與會議助手導入進度，常見議題：推播、金流串接、iOS 審核、教育訓練。',glossary:[{term:'張小華',kind:'人名',aliases:['張曉華','張小花']},{term:'金流商',kind:'其他',aliases:['金流上','金流傷']},{term:'FCM',kind:'產品',aliases:['F C M','FCN']},{term:'APNs',kind:'產品',aliases:['APN S','阿PNS']}],attendees:['u4','u5','u6'],active:true},
   {id:'s2',name:'每週店長會議',dept:'d1',cadence:'每週三 09:30',context:'各分店店長回報營運：業績、排班、庫存、客訴、促銷活動。',glossary:[{term:'信義店',kind:'分店',aliases:['新義店','心義店']},{term:'板橋店',kind:'分店',aliases:['板喬店']},{term:'中壢店',kind:'分店',aliases:['中立店']},{term:'陳志豪',kind:'人名',aliases:['陳志浩']}],attendees:['u2','u3'],active:true}];
  const Mt=[{id:nid(),series:'s1',status:'confirmed',items:[],raw:'',title:'研發部週會',dept:'d2',project:'p2',date:addD(-2),people:'王大明、張小華、林工程師',summary:'推播服務以 FCM 為主、APNs 為輔，行動支付串接因金流商文件延遲恐落後兩天。',decisions:['推播採 FCM 主方案','支付測試環境週三前開通'],risks:['金流商文件延遲'],transcript:''}];
@@ -388,19 +386,16 @@ async function saveMember(uid,o,rows){
 async function handoff(t,to,note,prog,stage){
  prog=Math.max(0,Math.min(100,prog==null?t.progress:prog));
  if(!live){const st=t.stages.map((s,i)=>i===stage?{...s,done:true}:s);
-  S.comments.push({id:nid(),task:t.id,by:me.id,text:`已交接給 ${uname(to)||'（未指派）'}（進度 ${prog}%）${note?'：'+note:''}`,at:Date.now()});
+  S.comments.push({id:nid(),task:t.id,by:me.id,text:`已指派給 ${uname(to)||'（未指派）'}${note?'：'+note:''}`,at:Date.now()});
   upT(t,{assignee:to,progress:prog,done:prog===100,doneAt:prog===100?(t.doneAt||today()):'',stages:st,handoffs:[...t.handoffs,{from:t.assignee,to,by:me.id,at:new Date().toISOString(),progress:prog,note}]});
-  toast(`已交接給 ${uname(to)||'未指派'}`);return true}
+  toast(`已指派給 ${uname(to)||'未指派'}`);return true}
  const {error}=await sb.rpc('handoff_task',{p_task:t.id,p_to:to||null,p_note:note||'',p_progress:prog,p_stage:stage==null?null:stage});
- if(error){toast('交接失敗：'+error.message);return false}
- toast(`已交接給 ${uname(to)||'未指派'}`);await loadAll();return true;
+ if(error){toast('指派失敗：'+error.message);return false}
+ toast(`已指派給 ${uname(to)||'未指派'}`);await loadAll();return true;
 }
 async function applyProgress(t,v){
  v=Math.max(0,Math.min(100,+v||0));
- const hit=t.stages.map((s,i)=>({s,i})).filter(x=>!x.s.done&&x.s.at<=v&&x.s.at>(t.progress||0)).sort((a,b)=>b.s.at-a.s.at)[0];
- if(hit&&hit.s.to&&hit.s.to!==t.assignee){await handoff(t,hit.s.to,hit.s.note||`進度達 ${hit.s.at}%`,v,hit.i);return}
- const st=hit?t.stages.map((s,i)=>i===hit.i?{...s,done:true}:s):t.stages;
- upT(t,{progress:v,done:v===100,doneAt:v===100?(t.doneAt||today()):'',stages:st,status:v===100?'done':(t.status==='review'?'review':v>0?'doing':'todo')});
+ upT(t,{progress:v,done:v===100,doneAt:v===100?(t.doneAt||today()):'',status:v===100?'done':(t.status==='review'?'review':v>0?'doing':'todo')});
 }
 const toast=t=>{const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>el.style.display='none',3200)};
 
@@ -793,11 +788,9 @@ function vDrawer(){
  <section><div class="acts" style="justify-content:space-between"><h3>進度</h3><b id="pval" style="font-size:18px">${tprog(t)}%</b></div>
  <input type="range" class="rng" min="0" max="100" step="5" value="${tprog(t)}" data-prog="1" ${dis} aria-label="進度">
  <div class="acts">${[0,25,50,75,100].map(v=>`<button class="small ghost" data-act="setProg" data-id="${v}" ${dis}>${v}%</button>`).join('')}</div></section>
- <section class="hand"><div class="acts" style="justify-content:space-between"><h3>階段交接</h3>${ro?'':`<button class="small" data-act="handoffNow" data-id="${h(t.id)}">立即交接給…</button>`}</div>
- <p class="mut small" style="margin:2px 0 8px">進度到達設定值時，自動把任務交給下一位成員，並留下紀錄。</p>
- ${(t.stages||[]).map((s,i)=>`<div class="stg${s.done?' sdone':''}"><span class="chip">${s.at}%</span><span>→</span><span class="as">${av(uname(s.to))}${h(uname(s.to)||'未指定')}</span><span class="mut small" style="flex:1">${h(s.note||'')}</span>${s.done?'<span class="chip" style="--c:var(--ok)">已交接</span>':''}${ro?'':`<button class="ghost small" data-act="delStage" data-id="${i}" aria-label="刪除">${I.x}</button>`}</div>`).join('')}
- ${ro?'':`<div class="stgadd"><select id="stgAt" aria-label="進度">${[25,50,75,90,100].map(v=>`<option value="${v}"${v===50?' selected':''}>達 ${v}%</option>`).join('')}</select><select id="stgTo" aria-label="交給">${memOpts('',false)}</select><input id="stgNote" placeholder="交接說明（選填）"><button class="small" data-act="addStage">新增</button></div>`}
- ${(t.handoffs||[]).length?`<details style="margin-top:8px"><summary class="small">交接紀錄（${t.handoffs.length}）</summary><div class="hist">${t.handoffs.slice().reverse().map(x=>`<div>${h(new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${h(uname(x.from)||'未指派')} → <b>${h(uname(x.to)||'未指派')}</b> · ${x.progress}%${x.note?`<br><span class="mut">${h(x.note)}</span>`:''}</div>`).join('')}</div></details>`:''}</section>
+ <section class="hand"><div class="acts" style="justify-content:space-between"><h3>指派</h3>${ro?'':`<button class="small" data-act="handoffNow" data-id="${h(t.id)}">指派給其他人…</button>`}</div>
+ <p class="mut small" style="margin:2px 0 0">需要別人接手時再指派，會留下紀錄，也可以寄通知信給對方。</p>
+ ${(t.handoffs||[]).length?`<details style="margin-top:8px"><summary class="small">指派紀錄（${t.handoffs.length}）</summary><div class="hist">${t.handoffs.slice().reverse().map(x=>`<div>${h(new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${h(uname(x.from)||'未指派')} → <b>${h(uname(x.to)||'未指派')}</b>${x.by&&x.by!==x.from?` <span class="mut">（${h(uname(x.by))} 指派）</span>`:''}${x.note?`<br><span class="mut">${h(x.note)}</span>`:''}</div>`).join('')}</div></details>`:''}</section>
  <label>描述<textarea data-f="desc" rows="3" placeholder="補充說明、驗收標準…" ${dis}>${h(t.desc||'')}</textarea></label>
  <section><h3 style="margin-bottom:6px">子任務</h3>${t.subtasks.map(s=>`<div class="sub${s.done?' done':''}"><input type="checkbox" data-sub="${h(s.id)}" ${s.done?'checked':''} ${dis} style="width:18px;min-height:18px;accent-color:var(--ok)"><span>${h(s.t)}</span>${ro?'':`<button class="ghost small" data-act="delSub" data-id="${h(s.id)}" aria-label="刪除子任務">${I.x}</button>`}</div>`).join('')}${ro?'':'<input data-addsub="1" placeholder="＋ 新增子任務，按 Enter" style="margin-top:6px">'}</section>
  ${t.meeting||t.series||mcount(t)||t.needsAssign?`<section><h3 style="margin-bottom:6px">會議紀錄</h3>${t.needsAssign&&!t.done?`<div class="note" style="margin:0 0 8px">由會議自動建立，會議中沒有明確負責人${t.assignee?'，暫時指派給部門主管':''}。請選擇負責人完成分配。</div>`:''}${t.meeting?`<p class="small" style="margin:0 0 4px">來自：<a href="#meeting-${h(t.meeting)}">${h((S.meetings.find(m=>m.id===t.meeting)||{}).title||'會議')}</a>${sr(t.series)?` · 系列 <a href="#series-${h(t.series)}">${h(sr(t.series).name)}</a>`:''}</p>`:sr(t.series)?`<p class="small" style="margin:0 0 4px">系列：<a href="#series-${h(t.series)}">${h(sr(t.series).name)}</a></p>`:''}${mcount(t)?`<p class="small" style="margin:6px 0 4px;color:#c4515f;font-weight:600">這個議題已在會議中重複提出 ${mcount(t)} 次</p><div class="hist">${t.mentions.slice().reverse().map(x=>`<div><a href="#meeting-${h(x.meeting)}">${h(x.date||'')} ${h(x.title||'會議')}</a>${x.note?`<br><span class="mut">${h(x.note)}</span>`:''}</div>`).join('')}</div>`:''}</section>`:''}
@@ -1128,12 +1121,11 @@ function memberForm(uid){const m=mem(uid),ds=udepts(uid),self=uid===me.id;
  <div><h3 style="margin-bottom:6px">部門與角色</h3>${S.depts.map(d=>{const x=ds.find(y=>y.dept===d.id);return `<div class="drow"><label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;flex:1"><input type="checkbox" name="d_${h(d.id)}" ${x?'checked':''} style="width:18px;min-height:18px;accent-color:var(--acc)">${h(d.name)}</label><select name="r_${h(d.id)}" style="width:auto">${S.roles.map(r=>`<option value="${h(r.id)}"${(x?x.role:'member')===r.id?' selected':''}>${h(r.name)}</option>`).join('')}</select></div>`}).join('')||'<p class="mut small">請先建立部門</p>'}</div>
  <div class="acts"><button class="pri">${m.role==='pending'?'核准並儲存':'儲存'}</button><button type="button" data-act="close">取消</button>${!self?`<button type="button" class="ghost danger" data-act="delMember" data-id="${h(uid)}">移除帳號資料</button>`:''}</div></form>`)}
 function handoffForm(id){const t=S.tasks.find(x=>x.id===id);
- modal(`<form class="mbox" data-form="handoff" data-id="${h(id)}"><h2>交接任務</h2><p class="mut small">${h(t.title)}｜目前負責人：${h(uname(t.assignee)||'未指派')}</p>
- <label>交給<select name="to" required>${active().filter(m=>m.id!==t.assignee).map(m=>`<option value="${h(m.id)}">${h(uname(m.id))}</option>`).join('')}</select></label>
- <label>目前進度：<b id="hpv">${tprog(t)}%</b><input type="range" class="rng" name="progress" min="0" max="100" step="5" value="${tprog(t)}" data-hprog="1"></label>
- <label>交接說明<textarea name="note" rows="3" placeholder="已完成的部分、接下來要做什麼、相關檔案位置…"></textarea></label>
- <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="notify" checked style="width:18px;min-height:18px;accent-color:var(--acc)">交接後開啟通知信</label>
- <div class="acts"><button class="pri">確認交接</button><button type="button" data-act="close">取消</button></div></form>`)}
+ modal(`<form class="mbox" data-form="handoff" data-id="${h(id)}"><h2>指派任務</h2><p class="mut small">${h(t.title)}｜目前負責人：${h(uname(t.assignee)||'未指派')}</p>
+ <label>指派給<select name="to" required><option value="">請選擇…</option>${active().filter(m=>m.id!==t.assignee&&m.role!=='pending').map(m=>`<option value="${h(m.id)}">${h(uname(m.id))}</option>`).join('')}</select></label>
+ <label>說明（選填）<textarea name="note" rows="3" placeholder="要對方做什麼、目前做到哪、相關檔案位置…"></textarea></label>
+ <label style="display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px"><input type="checkbox" name="notify" checked style="width:18px;min-height:18px;accent-color:var(--acc)">指派後開啟通知信</label>
+ <div class="acts"><button class="pri">確認指派</button><button type="button" data-act="close">取消</button></div></form>`)}
 function statusForm(id){modal(`<form class="mbox" data-form="status" data-id="${h(id)}"><h2>更新專案狀態</h2><div class="acts">${Object.entries(HL).map(([k,[n,c]],i)=>`<label style="display:flex;align-items:center;gap:6px;color:var(--ink);font-size:14px"><input type="radio" name="state" value="${k}" ${i===0?'checked':''} style="width:auto;min-height:auto;accent-color:${c}"><span class="chip" style="--c:${c}">${n}</span></label>`).join('')}</div><label>摘要<textarea name="note" rows="4" required placeholder="本週進展、風險、需要的協助…"></textarea></label><div class="acts"><button class="pri">發布</button><button type="button" data-act="close">取消</button></div></form>`)}
 function quick(){modal(`<div class="mbox"><h2>新增</h2><div class="acts"><button class="pri" data-act="newTask">${I.check}任務</button>${canAny('add_project')?`<button data-act="newProject">${I.list}專案</button>`:''}${cfg().beta?`<a class="btn" href="#meeting-new" data-act="close">${I.meet}會議記錄</a>`:''}</div></div>`)}
 const blankT=o=>({status:'todo',id:nid(),title:'',assignee:'',due:'',start:today(),priority:'',done:false,doneAt:'',desc:'',subtasks:[],meeting:'',project:'',section:'',dept:'',progress:0,stages:[],handoffs:[],series:'',needsAssign:false,mentions:[],...o});
@@ -1320,8 +1312,6 @@ document.addEventListener('click',e=>{
   await put('projects',{...p,sections:[{...keep,name:'任務'}]});PG='status';force=true;render();toast('已整理：區段合併為「任務」，請改用「狀態」分組檢視')}),ptab:()=>{ptab=id;force=true;render()},showDone:()=>{showDone=!showDone;force=true;render()},
  delSec:()=>{const p=pj(PID);put('projects',{...p,sections:p.sections.filter(s=>s.id!==id)})},
  setProg:()=>{const t=S.tasks.find(x=>x.id===OT);if(canEditTask(t))applyProgress(t,+id)},
- addStage:()=>{const t=S.tasks.find(x=>x.id===OT);const to=$('#stgTo').value;if(!to){toast('請選擇交接對象');return}upT(t,{stages:[...(t.stages||[]),{at:+$('#stgAt').value,to,note:$('#stgNote').value.trim(),done:false}].sort((a,b)=>a.at-b.at)});toast('已新增交接階段')},
- delStage:()=>{const t=S.tasks.find(x=>x.id===OT);upT(t,{stages:t.stages.filter((s,i)=>i!==+id)})},
  handoffNow:()=>handoffForm(id),editMember:()=>memberForm(id),
  delSub:()=>{const t=S.tasks.find(x=>x.id===OT);upT(t,{subtasks:t.subtasks.filter(s=>s.id!==id)})},
  addCmt:()=>{const v=$('#cmtIn').value.trim();if(!v)return;force=true;put('comments',{id:nid(),task:OT,by:me.id,text:v.slice(0,4000),at:Date.now()})},
@@ -1464,7 +1454,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(!ch.length){toast('沒有變更');return}for(const r of ch)await put('roles',r);whoami();force=true;render();toast(`已更新 ${ch.length} 個角色`);return}
  if(k==='role-new'){const name=v.name.trim();if(!name)return;if(S.roles.some(r=>r.name===name)){toast('已經有同名的角色');return}const src=roleOf(v.copy);
   await put('roles',{id:'r_'+sid().replace(/[^a-z0-9]/g,'')+sid().replace(/[^a-z0-9]/g,'').slice(0,3),name,position:Math.max(0,...S.roles.map(r=>r.position||0))+10,permissions:src?src.permissions.slice():[],builtin:false});S.roles.sort((a,b)=>(a.position||0)-(b.position||0));force=true;render();toast(`已新增角色「${name}」，請勾選它的權限`);return}
- if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;const ok=await handoff(t,to,v.note.trim(),+v.progress,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務交接】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已交接給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${v.progress}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n交接說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
+ if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;if(!to){toast('請選擇要指派的人');return}const pv=tprog(t);const ok=await handoff(t,to,v.note.trim(),pv,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務指派】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已指派給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${pv}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
  if(k==='series'){const d=SD;if(!d.name.trim()){toast('請填寫系列名稱');return}const o={...d,id:d.id||nid(),name:d.name.trim(),glossary:d.glossary.filter(g=>g.term&&g.term.trim())};delete o.bulk;delete o.bulkText;closeM();await put('series',o);SD=null;toast('已儲存會議系列');if(!d.id)location.hash='#series-'+o.id;return}
  if(k==='import'){const ok=await applyImport(v.text,v.mode||'auto');if(ok)closeM();return}
  if(k==='ai'){if(live&&!S.config.length){toast('系統設定尚未讀取完成，請重新整理後再儲存');return}
