@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-6hbwgAAqNfrZog/By1o46PpldRzrGLLRkwzbkLpDmlk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-hpjdVxjm0Gly0ZHx5AZq2MX2UT7gNpe3TVPAU3Rpr+I='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -108,6 +108,15 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .lh{font-size:12px;color:var(--mut);min-height:34px;border-bottom:1px solid var(--line)}
 .tr{min-height:42px;border-bottom:1px solid var(--line);cursor:pointer;font-size:14px}.tr:hover{background:var(--hov)}
 .tn{display:flex;align-items:center;gap:8px;min-width:0}.tn span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.tn small{color:var(--mut);white-space:nowrap}
+.calbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cal{border:1px solid var(--line);border-radius:10px;overflow:hidden}.cwk{display:grid;grid-template-columns:repeat(7,1fr);background:var(--side);font-size:12px;color:var(--mut)}.cwk span{padding:6px 8px}
+.cgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}.cday{min-height:108px;border-top:1px solid var(--line);border-left:1px solid var(--line);padding:4px;display:flex;flex-direction:column;gap:3px;min-width:0}.cday:nth-child(7n+1){border-left:0}.cday.out{background:color-mix(in srgb,var(--side) 60%,transparent)}
+.cn{font-size:12px;color:var(--mut);padding:0 3px}.cday.td .cn{background:var(--acc);color:#fff;border-radius:10px;align-self:flex-start;padding:0 7px}
+.cchip{display:block;font-size:12px;line-height:20px;padding:0 6px;border-radius:5px;background:color-mix(in srgb,var(--c) 16%,transparent);border-left:3px solid var(--c);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;color:var(--ink)}.cchip.dn{text-decoration:line-through;opacity:.6}.cchip:hover{background:color-mix(in srgb,var(--c) 28%,transparent)}
+.cagenda{display:none}.cag{display:grid;gap:4px;padding:10px 0;border-bottom:1px solid var(--line)}.cagd{font-weight:600;font-size:14px}.cagd.td{color:var(--acc)}.cag .cchip{font-size:13.5px;line-height:30px;padding:0 10px}
+@media(max-width:700px){.cal{display:none}.cagenda{display:block}}
+.msd{position:absolute;top:50%;width:14px;height:14px;margin:-7px 0 0 -7px;background:var(--c);transform:rotate(45deg);border-radius:2px;cursor:pointer;z-index:2}.msl{position:absolute;top:50%;margin:-8px 0 0 12px;font-size:11.5px;font-style:normal;color:var(--mut);white-space:nowrap}
+.wlt td{vertical-align:middle}.wlb{display:inline-block;width:60px;height:6px;border-radius:3px;background:var(--line);margin-right:8px;vertical-align:middle;overflow:hidden}.wlb i{display:block;height:100%;background:#4573d2;border-radius:3px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:18px}.hsec h3{margin:0 0 6px;font-size:15px}.aibox{background:color-mix(in srgb,#8d84e8 9%,transparent);border:1px solid color-mix(in srgb,#8d84e8 30%,transparent);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}
 .bell{position:relative;width:38px;height:38px;padding:0;justify-content:center;border-radius:50%;flex:none}.bell svg{width:20px;height:20px}.bell .bdg{position:absolute;top:2px;right:0;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--bad);color:#fff;font:600 10.5px/17px system-ui;text-align:center}
 .nbg{position:fixed;inset:0;z-index:60}.npanel{position:fixed;top:58px;right:16px;z-index:61;width:min(380px,calc(100vw - 24px));max-height:min(560px,calc(100vh - 80px));display:flex;flex-direction:column;background:var(--bg,#fff);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(0,0,0,.14);overflow:hidden}
 .nhd{display:flex;justify-content:space-between;align-items:center;padding:12px 14px;border-bottom:1px solid var(--line)}.nbody{overflow:auto}.nsec{padding:10px 14px 4px;font-size:12px;color:var(--mut)}
@@ -235,7 +244,7 @@ const I={bell:ic('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="
 let S={depts:[],projects:[],meetings:[],tasks:[],members:[],dmembers:[],comments:[],config:[],series:[],roles:[],files:[]};
 let me={id:'',email:'',name:'',role:'admin',realRole:'admin',dept:'',depts:[],mgr:[],perm:{}};
 let startAuth=null,sb=null,live=false,preview=false,pending=false,force=false,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null;
-let ISF=null,BG=[],MF='',HLM='',ATAB='members',MTAB='list',view='home',PID=null,MID=null,SID=null,ptab='list',OT=null,M=null,Q={q:'',a:'',busy:false},hTab='soon',showDone=false,partial='',listening=false,drag=null,otpEmail='';
+let CALM=today().slice(0,7),MYV=(()=>{try{return localStorage.getItem('mtg-myv')||'list'}catch(e){return 'list'}})(),WD='',HR={},ISF=null,BG=[],MF='',HLM='',ATAB='members',MTAB='list',view='home',PID=null,MID=null,SID=null,ptab='list',OT=null,M=null,Q={q:'',a:'',busy:false},hTab='soon',showDone=false,partial='',listening=false,drag=null,otpEmail='';
 const PERSONA={admin:'u1',manager:'u4',member:'u5'};
 const SYS={superadmin:'系統管理員',admin:'管理者',member:'一般成員',pending:'待核准'};const isAdm=r=>r==='admin'||r==='superadmin';
 /* Redmine 式權限：每個角色勾選細項權限，再到成員設定指定他在各部門的角色（管理者不受限） */
@@ -336,7 +345,7 @@ const FROM={
  dmembers:r=>({id:r.user_id+'|'+r.dept_id,user:r.user_id,dept:r.dept_id,role:r.role}),
  series:r=>({id:r.id,name:r.name,dept:r.dept_id||'',cadence:r.cadence||'',context:r.context||'',glossary:r.glossary||[],attendees:r.attendees||[],active:r.active!==false}),
  projects:r=>({id:r.id,name:r.name,dept:r.dept_id||'',owner:r.owner||'',status:r.status,start:r.start_on||'',due:r.due_on||'',desc:r.descr||'',color:r.color,sections:r.sections,updates:r.updates||[]}),
- tasks:r=>({id:r.id,title:r.title,project:r.project_id||'',dept:r.dept_id||'',section:r.section||'',assignee:r.assignee||'',start:r.start_on||'',due:r.due_on||'',priority:r.priority||'',done:!!r.done,doneAt:r.done_at||'',desc:r.descr||'',subtasks:r.subtasks||[],meeting:r.meeting_id||'',progress:r.progress||0,stages:r.stages||[],handoffs:r.handoffs||[],series:r.series_id||'',needsAssign:!!r.needs_assign&&!r.assignee,reviewer:r.reviewer||'',mentions:r.mentions||[],status:r.status||(r.done?'done':(r.progress>0?'doing':'todo'))}),
+ tasks:r=>({id:r.id,title:r.title,project:r.project_id||'',dept:r.dept_id||'',section:r.section||'',assignee:r.assignee||'',start:r.start_on||'',due:r.due_on||'',priority:r.priority||'',done:!!r.done,doneAt:r.done_at||'',desc:r.descr||'',subtasks:r.subtasks||[],meeting:r.meeting_id||'',progress:r.progress||0,stages:r.stages||[],handoffs:r.handoffs||[],series:r.series_id||'',needsAssign:!!r.needs_assign&&!r.assignee,reviewer:r.reviewer||'',milestone:!!r.milestone,upd:r.updated_at?Date.parse(r.updated_at):0,mentions:r.mentions||[],status:r.status||(r.done?'done':(r.progress>0?'doing':'todo'))}),
  meetings:r=>({id:r.id,title:r.title,dept:r.dept_id||'',project:r.project_id||'',date:r.mdate||'',people:r.people||'',summary:r.summary||'',decisions:r.decisions||[],risks:r.risks||[],transcript:r.transcript===undefined?undefined:(r.transcript||''),series:r.series_id||'',status:r.status||'confirmed',items:r.items||[],raw:r.raw_transcript===undefined?undefined:(r.raw_transcript||''),by:r.created_by||''}),
  comments:r=>({id:r.id,task:r.task_id,by:r.author,text:r.body,mentions:r.mentions||[],at:Date.parse(r.created_at)}),
  notifs:r=>({id:r.id,kind:r.kind,task:r.task_id||'',by:r.actor||'',text:r.body||'',read:!!r.read_at,at:Date.parse(r.created_at)})
@@ -346,7 +355,7 @@ const TO={
  depts:o=>({id:o.id,name:o.name}),
  series:o=>({id:o.id,name:o.name,dept_id:o.dept||null,cadence:o.cadence||'',context:o.context||'',glossary:(o.glossary||[]).filter(g=>g.term&&g.term.trim()).map(g=>({term:g.term.trim(),kind:g.kind||'其他',aliases:(g.aliases||[]).map(a=>String(a).trim()).filter(Boolean)})),attendees:o.attendees||[],active:o.active!==false}),
  projects:o=>({id:o.id,name:o.name,dept_id:o.dept||null,owner:o.owner||null,status:o.status,start_on:o.start||null,due_on:o.due||null,descr:o.desc||'',color:o.color,sections:o.sections,updates:o.updates||[]}),
- tasks:o=>({status:tstat(o),id:o.id,title:o.title,project_id:o.project||null,dept_id:o.dept||null,section:o.section||'',reviewer:o.reviewer||null,assignee:o.assignee||null,start_on:o.start||null,due_on:o.due||null,priority:o.priority||'',done:!!o.done,done_at:o.doneAt||null,descr:o.desc||'',subtasks:o.subtasks||[],meeting_id:o.meeting||null,progress:Math.max(0,Math.min(100,+o.progress||0)),stages:o.stages||[],handoffs:o.handoffs||[],series_id:o.series||null,needs_assign:!!o.needsAssign}),
+ tasks:o=>({status:tstat(o),id:o.id,title:o.title,project_id:o.project||null,dept_id:o.dept||null,section:o.section||'',reviewer:o.reviewer||null,milestone:!!o.milestone,assignee:o.assignee||null,start_on:o.start||null,due_on:o.due||null,priority:o.priority||'',done:!!o.done,done_at:o.doneAt||null,descr:o.desc||'',subtasks:o.subtasks||[],meeting_id:o.meeting||null,progress:Math.max(0,Math.min(100,+o.progress||0)),stages:o.stages||[],handoffs:o.handoffs||[],series_id:o.series||null,needs_assign:!!o.needsAssign}),
  meetings:o=>{const r={id:o.id,title:o.title,dept_id:o.dept||null,project_id:o.project||null,mdate:o.date||null,people:o.people||'',summary:o.summary||'',decisions:o.decisions||[],risks:o.risks||[],series_id:o.series||null,status:o.status||'confirmed',items:o.items||[]};if(o.transcript!==undefined)r.transcript=o.transcript||'';if(o.raw!==undefined)r.raw_transcript=o.raw||'';return r},
  comments:o=>({id:o.id,task_id:o.task,author:me.id,body:o.text,mentions:o.mentions||[]})
 };
@@ -667,7 +676,9 @@ function vMy(){
  const mine=vis('tasks').filter(isMine),open=mine.filter(t=>!t.done);
  const G=[['逾期',open.filter(late)],['今天',open.filter(t=>t.due===today())],['接下來 7 天',open.filter(t=>t.due>today()&&t.due<=addD(7))],['稍後',open.filter(t=>t.due>addD(7))],['未設定截止日',open.filter(t=>!t.due)]];
  const dn_=mine.filter(t=>t.done);
- return `${banner()}<header class="hd"><div class="ptitle">${av(me.name)}<h1>我的任務</h1></div><div class="acts"><button data-act="emailLate">${I.mail}逾期提醒信</button><button class="pri" data-act="newTask">${I.plus}新增任務</button></div></header>
+ const vt=`<div class="seg sm" role="tablist">${[['list','清單'],['cal','行事曆']].map(([k,l])=>`<button class="${MYV===k?'on':''}" data-act="myv" data-id="${k}">${l}</button>`).join('')}</div>`;
+ if(MYV==='cal')return `${banner()}<header class="hd"><div class="ptitle">${av(me.name)}<h1>我的任務</h1></div><div class="acts">${vt}<button class="pri" data-act="newTask">${I.plus}新增任務</button></div></header>${vCal(mine.filter(t=>!t.done||t.doneAt>=addD(-31)))}`;
+ return `${banner()}<header class="hd"><div class="ptitle">${av(me.name)}<h1>我的任務</h1></div><div class="acts">${vt}<button data-act="emailLate">${I.mail}逾期提醒信</button><button class="pri" data-act="newTask">${I.plus}新增任務</button></div></header>
  <div class="lst">${lhead()}${G.filter(([n,l])=>l.length||n==='今天').map(([n,l])=>`<div class="sec"><div class="sech">${h(n)} <span class="mut small">${l.length}</span></div>${sortT(l).map(t=>tRow(t,true)).join('')}${n==='今天'?`<div class="addrow"><input data-add="mine" data-due="${today()}" placeholder="＋ 新增今天的任務，按 Enter"></div>`:''}</div>`).join('')}
  ${dn_.length?`<details class="sec"><summary>已完成（${dn_.length}）</summary>${dn_.map(t=>tRow(t,true)).join('')}</details>`:''}</div>`;
 }
@@ -675,11 +686,11 @@ function vMy(){
 /* ---------- 專案 ---------- */
 function vProject(){
  const p=pj(PID);if(!p)return '<p class="empty">找不到專案，或你沒有權限檢視。</p>';
- const s=pstat(p.id),hl=health(p),ed=canEdit(p.dept),T={overview:'總覽',list:'清單',board:'看板',timeline:'時程'};
+ const s=pstat(p.id),hl=health(p),ed=canEdit(p.dept),T={overview:'總覽',list:'清單',board:'看板',calendar:'行事曆',timeline:'時程'};
  return `${banner()}<header class="hd"><div class="ptitle"><span class="picon" style="--c:${h(p.color)}">${I.list}</span><div><h1>${h(p.name)}</h1><div class="mut small">${h(dn(p.dept))} · ${h(p.status)} · 負責人 ${h(uname(p.owner)||'—')} · ${s.d}/${s.n} 完成</div></div>${hl?`<span class="chip" style="--c:${hl[1]}"><span class="dot" style="--c:${hl[1]}"></span>${hl[0]}</span>`:''}</div>
  <div class="acts">${can('edit_project',p.dept)?`<button data-act="editProject" data-id="${h(p.id)}">編輯</button>`:''}${can('add_task',p.dept)?`<button class="pri" data-act="newTask" data-proj="${h(p.id)}">${I.plus}新增任務</button>`:''}</div></header>
  <div class="ptabs">${Object.entries(T).map(([k,v])=>`<button class="${ptab===k?'on':''}" data-act="ptab" data-id="${k}">${v}</button>`).join('')}</div>
- ${ptab==='overview'?vOverview(p):ptab==='board'?vBoard(p):ptab==='timeline'?vTimeline(p):vList(p)}`;
+ ${ptab==='overview'?vOverview(p):ptab==='board'?vBoard(p):ptab==='timeline'?vTimeline(p):ptab==='calendar'?vCal(ptasks(p.id),p):vList(p)}`;
 }
 const ptasks=id=>vis('tasks').filter(t=>t.project===id);
 /* 檢視方式（參考 Asana、ClickUp、Jira）：同一批任務可依狀態、區段、負責人、截止日、優先度分組；區段只用來分階段或分類 */
@@ -715,10 +726,10 @@ function vTimeline(p){
  const span=Math.max(1,(D(b)-D(a))/864e5),pos=s=>((D(s)-D(a))/864e5)/span*100;
  const ticks=[];for(let i=0;i<span;i+=7){const s=addD(i,a);ticks.push(`<span class="tick" style="left:${pos(s)}%">${D(s).getMonth()+1}/${D(s).getDate()}</span>`)}
  const now=`<span class="now" style="left:${pos(today())}%"></span>`,s0=pstat(p.id);
- const bar=t=>{const v=tprog(t),c=t.done?'var(--line)':late(t)?'#e8897e':h(p.color);return `<span class="bar" data-act="openTask" data-id="${h(t.id)}" title="${h(t.title)}｜${v}%" style="--c:${c};left:${pos(st(t))}%;width:max(${(pos(addD(1,t.due))-pos(st(t))).toFixed(2)}%,18px)"><i style="width:${v}%"></i><em>${h(uname(t.assignee))} ${v}%</em></span>`};
+ const bar=t=>{const v=tprog(t),c=t.done?'var(--line)':late(t)?'#e8897e':h(p.color);if(t.milestone)return `<span class="msd" data-act="openTask" data-id="${h(t.id)}" title="里程碑：${h(t.title)}｜${h(t.due)}" style="--c:${t.done?'var(--ok)':c};left:${pos(t.due)}%"></span><em class="msl" style="left:${pos(t.due)}%">${h(t.due.slice(5).replace('-','/'))}</em>`;return `<span class="bar" data-act="openTask" data-id="${h(t.id)}" title="${h(t.title)}｜${v}%" style="--c:${c};left:${pos(st(t))}%;width:max(${(pos(addD(1,t.due))-pos(st(t))).toFixed(2)}%,18px)"><i style="width:${v}%"></i><em>${h(uname(t.assignee))} ${v}%</em></span>`};
  return `<div class="tl"><div class="tlin"><div class="tlr hd2"><span>任務</span><div class="trk">${ticks.join('')}${now}</div></div>
  ${p.start&&p.due?`<div class="tlr sg"><span>專案期間（${s0.p}%）</span><div class="trk"><span class="now" style="left:${pos(today())}%;opacity:.35"></span><span class="bar pspan" style="--c:${h(p.color)};left:${pos(p.start)}%;width:${(pos(addD(1,p.due))-pos(p.start)).toFixed(2)}%"><i style="width:${s0.p}%"></i><em>${h(p.start.slice(5).replace('-','/'))} – ${h(p.due.slice(5).replace('-','/'))}</em></span></div></div>`:''}
- ${p.sections.map(sc=>{const l=sortT(ts.filter(t=>t.section===sc.id));if(!l.length)return '';return `<div class="tlr sg"><span>${h(sc.name)}</span><div></div></div>`+l.map(t=>`<div class="tlr"><span>${h(t.title)}</span><div class="trk"><span class="now" style="left:${pos(today())}%;opacity:.35"></span>${bar(t)}</div></div>`).join('')}).join('')}</div></div><p class="mut small">長條內深色部分是任務進度；紅線是今天。</p>`;
+ ${p.sections.map(sc=>{const l=sortT(ts.filter(t=>t.section===sc.id));if(!l.length)return '';return `<div class="tlr sg"><span>${h(sc.name)}</span><div></div></div>`+l.map(t=>`<div class="tlr"><span>${h(t.title)}</span><div class="trk"><span class="now" style="left:${pos(today())}%;opacity:.35"></span>${bar(t)}</div></div>`).join('')}).join('')}</div></div><p class="mut small">長條內深色部分是任務進度；紅線是今天；◆ 是里程碑。</p>`;
 }
 function vOverview(p){
  const s=pstat(p.id),ed=can('edit_project',p.dept),u=(p.updates||[]).slice().reverse(),hl=health(p),tp=tpct(p),dl=daysLeft(p);
@@ -746,6 +757,53 @@ function vPortfolio(){
  <table class="stack"><thead><tr><th>專案</th><th>部門</th><th>狀態</th><th style="width:20%">進度</th><th>期間</th><th>負責人</th><th class="num">逾期</th></tr></thead><tbody>
  ${ps.map(p=>{const s=pstat(p.id),hl=health(p),o=uname(p.owner),tp=tpct(p),dl=daysLeft(p),behind=tp!=null&&tp-s.p>=15;return `<tr data-act="goProject" data-id="${h(p.id)}" style="cursor:pointer"><td><span class="as"><span class="sq" style="--c:${h(p.color)}"></span><b style="font-weight:500">${h(p.name)}</b></span></td><td>${h(dn(p.dept))}</td><td>${hl?`<span class="chip" style="--c:${hl[1]}"><span class="dot" style="--c:${hl[1]}"></span>${hl[0]}</span>`:'<span class="mut small">未更新</span>'} <span class="mut small">${h(p.status)}</span></td><td>${pbar(s.p)}${tp!=null?`<div class="mut small"${behind?' style="color:#c4515f"':''}>時間已過 ${tp}%</div>`:''}</td><td class="small">${h(p.start?p.start.slice(5).replace('-','/'):'—')} – ${h(p.due?p.due.slice(5).replace('-','/'):'—')}${dl!=null&&p.status!=='已結案'?`<div class="mut small">${dl<0?`超過 ${-dl} 天`:`剩 ${dl} 天`}</div>`:''}</td><td><span class="as">${av(o)}${h(o||'—')}</span></td><td class="num"${s.l?' style="color:#c4515f"':''}>${s.l}</td></tr>`}).join('')}</tbody></table>${!ps.length?'<p class="empty">尚無專案</p>':''}`;
 }
+/* ---------- 行事曆：依截止日排在月曆上；手機改成逐日清單 ---------- */
+function vCal(ts,p){const [y,m]=CALM.split('-').map(Number),first=new Date(y,m-1,1),days=new Date(y,m,0).getDate(),lead=(first.getDay()+6)%7;
+ const iso=d=>`${y}-${String(m).padStart(2,'0')}-${String(d).padStart(2,'0')}`,byD={};ts.filter(t=>t.due&&t.due.startsWith(CALM)).forEach(t=>(byD[t.due]=byD[t.due]||[]).push(t));
+ const col=t=>t.done?'#a2a0a2':late(t)?'#e8897e':t.milestone?'#8d84e8':(pj(t.project)||{}).color||'#4573d2';
+ const chip=t=>`<span class="cchip${t.done?' dn':''}" style="--c:${h(col(t))}" data-act="openTask" data-id="${h(t.id)}" title="${h(t.title)}${t.assignee?'｜'+h(uname(t.assignee)):''}">${t.milestone?'◆ ':''}${h(t.title)}</span>`;
+ const cells=[];for(let i=0;i<lead;i++)cells.push('<div class="cday out"></div>');
+ for(let d=1;d<=days;d++){const k=iso(d),l=sortT(byD[k]||[]);cells.push(`<div class="cday${k===today()?' td':''}"><span class="cn">${d}</span>${l.slice(0,3).map(chip).join('')}${l.length>3?`<button class="glink small" data-act="calDay" data-id="${k}">還有 ${l.length-3} 項</button>`:''}</div>`)}
+ while(cells.length%7)cells.push('<div class="cday out"></div>');
+ const nod=ts.filter(t=>!t.due&&!t.done).length,keys=Object.keys(byD).sort();
+ return `<div class="calbar"><div class="acts"><button class="small" data-act="calNav" data-id="-1" aria-label="上個月">‹</button><b style="min-width:7em;text-align:center">${y} 年 ${m} 月</b><button class="small" data-act="calNav" data-id="1" aria-label="下個月">›</button><button class="small ghost" data-act="calNav" data-id="0">今天</button></div><span class="mut small">${nod?`另有 ${nod} 項沒有截止日`:''}</span></div>
+ <div class="cal"><div class="cwk">${['一','二','三','四','五','六','日'].map(x=>`<span>${x}</span>`).join('')}</div><div class="cgrid">${cells.join('')}</div></div>
+ <div class="cagenda">${keys.map(k=>`<div class="cag"><div class="cagd${k===today()?' td':''}">${h(fmtD(k))}<span class="mut small"> ${k.slice(5).replace('-','/')}</span></div>${sortT(byD[k]).map(chip).join('')}</div>`).join('')||'<p class="empty">這個月沒有到期的任務</p>'}</div>`}
+function calDay(k){const l=sortT(vis('tasks').filter(t=>t.due===k&&(view!=='project'||t.project===PID)&&(view!=='mytasks'||isMine(t))));modal(`<div class="mbox"><h2>${h(k)} 到期</h2><div class="lst">${l.map(t=>tRow(t,true)).join('')}</div><div class="acts"><button data-act="close">關閉</button></div></div>`)}
+/* ---------- 工作量與每週部門健康報告 ----------
+   健康訊號依規則即時計算（不花 token）；「AI 摘要與建議」才會呼叫 AI，只送統計與清單標題。 */
+const wkStart=()=>{const d=new Date();d.setDate(d.getDate()-((d.getDay()+6)%7));return d.toISOString().slice(0,10)};
+function loadOf(ts){const by={};ts.filter(t=>!t.done&&t.assignee).forEach(t=>{const o=by[t.assignee]=by[t.assignee]||{id:t.assignee,n:0,wk:0,late:0,rv:0};o.n++;if(late(t))o.late++;else if(t.due&&t.due<=addD(7))o.wk++});
+ ts.filter(t=>!t.done&&tstat(t)==='review'&&t.reviewer).forEach(t=>{const o=by[t.reviewer]=by[t.reviewer]||{id:t.reviewer,n:0,wk:0,late:0,rv:0};o.rv++});return Object.values(by).sort((a,b)=>(b.n+b.late)-(a.n+a.late))}
+function healthOf(dept){const ts=vis('tasks').filter(t=>!dept||t.dept===dept),open=ts.filter(t=>!t.done),now=Date.now();
+ const doneW=ts.filter(t=>t.done&&t.doneAt>=addD(-7)).length,doneP=ts.filter(t=>t.done&&t.doneAt>=addD(-14)&&t.doneAt<addD(-7)).length;
+ const lateL=sortT(open.filter(late));
+ const stale=open.filter(t=>!late(t)&&t.upd&&now-t.upd>7*864e5).sort((a,b)=>a.upd-b.upd);
+ const risk=open.filter(t=>{if(late(t)||!t.due||t.due>addD(10)||!t.start||t.start>=t.due)return false;const D=x=>new Date(x+'T00:00:00'),el=(D(today())-D(t.start))/(D(t.due)-D(t.start));return el>0.3&&tprog(t)<el*100-30});
+ const ld=loadOf(ts),avg=ld.length?ld.reduce((a,x)=>a+x.n,0)/ld.length:0,heavy=ld.filter(x=>x.n>=Math.max(6,avg*1.8)||x.late>=3);
+ const rep=open.filter(t=>mcount(t)>=2).sort((a,b)=>mcount(b)-mcount(a));
+ return {ts,open,doneW,doneP,lateL,stale,risk,ld,heavy,rep}}
+function healthText(dept,H){return `【${dept?dn(dept):'全公司'}】每週健康報告　${today()}
+本週完成 ${H.doneW} 項（上週 ${H.doneP} 項），未完成 ${H.open.length} 項，逾期 ${H.lateL.length} 項。
+逾期：${H.lateL.slice(0,8).map(t=>`${t.title}（${uname(t.assignee)||'未指派'}，截止 ${t.due}）`).join('；')||'無'}
+可能延誤：${H.risk.map(t=>`${t.title}（${uname(t.assignee)||'未指派'}，進度 ${tprog(t)}%，截止 ${t.due}）`).join('；')||'無'}
+一週以上沒有更新：${H.stale.slice(0,8).map(t=>`${t.title}（${uname(t.assignee)||'未指派'}）`).join('；')||'無'}
+工作量偏高：${H.heavy.map(x=>`${uname(x.id)}（未完成 ${x.n}、逾期 ${x.late}）`).join('；')||'無'}
+反覆提出的議題：${H.rep.map(t=>`${t.title}（第 ${mcount(t)+1} 次）`).join('；')||'無'}`}
+const SYS_HEALTH='你是部門主管的營運助理。根據提供的每週健康報告，用繁體中文（台灣用語）寫給主管：先一句總結本週狀況，再列出 3 到 5 項最需要處理的事（說明原因與建議的下一步，例如找誰確認、調整截止日、重新分派），最後一句提醒值得肯定的進展。只根據資料，不要編造；300 字內，可用「- 」條列與 **粗體**，不用表格。';
+function vHealth(){const ds_=S.depts.filter(d=>me.role==='admin'||me.depts.includes(d.id));if(WD&&!ds_.some(d=>d.id===WD))WD='';const dept=WD||(me.role==='admin'?'':(ds_[0]||{}).id||''),H=healthOf(dept),key=(dept||'all')+'|'+wkStart(),ai=HR[key];
+ const sec=(title,list,tag,empty)=>`<div class="hsec"><h3>${title} <span class="mut small">${list.length}</span></h3>${list.length?`<div class="lst">${list.slice(0,6).map(t=>`<div class="tr" data-act="openTask" data-id="${h(t.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="tn"><span class="tb"><span class="ttl">${h(t.title)}</span>${tsrc(t)}</span></div><div class="mut small">${h(uname(t.assignee)||'未指派')} · ${h(tag(t))}</div></div>`).join('')}${list.length>6?`<p class="mut small" style="margin:6px 0 0">還有 ${list.length-6} 項</p>`:''}</div>`:`<p class="mut small" style="margin:0">${empty}</p>`}</div>`;
+ const trend=H.doneW-H.doneP;
+ return `<section class="card" style="margin-top:18px"><div class="acts" style="justify-content:space-between;flex-wrap:wrap"><div><h2>每週健康報告</h2><p class="mut small" style="margin:2px 0 0">本週一 ${wkStart()} 起 · 依任務資料自動計算</p></div><div class="acts"><select data-wd style="width:auto">${me.role==='admin'?`<option value="">全公司</option>`:''}${ds_.map(d=>`<option value="${h(d.id)}"${d.id===dept?' selected':''}>${h(d.name)}</option>`).join('')}</select><button data-act="healthCopy" data-id="${h(dept)}">複製</button>${canAny('use_ai_insight')&&cfg().beta?`<button class="pri" data-act="healthAI" data-id="${h(dept)}"${ai&&ai.busy?' disabled':''}>${I.ai}${ai&&ai.busy?'分析中…':'AI 摘要與建議'}</button>`:''}</div></div>
+ <div class="stat" style="margin:14px 0">${[[H.doneW,'本週完成',trend?`${trend>0?'▲':'▼'} 比上週${trend>0?'多':'少'} ${Math.abs(trend)}`:'與上週持平'],[H.open.length,'未完成',''],[H.lateL.length,'逾期',''],[H.risk.length+H.stale.length,'需要關心','可能延誤＋停滯']].map(([n,l,sub])=>`<div><b>${n}</b><span>${l}${sub?`<br><span class="mut small">${sub}</span>`:''}</span></div>`).join('')}</div>
+ ${ai&&ai.text?`<div class="aibox"><div class="mut small" style="margin-bottom:4px">${I.ai}AI 摘要與建議 · ${h(ai.label||'')}</div>${mdLite(ai.text)}</div>`:''}
+ <div class="hgrid">${sec('已逾期',H.lateL,t=>'截止 '+fmtD(t.due),'沒有逾期任務')}${sec('可能延誤',H.risk,t=>`進度 ${tprog(t)}% · ${fmtD(t.due)}到期`,'沒有進度明顯落後的任務')}${sec('一週以上沒有更新',H.stale,t=>Math.round((Date.now()-t.upd)/864e5)+' 天前更新','沒有停滯的任務')}
+ <div class="hsec"><h3>工作量偏高 <span class="mut small">${H.heavy.length}</span></h3>${H.heavy.map(x=>`<div class="as" style="margin:4px 0;cursor:pointer" data-act="wlUser" data-id="${h(x.id)}">${av(uname(x.id))}${h(uname(x.id))}<span class="mut small">未完成 ${x.n} · 逾期 ${x.late}</span></div>`).join('')||'<p class="mut small" style="margin:0">沒有人工作量明顯偏高</p>'}</div>
+ ${sec('反覆提出的議題',H.rep,t=>`第 ${mcount(t)+1} 次提出`,'沒有反覆提出的議題')}</div></section>`}
+const mdLite=t=>h(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').split('\n').map(l=>/^\s*[-・]\s+/.test(l)?`<li>${l.replace(/^\s*[-・]\s+/,'')}</li>`:l.trim()?`<p style="margin:4px 0">${l}</p>`:'').join('').replace(/(<li>.*?<\/li>)+/g,m=>`<ul style="margin:4px 0;padding-left:20px">${m}</ul>`);
+async function healthAI(dept){const H=healthOf(dept),key=(dept||'all')+'|'+wkStart();HR[key]={busy:true};force=true;render();
+ try{const text=await callAI('insight',SYS_HEALTH,healthText(dept,H));HR[key]={text,label:callAI.last||''}}catch(e){delete HR[key];toast(e&&e.code==='offline'?'示範模式無法使用 AI':'AI 分析失敗：'+((e&&e.message)||e))}force=true;render()}
+function wlModal(uid){const l=sortT(vis('tasks').filter(t=>!t.done&&(t.assignee===uid||(tstat(t)==='review'&&t.reviewer===uid))));modal(`<div class="mbox wide"><h2>${h(uname(uid))} 的未完成任務（${l.length}）</h2><div class="lst">${l.map(t=>tRow(t,true)).join('')||'<p class="empty">沒有未完成任務</p>'}</div><div class="acts"><button data-act="close">關閉</button></div></div>`)}
 function vReports(){
  const ts=vis('tasks'),ds_=S.depts.filter(d=>me.role==='admin'||me.depts.includes(d.id));
  const rows=ds_.map(d=>{const x=ts.filter(t=>t.dept===d.id);return {d,n:x.length,done:x.filter(t=>t.done).length,late:x.filter(late).length,open:x.filter(t=>!t.done&&!late(t)).length,wk:x.filter(t=>t.done&&t.doneAt>=addD(-7)).length}});
@@ -755,8 +813,8 @@ function vReports(){
  <div class="stat">${[[ts.filter(t=>!t.done).length,'未完成任務'],[ts.filter(late).length,'逾期'],[rows.reduce((a,r)=>a+r.wk,0),'近 7 天完成'],[vis('projects').filter(p=>{const u=health(p);return u&&u!==HL.on}).length,'有風險／落後專案']].map(([n,l])=>`<div><b>${n}</b><span>${l}</span></div>`).join('')}</div>
  <div class="cards"><section class="card"><h2>各部門任務</h2><div class="legend" style="margin-top:10px"><span><span class="dot" style="--c:var(--ok)"></span>已完成</span><span><span class="dot" style="--c:#c9d7f2"></span>進行中</span><span><span class="dot" style="--c:var(--bad)"></span>逾期</span></div>
  ${rows.map(r=>`<div class="hb"><span>${h(r.d.name)}</span><span class="t">${r.n?`<i style="width:${r.done/r.n*100}%;--c:var(--ok)"></i><i style="width:${r.open/r.n*100}%;--c:#c9d7f2"></i><i style="width:${r.late/r.n*100}%;--c:var(--bad)"></i>`:''}</span><span class="n">${r.n?Math.round(r.done/r.n*100):0}%</span></div>`).join('')||'<p class="empty">尚無部門</p>'}</section>
- <section class="card"><h2>工作量（未完成任務）</h2><div style="margin-top:10px">${wl.map(([o,v])=>`<div class="hb"><span class="as">${av(o==='未指派'?'':o)}${h(o)}</span><span class="t"><i style="width:${(v.n-v.l)/mx*100}%;--c:#c9d7f2"></i><i style="width:${v.l/mx*100}%;--c:var(--bad)"></i></span><span class="n">${v.n}</span></div>`).join('')||'<p class="empty">沒有未完成任務</p>'}</div></section></div>
- <section class="card" style="margin-top:18px"><h2 style="margin-bottom:8px">逾期任務</h2><div class="lst">${lt.map(t=>tRow(t,true)).join('')||'<p class="empty">沒有逾期任務</p>'}</div></section>`;
+ <section class="card"><h2>成員工作量</h2><p class="mut small" style="margin:2px 0 8px">點姓名可以看他手上的任務。分派會議任務前，先看誰比較有空。</p><table class="stack wlt"><thead><tr><th>成員</th><th>未完成</th><th>7 天內到期</th><th>逾期</th><th>待他審核</th></tr></thead><tbody>${loadOf(ts).slice(0,15).map(x=>`<tr data-act="wlUser" data-id="${h(x.id)}" style="cursor:pointer"><td><span class="as">${av(uname(x.id))}${h(uname(x.id))}</span></td><td><span class="wlb"><i style="width:${Math.min(100,x.n/Math.max(1,...loadOf(ts).map(y=>y.n))*100)}%"></i></span>${x.n}</td><td>${x.wk||'—'}</td><td${x.late?' style="color:var(--bad);font-weight:600"':''}>${x.late||'—'}</td><td>${x.rv||'—'}</td></tr>`).join('')||'<tr><td colspan="5" class="mut">沒有未完成的任務</td></tr>'}</tbody></table></section></div>
+ ${vHealth()}`;
 }
 
 /* ---------- 任務抽屜 ---------- */
@@ -834,6 +892,7 @@ function vDrawer(){
  <span>開始日</span><input type="date" data-f="start" value="${h(t.start||'')}" ${dis}>
  <span>專案</span><select data-f="project" ${canEdit(t.dept)?'':'disabled'}><option value="">（無）</option>${vis('projects').filter(x=>canEdit(x.dept)||x.id===t.project).map(x=>`<option value="${h(x.id)}"${x.id===t.project?' selected':''}>${h(x.name)}</option>`).join('')}</select>
  ${p?`<span>區段</span><select data-f="section" ${dis}>${p.sections.map(s=>`<option value="${h(s.id)}"${s.id===t.section?' selected':''}>${h(s.name)}</option>`).join('')}</select>`:''}
+ <span>類型</span><select data-f="milestone" ${dis}><option value="">一般任務</option><option value="1"${t.milestone?' selected':''}>◆ 里程碑</option></select>
  <span>狀態</span><select data-f="status" ${dis}>${STK.map(k=>`<option value="${k}"${tstat(t)===k?' selected':''}>${ST[k][0]}</option>`).join('')}</select>
  <span>優先</span><select data-f="priority" ${dis}><option value="">—</option>${['高','中','低'].map(x=>`<option${x===t.priority?' selected':''}>${x}</option>`).join('')}</select>
  <span>部門</span><b>${h(dn(t.dept)||'—')}</b></div>
@@ -1395,6 +1454,8 @@ document.addEventListener('click',e=>{
  nAllRead:()=>markRead(NT.filter(x=>!x.read).map(x=>x.id)),
  nOpen:()=>{const x=NT.find(n=>n.id===id);if(!x)return;markRead([x.id]);NOPEN=false;paintBell();if(x.task&&S.tasks.some(t=>t.id===x.task)){OT=x.task;force=true;render()}else if(x.task)toast('這個任務已刪除或你沒有權限查看')},
  nTask:()=>{NOPEN=false;paintBell();OT=id;force=true;render()},
+ calNav:()=>{if(id==='0')CALM=today().slice(0,7);else{const [y,m]=CALM.split('-').map(Number),d=new Date(y,m-1+(+id),1);CALM=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}force=true;render()},calDay:()=>calDay(id),
+ myv:()=>{MYV=id;try{localStorage.setItem('mtg-myv',id)}catch(e){}force=true;render()},wlUser:()=>wlModal(id),healthAI:()=>healthAI(id),healthCopy:()=>copy(healthText(id,healthOf(id))),
  openTask:()=>{if($('#modal').innerHTML)closeM();OT=id;force=true;render()},closeTask:()=>{OT=null;force=true;render()},
  toggle:()=>{const t=S.tasks.find(x=>x.id===id);if(!canEditTask(t))return;if(!t.done){applyProgress(t,100);toast(`完成「${t.title}」`)}else upT(t,{done:false,doneAt:'',progress:t.progress===100?90:t.progress,status:(t.progress||0)>0?'doing':'todo'})},
  htab:()=>{hTab=id;force=true;render()},pgroup:()=>{PG=id;try{localStorage.setItem('mtg-pg',id)}catch(e){}force=true;render()},pmine:()=>{PFM=!PFM;force=true;render()},
@@ -1495,11 +1556,11 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;
  if(t.name==='mode'&&t.closest('form[data-form=import]')){const fm=t.closest('form');fm.querySelectorAll('.seg label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));refreshDetect(fm);return}
  if(t.dataset.upload){const fl=[...t.files];t.value='';uploadFiles(t.dataset.upload,fl);return}
  if(t.dataset.mstatus!==undefined){filterMembers();return}
- if(t.dataset.filterSel||t.dataset.filterSt){if(t.dataset.filterSt==='#ilist')ISF=t.value;applyFilters();return}
+ if(t.dataset.wd!==undefined){WD=t.value;force=true;render();return}if(t.dataset.filterSel||t.dataset.filterSt){if(t.dataset.filterSt==='#ilist')ISF=t.value;applyFilters();return}
  if(t.dataset.aip){const box=t.parentElement.querySelector('.mpick'),sel=box&&box.querySelector('select'),inp=box&&box.querySelector('input');if(sel&&inp){inp.value='';inp.style.display='none';sel.innerHTML=modelOpts(t.value,'');sel.value='';if(t.value&&!(AIX.models[t.value]||[]).length&&AIX.keys&&AIX.keys[t.value])loadModels(t.value,true)}return}
  if(t.dataset.stp){const f=t.form,sm=f&&f.querySelector('[name=sm]');if(sm)sm.innerHTML=sttOpts(t.value,'');return}
  if(t.dataset.aim){const inp=t.parentElement.querySelector('input');if(t.value==='__custom'){inp.style.display='';inp.value='';inp.focus()}else{inp.style.display='none';inp.value=t.value}return}
- if(t.dataset.f){const tk=S.tasks.find(x=>x.id===OT);const k=t.dataset.f,v=t.value;if(k==='title'&&!v.trim())return;if(k==='status'&&v==='review'&&tstat(tk)!=='review'){t.value=tstat(tk);reviewForm(tk.id);return}const o={[k]:v};if(k==='assignee')o.needsAssign=false;if(k==='status'){if(v==='done'){o.done=true;o.doneAt=tk.doneAt||today();o.progress=100}else{o.done=false;o.doneAt='';if(tk.done&&tk.progress===100)o.progress=90;if(v==='todo'&&tk.progress>0&&!tk.done)o.progress=0}}if(k==='project'){const p=pj(v);o.dept=p?p.dept:tk.dept;o.section=p?p.sections[0].id:''}if(t.tagName==='SELECT')t.blur();upT(tk,o)}
+ if(t.dataset.f){const tk=S.tasks.find(x=>x.id===OT);const k=t.dataset.f,v=t.value;if(k==='title'&&!v.trim())return;if(k==='status'&&v==='review'&&tstat(tk)!=='review'){t.value=tstat(tk);reviewForm(tk.id);return}const o={[k]:k==='milestone'?!!v:v};if(k==='assignee')o.needsAssign=false;if(k==='status'){if(v==='done'){o.done=true;o.doneAt=tk.doneAt||today();o.progress=100}else{o.done=false;o.doneAt='';if(tk.done&&tk.progress===100)o.progress=90;if(v==='todo'&&tk.progress>0&&!tk.done)o.progress=0}}if(k==='project'){const p=pj(v);o.dept=p?p.dept:tk.dept;o.section=p?p.sections[0].id:''}if(t.tagName==='SELECT')t.blur();upT(tk,o)}
  if(t.dataset.sub){const tk=S.tasks.find(x=>x.id===OT);upT(tk,{subtasks:tk.subtasks.map(s=>s.id===t.dataset.sub?{...s,done:t.checked}:s)})}
  if(t.dataset.secname){const p=pj(PID);put('projects',{...p,sections:p.sections.map(s=>s.id===t.dataset.secname?{...s,name:t.value.trim()||s.name}:s)})}
  if(t.dataset.pdesc){const p=pj(PID);put('projects',{...p,desc:t.value})}

@@ -1,5 +1,5 @@
 -- =========================================================
--- 013：通知中心、留言 @提及、審核流程
+-- 013：通知中心、留言 @提及、審核流程、里程碑
 -- notifications：每位使用者自己的通知，只能看到、標記已讀、刪除自己的
 --   由資料庫觸發器產生（前端不能偽造別人的通知）：
 --   assign      有人把任務指派給你
@@ -14,6 +14,8 @@
 -- 1. 審核人、@提及欄位
 alter table public.tasks add column if not exists reviewer uuid references public.profiles(id) on delete set null;
 alter table public.comments add column if not exists mentions uuid[] not null default '{}';
+-- 里程碑：專案的關鍵日期（上線日、驗收日…），在時程與行事曆以菱形標示
+alter table public.tasks add column if not exists milestone boolean not null default false;
 
 -- 2. 通知表
 create table if not exists public.notifications (
