@@ -29,7 +29,7 @@ const PROVIDERS: Record<string, Prov> = {
 };
 const TASKS = ["meeting", "correct", "insight", "polish"];
 // 預設輸出上限（tokens）：逐字稿校正只回傳「修正清單」，不再回傳全文，所以很小
-const DEF_OUT: Record<string, number> = { meeting: 3000, correct: 2000, insight: 2000, polish: 1200 };
+const DEF_OUT: Record<string, number> = { meeting: 5000, correct: 2000, insight: 2000, polish: 1200 };
 // 輸入上限（字元，system＋內容）：超過就拒絕，避免一次燒掉大量 token
 const MAX_IN: Record<string, number> = { meeting: 32000, correct: 26000, insight: 40000, polish: 8000 };
 const JSON_KINDS = new Set(["meeting", "correct"]);
