@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-c2O87v5RSu4VleBr+ZTxZbkIZ0EXuJMisCrj8nSQZEg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-6/yy0xqSAeDONIgWfGvZdMSMvhmr8prLEOijIstsMcE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -1117,7 +1117,7 @@ function vMeeting(){const m=vis('meetings').find(x=>x.id===MID);if(!m)return '<p
  if(live&&m.transcript===undefined&&!m._ld){m._ld=1;ensureFull(m).then(()=>{if(view==='meeting'&&MID===m.id){force=true;render()}})}
  const s=sr(m.series),items=m.items||[],news=S.tasks.filter(t=>t.meeting===m.id),ments=items.filter(x=>x.action==='mention'&&x.task).map(x=>({x,t:S.tasks.find(t=>t.id===x.task)})).filter(o=>o.t);
  const draft=m.status==='draft';
- return `<header class="hd"><div><p class="mut small">${h(m.date)} · ${h(dn(m.dept))}${s?` · <a href="#series-${h(s.id)}">${h(s.name)}</a>`:''}${m.project?' · '+h(pn(m.project)):''}</p><h1>${h(m.title)} ${draft?'<span class="chip" style="--c:var(--warn);vertical-align:middle">待主管確認</span>':''}</h1><p class="mut small">與會：${h(m.people||'—')}</p></div><div class="acts"><a class="btn" href="#meetings">返回</a>${draft&&canEdit(m.dept)?`<button class="pri" data-act="reviewDraft" data-id="${h(m.id)}">審核並確認</button>`:''}${draft?'':`<button class="pri" data-act="emailMeeting" data-id="${h(m.id)}">${I.mail}寄送會議記錄</button>`}${canEdit(m.dept)?`<button class="ghost danger" data-act="delMeeting" data-id="${h(m.id)}">刪除</button>`:''}</div></header>
+ return `<header class="hd"><div><p class="mut small">${h(m.date)} · ${h(dn(m.dept))}${s?` · <a href="#series-${h(s.id)}">${h(s.name)}</a>`:''}${m.project?' · '+h(pn(m.project)):''}</p><h1>${h(m.title)} ${draft?'<span class="chip" style="--c:var(--warn);vertical-align:middle">待主管確認</span>':''}</h1><p class="mut small">與會：${h(m.people||'—')}</p></div><div class="acts"><a class="btn" href="#meetings">返回</a>${draft&&canEdit(m.dept)?`<button class="pri" data-act="reviewDraft" data-id="${h(m.id)}">審核並確認</button>`:''}${draft?'':`<button class="pri" data-act="emailMeeting" data-id="${h(m.id)}">${I.mail}寄送會議記錄</button>`}${!draft&&can('confirm_meetings',m.dept)?`<button data-act="editMeeting" data-id="${h(m.id)}">編輯</button>`:''}${can('confirm_meetings',m.dept)?`<button class="ghost danger" data-act="delMeeting" data-id="${h(m.id)}">刪除</button>`:''}</div></header>
  <div class="cards"><section class="card mcard"><h2>摘要</h2>${fmtBlock(m.summary)}<h2>決議事項</h2>${(m.decisions||[]).map(cleanItem).filter(Boolean).length?`<ol class="mlst dec">${m.decisions.map(cleanItem).filter(Boolean).map(d=>`<li>${h(d)}</li>`).join('')}</ol>`:'<p class="mut">無</p>'}${(m.risks||[]).map(cleanItem).filter(Boolean).length?`<h2>風險與待解問題</h2><ul class="mlst risk">${m.risks.map(cleanItem).filter(Boolean).map(d=>`<li>${h(d)}</li>`).join('')}</ul>`:''}</section>
  <section class="card">${draft?`<h2 style="margin-bottom:8px">待確認的待辦（${items.length}）</h2>${items.map(x=>`<div class="glr"><span class="chip"${x.action==='mention'?' style="--c:var(--bad)"':''}>${x.action==='mention'?'延續議題':x.action==='skip'?'略過':'新任務'}</span><span>${h(x.title)}</span>${x.action==='new'?`<span class="mut small">${h(uname(x.assignee)||'未指派')}</span>`:''}</div>${x.detail?`<div class="mnote idt">${h(x.detail)}</div>`:''}`).join('')||'<p class="empty">沒有</p>'}`
  :`<div class="acts" style="justify-content:space-between;margin-bottom:8px"><h2>新建立的任務（${news.length}）</h2>${news.some(t=>!tdetail(t))&&m.transcript&&canEdit(m.dept)&&cfg().beta?`<button class="small" data-act="fillDetail" data-id="${h(m.id)}"${m._fd?' disabled':''}>${I.ai}${m._fd?'補充中…':'用 AI 補上議題內容'}</button>`:''}</div><div class="mtks">${news.map(t=>mtCard(t)).join('')||'<p class="empty">沒有</p>'}</div>
@@ -1292,6 +1292,31 @@ function mailMeeting(id){const m=S.meetings.find(x=>x.id===id),ts=S.tasks.filter
 /* ---------- Modal / 表單 ---------- */
 function modal(html){$('#modal').innerHTML=`<div class="mbg" data-act="closebg">${html}</div>`;const f=$('#modal input:not([type=radio]):not([type=hidden]),#modal textarea');if(f&&matchMedia('(min-width:700px)').matches)f.focus()}
 const closeM=()=>{$('#modal').innerHTML='';if(pending){pending=false;render()}};
+/* ---------- 會議記錄：編輯、刪除 ---------- */
+async function editMeetingForm(id){const m0=S.meetings.find(x=>x.id===id);if(!m0)return;const m=await ensureFull(m0)||m0;
+ const sers=S.series.filter(x=>x.active!==false&&(!m.dept||x.dept===m.dept||x.id===m.series));
+ modal(`<form class="mbox wide" data-form="meetingEdit" data-id="${h(id)}"><h2>編輯會議記錄</h2>
+ <div class="fs"><label class="w">會議主題<input name="title" required maxlength="120" value="${h(m.title)}"></label>
+ <label>日期<input name="date" type="date" required value="${h(m.date)}"></label>
+ <label>會議系列<select name="series"><option value="">（不屬於系列）</option>${sers.map(x=>`<option value="${h(x.id)}"${x.id===m.series?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
+ <label>相關專案<select name="project">${projOpts(m.project,m.dept)}</select></label>
+ <label>與會人員<input name="people" maxlength="300" value="${h(m.people||'')}" placeholder="王大明、李美玲…"></label></div>
+ <label>會議摘要 <span class="mut small">（每行一點；以「- 」開頭為條列、【小標】可分段）</span><textarea name="summary" rows="${Math.min(16,Math.max(5,String(m.summary||'').split('\n').length+1))}">${h(normSummary(m.summary))}</textarea></label>
+ <label>決議事項 <span class="mut small">（一行一項）</span><textarea name="decisions" rows="${Math.min(10,Math.max(3,(m.decisions||[]).length+1))}">${h((m.decisions||[]).map(cleanItem).join('\n'))}</textarea></label>
+ <label>風險與待解問題 <span class="mut small">（一行一項）</span><textarea name="risks" rows="${Math.min(8,Math.max(2,(m.risks||[]).length+1))}">${h((m.risks||[]).map(cleanItem).join('\n'))}</textarea></label>
+ <p class="mut small" style="margin:0">待辦任務請直接點任務修改（負責人、截止日、內容）；這裡只修改會議本身的紀錄。</p>
+ <div class="acts"><button class="pri">儲存</button><button type="button" data-act="close">取消</button></div></form>`)}
+function delMeetingModal(id){const m=S.meetings.find(x=>x.id===id);if(!m)return;const ts=S.tasks.filter(t=>t.meeting===id),nf=S.files.filter(f=>ts.some(t=>t.id===f.task)).length,nd=ts.filter(t=>t.done).length;
+ modal(`<div class="mbox"><h2>刪除會議記錄「${h(m.title)}」？</h2><p>這場會議建立了 <b>${ts.length}</b> 項待辦${nd?`（其中 ${nd} 項已完成）`:''}${nf?`、${nf} 個附件`:''}。</p>
+ ${ts.length?`<label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px"><input type="checkbox" id="dm-tasks" checked style="width:18px;min-height:18px;margin-top:2px;accent-color:var(--acc)"><span>一併刪除這些待辦與附件<br><span class="mut small">取消勾選則待辦保留，只是不再顯示來自這場會議。</span></span></label>`:''}
+ <p class="mut small">延續議題（之前就有、這次再次提出的任務）不會被刪除。刪除後無法復原，操作紀錄會保留在稽核紀錄。</p>
+ <div class="acts"><button class="pri danger" data-act="delMeetingGo" data-id="${h(id)}">刪除會議記錄</button><button data-act="close">取消</button></div></div>`)}
+async function delMeetingGo(id){const cb=document.getElementById('dm-tasks'),wt=cb?cb.checked:false,tids=new Set(S.tasks.filter(t=>t.meeting===id).map(t=>t.id));closeM();toast('刪除中…');
+ if(live){if(wt){const ps=S.files.filter(f=>tids.has(f.task)&&!f.demo).map(f=>f.path);for(let i=0;i<ps.length;i+=100)await sb.storage.from('attachments').remove(ps.slice(i,i+100))}
+  const {error}=await sb.rpc('delete_meeting',{p_id:id,p_with_tasks:wt});if(error){toast('刪除失敗：'+error.message);loadAll();return}}
+ S.meetings=S.meetings.filter(m=>m.id!==id);
+ if(wt){S.tasks=S.tasks.filter(t=>!tids.has(t.id));S.files=S.files.filter(f=>!tids.has(f.task));S.comments=S.comments.filter(c=>!tids.has(c.task))}else S.tasks.forEach(t=>{if(tids.has(t.id))t.meeting=''});
+ saveLocal();location.hash='#meetings';render();toast(wt?`已刪除會議記錄與 ${tids.size} 項待辦`:'已刪除會議記錄，待辦已保留')}
 function delProjectModal(id){const p=pj(id),ts=S.tasks.filter(t=>t.project===id),nf=S.files.filter(f=>ts.some(t=>t.id===f.task)).length;
  modal(`<div class="mbox"><h2>刪除專案「${h(p?p.name:'')}」？</h2><p>這個專案底下有 <b>${ts.length}</b> 項任務${nf?`、${nf} 個附件`:''}。</p>
  ${ts.length?`<label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);font-size:14px"><input type="checkbox" id="dp-tasks" checked style="width:18px;min-height:18px;margin-top:2px;accent-color:var(--acc)"><span>一併刪除這些任務與附件<br><span class="mut small">取消勾選則任務保留，移到負責人的「個人任務」。</span></span></label>`:''}
@@ -1553,7 +1578,7 @@ document.addEventListener('click',e=>{
  delTask:()=>confirmM('刪除這個任務？附件也會一併刪除。',async()=>{OT=null;const ps=S.files.filter(f=>f.task===id&&!f.demo).map(f=>f.path);if(live&&ps.length)await sb.storage.from('attachments').remove(ps);S.files=S.files.filter(f=>f.task!==id);del('tasks',id)}),
  delProject:()=>delProjectModal(id),
  delProjectGo:()=>delProjectGo(id),
- delMeeting:()=>confirmM('刪除這場會議？（任務會保留）',()=>{del('meetings',id);location.hash='#meetings'}),
+ delMeeting:()=>delMeetingModal(id),delMeetingGo:()=>delMeetingGo(id),editMeeting:()=>editMeetingForm(id),
  delDept:()=>{const d=S.depts.find(x=>x.id===id);if(!d)return;if(dkids(id).length){toast(`「${d.name}」底下還有部門，請先移走或刪除下層部門`);return}const nm=S.dmembers.filter(x=>x.dept===id).length,nt=S.tasks.filter(t=>t.dept===id).length,np=S.projects.filter(p=>p.dept===id).length;confirmM(`刪除「${d.name}」？${nm||nt||np?`這個部門有 ${nm} 位成員、${np} 個專案、${nt} 項任務；成員會移出這個部門，專案與任務會保留但變成沒有部門。`:''}`,()=>del('depts',id))},
  dMove:()=>{const [did,dir]=id.split('|'),d=S.depts.find(x=>x.id===did);if(!d)return;const sib=S.depts.filter(x=>x.parent===d.parent),k=sib.indexOf(d),o=sib[k+(+dir)];if(!o)return;sib.splice(k,1);sib.splice(k+(+dir),0,d);sib.forEach((x,i)=>{if(x.sort!==(i+1)*10){x.sort=(i+1)*10;put('depts',{...x})}});force=true;render()},
  delRole:()=>{const r=roleOf(id);if(!r)return;if(S.dmembers.some(x=>x.role===id)){toast('還有成員使用這個角色，請先改成其他角色');return}confirmM(`刪除角色「${r.name}」？`,()=>del('roles',id))},
@@ -1703,6 +1728,10 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(!ch.length){toast('沒有變更');return}for(const r of ch)await put('roles',r);whoami();force=true;render();toast(`已更新 ${ch.length} 個角色`);return}
  if(k==='role-new'){const name=v.name.trim();if(!name)return;if(S.roles.some(r=>r.name===name)){toast('已經有同名的角色');return}const src=roleOf(v.copy);
   await put('roles',{id:'r_'+sid().replace(/[^a-z0-9]/g,'')+sid().replace(/[^a-z0-9]/g,'').slice(0,3),name,position:Math.max(0,...S.roles.map(r=>r.position||0))+10,permissions:src?src.permissions.slice():[],builtin:false});S.roles.sort((a,b)=>(a.position||0)-(b.position||0));force=true;render();toast(`已新增角色「${name}」，請勾選它的權限`);return}
+ if(k==='meetingEdit'){const m=S.meetings.find(x=>x.id===f.dataset.id);if(!m)return;const t=(v.title||'').trim();if(!t||!v.date){toast('請填寫主題與日期');return}
+  const lines=x=>String(x||'').split('\n').map(cleanItem).filter(Boolean).slice(0,50);
+  const o={...m,title:t.slice(0,120),date:v.date,series:v.series||'',project:v.project||'',people:(v.people||'').trim().slice(0,300),summary:normSummary(v.summary),decisions:lines(v.decisions),risks:lines(v.risks)};
+  closeM();await put('meetings',o);Object.assign(m,o);force=true;render();toast('已更新會議記錄');return}
  if(k==='review'){const t=S.tasks.find(x=>x.id===f.dataset.id);if(!t||!v.reviewer){toast('請選擇審核人');return}let ex={};try{ex=JSON.parse(f.dataset.extra||'{}')}catch(e){}closeM();if(v.note.trim())await put('comments',{id:nid(),task:t.id,by:me.id,text:('@'+uname(v.reviewer)+' '+v.note.trim()).slice(0,4000),mentions:[],at:Date.now()});upT(t,{...ex,status:'review',reviewer:v.reviewer,done:false,doneAt:''});toast(`已送給 ${uname(v.reviewer)} 審核`);return}
  if(k==='reviewBack'){const t=S.tasks.find(x=>x.id===f.dataset.id);const r=(v.reason||'').trim();if(!t||!r){toast('請填寫退回原因');return}closeM();await put('comments',{id:nid(),task:t.id,by:me.id,text:('退回：'+r).slice(0,4000),mentions:[],at:Date.now()});upT(t,{status:'doing',done:false,doneAt:'',progress:Math.min(+t.progress||0,90)});toast('已退回給 '+(uname(t.assignee)||'負責人'));return}
  if(k==='handoff'){const t=S.tasks.find(x=>x.id===f.dataset.id),to=v.to;if(!to){toast('請選擇要指派的人');return}const pv=tprog(t);const ok=await handoff(t,to,v.note.trim(),pv,null);closeM();if(ok&&v.notify){const m=mem(to);emailModal(`【任務指派】${t.title}`,`${uname(to)} 您好，\n\n「${t.title}」已指派給您。\n\n專案：${pn(t.project)||'—'}\n目前進度：${pv}%\n截止日：${t.due||'未定'}${v.note.trim()?'\n\n說明：\n'+v.note.trim():''}\n\n詳細內容請到會議助手查看，謝謝！\n${me.name}`,(m&&m.email)||'')}return}
