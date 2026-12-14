@@ -283,3 +283,9 @@ Supabase 免費版**沒有自動備份**，建議定期匯出到 NAS：
 | 改了 `index.html` 網站沒更新 | 等 1–2 分鐘，再按 Ctrl+Shift+R 強制重新整理 |
 | 登入後跳出「permission denied」 | 資料表沒有開放給已登入使用者，在 SQL Editor 執行 `setup.sql` 中「開放資料表給已登入的使用者」那段 grant 指令 |
 | 在執行 SQL 前就先登入過，結果不是管理者 | 在 SQL Editor 執行：`update public.profiles set role='admin' where email='你的Email';` |
+
+## 任務畫面（精簡版）
+
+- 屬性欄位改成格狀排列（側邊 3 欄、完整畫面 4 欄、手機 2 欄），進度條放在欄位下方一行。
+- 「描述」移到最上面；在描述框直接貼上截圖會自動上傳，並在游標處插入【圖：檔名】，圖片顯示在描述下方（不再重複出現在附件區）。
+- 「留言」改名為「進度回報」，每則回報都可以附檔案（📎 附加檔案，或在回報框貼上截圖）。附件存在 `task_files.comment_id`（migration 019），刪除回報時一併刪除附件資料列。
