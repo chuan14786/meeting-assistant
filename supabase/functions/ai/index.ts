@@ -27,11 +27,11 @@ const PROVIDERS: Record<string, Prov> = {
   groq: { kind: "openai", base: "https://api.groq.com/openai/v1", secret: "GROQ_API_KEY" },
   custom: { kind: "openai", base: "", secret: "CUSTOM_AI_API_KEY" },
 };
-const TASKS = ["meeting", "correct", "insight", "polish"];
+const TASKS = ["meeting", "correct", "insight", "polish", "weekly"];
 // 預設輸出上限（tokens）：逐字稿校正只回傳「修正清單」，不再回傳全文，所以很小
-const DEF_OUT: Record<string, number> = { meeting: 5000, correct: 2000, insight: 2000, polish: 1200 };
+const DEF_OUT: Record<string, number> = { meeting: 5000, correct: 2000, insight: 2000, polish: 1200, weekly: 2500 };
 // 輸入上限（字元，system＋內容）：超過就拒絕，避免一次燒掉大量 token
-const MAX_IN: Record<string, number> = { meeting: 32000, correct: 26000, insight: 40000, polish: 8000 };
+const MAX_IN: Record<string, number> = { meeting: 32000, correct: 26000, insight: 40000, polish: 8000, weekly: 32000 };
 const JSON_KINDS = new Set(["meeting", "correct"]);
 const EFFORTS = new Set(["low", "medium", "high"]);
 
@@ -321,6 +321,11 @@ Deno.serve(async (req) => {
     // 依角色權限判斷（權限與設定 → 角色與權限 →「AI 分析部門狀態」）
     const { data: ok } = await sb.rpc("has_any_perm", { p: "use_ai_insight" });
     if (!ok) return json({ error: "你的角色沒有 AI 分析權限" }, 403);
+  }
+  if (kind === "weekly" && !isAdmin) {
+    // 權限與設定 → 角色與權限 →「整理上週週報」
+    const { data: ok } = await sb.rpc("has_any_perm", { p: "weekly_report" });
+    if (!ok) return json({ error: "你的角色沒有週報整理權限" }, 403);
   }
 
   // 4. 用量限制（0 或空白＝不限）
