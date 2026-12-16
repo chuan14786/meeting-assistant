@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-U19IJEStRKHSj36dwAF0SjcyXqcTew5EYaWVHkLHPQg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-QWSS9HO/3Ytf1a50Tr/S/LTjRmNCpwo02DnQVn4b3Fg='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .wkai{margin-top:14px}.wkaitx{white-space:pre-wrap;line-height:1.7;font-size:14.5px}
 @media(max-width:900px){.wkcols{grid-template-columns:1fr}}
 @media(max-width:640px){.wkt{grid-template-columns:1fr auto}.wkd{grid-column:1/-1}.wks{grid-template-columns:repeat(2,1fr)!important}}
-.drawer .db{flex:1;min-height:0}.dsave{display:none;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);box-shadow:0 -6px 16px rgb(0 0 0/.06)}.dsave.on{display:flex}.dsn{font-size:13px;color:light-dark(#a35f00,#e8b04f);font-weight:600}
+.drawer .db{flex:1;min-height:0}.pdv{display:flex;align-items:center;gap:4px;min-height:36px;min-width:0}.pdv .pv{min-height:0;flex:0 1 auto}.pdv button{min-height:28px;padding:2px 8px;flex:none}.pf em{font-style:normal;font-size:11.5px}.dsave{display:none;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);box-shadow:0 -6px 16px rgb(0 0 0/.06)}.dsave.on{display:flex}.dsn{font-size:13px;color:light-dark(#a35f00,#e8b04f);font-weight:600}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;margin:12px 0 6px}.pf{display:grid;gap:3px;min-width:0;margin:0}.pf>span{font-size:12px;color:var(--mut)}.pf select,.pf input{min-height:36px;padding:4px 8px;font-size:14px;width:100%}.pf .pv{font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prow{display:flex;align-items:center;gap:10px;margin:6px 0 4px;flex-wrap:wrap}.prow .rng{flex:1;min-width:140px}.prow #pval{min-width:44px;text-align:right;font-size:16px}.pq{display:flex;gap:2px}
 .dsec{margin-top:18px}.dsec>h3{margin:0 0 6px;font-size:15px}.dimg,.cimg{margin-top:8px}.cimg .fthumb{width:96px;height:72px}
@@ -406,7 +406,7 @@ const FROM={
  dmembers:r=>({id:r.user_id+'|'+r.dept_id,user:r.user_id,dept:r.dept_id,role:r.role}),
  series:r=>({id:r.id,name:r.name,dept:r.dept_id||'',cadence:r.cadence||'',context:r.context||'',glossary:r.glossary||[],attendees:r.attendees||[],active:r.active!==false}),
  projects:r=>({id:r.id,name:r.name,dept:r.dept_id||'',owner:r.owner||'',status:r.status,start:r.start_on||'',due:r.due_on||'',desc:r.descr||'',color:r.color,sections:r.sections,updates:r.updates||[]}),
- tasks:r=>({id:r.id,title:r.title,project:r.project_id||'',dept:r.dept_id||'',section:r.section||'',assignee:r.assignee||'',start:r.start_on||'',due:r.due_on||'',priority:r.priority||'',done:!!r.done,doneAt:r.done_at||'',desc:r.descr||'',subtasks:r.subtasks||[],meeting:r.meeting_id||'',progress:r.progress||0,stages:r.stages||[],handoffs:r.handoffs||[],series:r.series_id||'',needsAssign:!!r.needs_assign&&!r.assignee,reviewer:r.reviewer||'',milestone:!!r.milestone,upd:r.updated_at?Date.parse(r.updated_at):0,created:r.created_at?Date.parse(r.created_at):0,cby:r.created_by||'',mentions:r.mentions||[],status:r.status||(r.done?'done':(r.progress>0?'doing':'todo'))}),
+ tasks:r=>({id:r.id,title:r.title,project:r.project_id||'',dept:r.dept_id||'',section:r.section||'',assignee:r.assignee||'',start:r.start_on||'',due:r.due_on||'',priority:r.priority||'',done:!!r.done,doneAt:r.done_at||'',desc:r.descr||'',subtasks:r.subtasks||[],meeting:r.meeting_id||'',progress:r.progress||0,stages:r.stages||[],handoffs:r.handoffs||[],series:r.series_id||'',needsAssign:!!r.needs_assign&&!r.assignee,reviewer:r.reviewer||'',milestone:!!r.milestone,upd:r.updated_at?Date.parse(r.updated_at):0,created:r.created_at?Date.parse(r.created_at):0,origin:r.origin_dept||'',cby:r.created_by||'',mentions:r.mentions||[],status:r.status||(r.done?'done':(r.progress>0?'doing':'todo'))}),
  meetings:r=>({id:r.id,title:r.title,dept:r.dept_id||'',project:r.project_id||'',date:r.mdate||'',people:r.people||'',summary:r.summary||'',decisions:r.decisions||[],risks:r.risks||[],transcript:r.transcript===undefined?undefined:(r.transcript||''),series:r.series_id||'',status:r.status||'confirmed',items:r.items||[],raw:r.raw_transcript===undefined?undefined:(r.raw_transcript||''),by:r.created_by||''}),
  comments:r=>({id:r.id,task:r.task_id,by:r.author,text:r.body,mentions:r.mentions||[],at:Date.parse(r.created_at)}),
  notifs:r=>({id:r.id,kind:r.kind,task:r.task_id||'',by:r.actor||'',text:r.body||'',read:!!r.read_at,at:Date.parse(r.created_at)})
@@ -475,6 +475,28 @@ async function handoff(t,to,note,prog,stage){
  toast(`已指派給 ${uname(to)||'未指派'}`);await loadAll();return true;
 }
 /* 任務畫面的修改先放在草稿（DR），按「儲存」才寫入 */
+const canMove=t=>!!t&&(isAdm(me.role)||canEdit(t.dept)||t.assignee===me.id)&&S.depts.length>1;
+/* 移交部門：新部門預設交給部門負責人，其次部門主管 */
+const dHead=d=>{const ms=S.dmembers.filter(x=>x.dept===d&&['head','manager'].includes(x.role)&&S.members.some(m=>m.id===x.user&&!m.locked&&m.role!=='pending'));return ((ms.find(x=>x.role==='head')||ms[0])||{}).user||''};
+function moveForm(id){const t=S.tasks.find(x=>x.id===id);if(!t)return;const ds=S.depts.filter(d=>d.id!==t.dept),d0=(ds[0]||{}).id||'';
+ modal(`<form class="mbox" data-form="move" data-id="${h(id)}"><h2>移交到其他部門</h2><p class="mut small" style="margin-top:-4px">「${h(t.title)}」目前在「${h(dpath(t.dept)||'未分部門')}」。移交後由新部門管理；${t.origin||t.dept?`「${h(dn(t.origin||t.dept))}」`:'原部門'}仍看得到後續進度。</p>
+ <label>移交到<select name="dept" data-movedept required>${ds.map(d=>`<option value="${h(d.id)}">${h(dlabel(d))}</option>`).join('')}</select></label>
+ <label>負責人<select name="assignee" id="moveWho">${memOpts(dHead(d0),true,d0)}</select></label><p class="mut small" id="moveHint" style="margin:-4px 0 8px"></p>
+ <label>移交說明<textarea name="note" rows="3" maxlength="500" placeholder="例如：這是資訊部負責的系統，請協助評估與排程"></textarea></label>
+ <div class="acts"><button class="pri">移交</button><button type="button" data-act="close">取消</button></div></form>`);moveHint()}
+function moveHint(){const f=$('form[data-form=move]');if(!f)return;const d=f.querySelector('[name=dept]').value,w=f.querySelector('[name=assignee]').value,hd=dHead(d);
+ $('#moveHint').textContent=!w?'沒有指定負責人：任務會標示「待分配」，由新部門主管分配。':w===hd?'預設交給這個部門的負責人／主管。':''}
+async function moveTask(id,dept,who,note){const t=S.tasks.find(x=>x.id===id);if(!t)return;
+ if(DR&&DR.id===id&&dDirty()&&!dSave())return;
+ if(!live){const hs=[...(t.handoffs||[]),{from:t.assignee,to:who,by:me.id,at:new Date().toISOString(),note,fromDept:t.dept,toDept:dept}];
+  Object.assign(t,{origin:t.origin||t.dept,dept,assignee:who,needsAssign:!who,handoffs:hs});
+  S.comments.push({id:nid(),task:id,by:me.id,text:`已移交給「${dn(dept)}」${who?`，由 ${uname(who)} 負責`:'，待分配負責人'}（原屬「${dn(hs.at(-1).fromDept)||'未分部門'}」）${note?'：'+note:''}`,mentions:[],at:Date.now()});force=true;render();toast(`已移交給「${dn(dept)}」`);return true}
+ const {error}=await sb.rpc('transfer_task',{p_task:id,p_dept:dept,p_assignee:who||null,p_note:note||''});
+ if(error){toast('移交失敗：'+error.message);return false}
+ const [{data:r},{data:cs}]=await Promise.all([sb.from('tasks').select('*').eq('id',id).maybeSingle(),sb.from('comments').select('*').eq('task_id',id)]);
+ if(r)Object.assign(t,FROM.tasks(r));else{S.tasks=S.tasks.filter(x=>x.id!==id);if(OT===id)OT=null}
+ if(cs)cs.map(FROM.comments).forEach(c=>{if(!S.comments.some(x=>x.id===c.id))S.comments.push(c)});
+ force=true;render();toast(`已移交給「${dn(dept)}」`);return true}
 const dv=t=>t&&DR&&DR.id===t.id?{...t,...DR.o}:t;
 const dDirty=()=>!!DR&&Object.keys(DR.o).length>0;
 function dSet(o,paint){const id=OT;if(!id)return;if(!DR||DR.id!==id)DR={id,o:{}};const t=S.tasks.find(x=>x.id===id);
@@ -672,6 +694,10 @@ function route(){
  $('#side').classList.remove('open');$('#scrim').classList.remove('on');
  force=true;render();scrollTo(0,0);
 }
+/* 任務開著時點其他頁面：沒有修改就直接關掉任務並跳頁；有修改先問要不要儲存 */
+document.addEventListener('click',e=>{if(!OT||e.defaultPrevented||e.button!==0||e.metaKey||e.ctrlKey||e.shiftKey)return;const a=e.target.closest('a[href^="#"]');if(!a)return;const href=a.getAttribute('href');if(href==='#'||href.startsWith('#main'))return;
+ e.preventDefault();e.stopPropagation();dLeave(()=>{OT=null;DR=null;CPEND=[];if(location.hash===href){force=true;render()}else location.hash=href;$('#side').classList.remove('open');$('#scrim').classList.remove('on')})},true);
+let LASTH=location.hash;window.addEventListener('hashchange',()=>{if(OT&&location.hash!==LASTH){if(dDirty())dLeave(()=>{OT=null;force=true;render()});else{OT=null;DR=null;CPEND=[]}}LASTH=location.hash});
 window.addEventListener('hashchange',route);window.addEventListener('beforeunload',e=>{if(dDirty()){e.preventDefault();e.returnValue=''}});
 function banner(){
  if(!live)return `<div class="note"><span>示範模式：尚未設定 Supabase，以下為示範資料，只存在這個瀏覽器。設定方式請見 README。</span></div>`;
@@ -988,7 +1014,7 @@ const wkDepts=()=>S.depts.filter(d=>can('weekly_report',d.id));
 function wkRange(off){const t=new Date(today()+'T00:00:00'),mon=new Date(t);mon.setDate(t.getDate()-((t.getDay()+6)%7)+7*off);const a=isoD(mon),e=new Date(mon);e.setDate(e.getDate()+6);return [a,isoD(e)]}
 const md=d=>d?d.slice(5).replace('-','/'):'',DOW='日一二三四五六',dlab=d=>`${md(d)}（${DOW[new Date(d+'T00:00:00').getDay()]}）`;
 const dayList=(a,b)=>{const o=[];for(let d=a;d<=b&&o.length<14;d=addD(1,d))o.push(d);return o};
-const SYSC=/^(已(指派|交接)給|退回：)/,cday=c=>isoD(new Date(c.at)),hm=x=>new Date(x).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
+const SYSC=/^(已(指派|交接|移交)給|退回：)/,cday=c=>isoD(new Date(c.at)),hm=x=>new Date(x).toLocaleTimeString('zh-TW',{hour:'2-digit',minute:'2-digit',hour12:false});
 /* 可以看的人：自己＋有週報權限的部門（含下層）成員 */
 function wkPeople(){const tree=new Set(wkDepts().flatMap(d=>ddesc(d.id)));const ids=new Set([me.id,...S.dmembers.filter(x=>tree.has(x.dept)).map(x=>x.user)]);
  return [...ids].filter(u=>{const m=S.members.find(x=>x.id===u);return m&&m.role!=='pending'&&!m.locked}).sort((x,y)=>x===me.id?-1:y===me.id?1:uname(x).localeCompare(uname(y),'zh-Hant'))}
@@ -1194,8 +1220,8 @@ function vDrawer(){
  <label class="pf"><span>類型</span><select data-f="milestone" ${dis}><option value="">一般任務</option><option value="1"${t.milestone?' selected':''}>◆ 里程碑</option></select></label>
  <label class="pf"><span>專案</span><select data-f="project" ${canEdit(t.dept)?'':'disabled'}><option value="">（無）</option>${vis('projects').filter(x=>canEdit(x.dept)||x.id===t.project).map(x=>`<option value="${h(x.id)}"${x.id===t.project?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
  ${p?`<label class="pf"><span>區段</span><select data-f="section" ${dis}>${p.sections.map(s=>`<option value="${h(s.id)}"${s.id===t.section?' selected':''}>${h(s.name)}</option>`).join('')}</select></label>`:''}
- <div class="pf"><span>部門</span><b class="pv">${h(dpath(t.dept)||'—')}</b></div></div>
- <div class="prow"><span class="mut small">進度</span><input type="range" class="rng" min="0" max="100" step="5" value="${tprog(t)}" data-prog="1" ${dis} aria-label="進度"><b id="pval">${tprog(t)}%</b><span class="pq">${[0,50,100].map(v=>`<button class="small ghost" data-act="setProg" data-id="${v}" ${dis}>${v}%</button>`).join('')}</span></div>
+ <label class="pf"><span>進度</span><select data-pgsel="1" ${dis}>${[0,10,20,30,40,50,60,70,80,90,100].concat(tprog(t)%10?[tprog(t)]:[]).sort((x,y)=>x-y).map(v=>`<option value="${v}"${tprog(t)===v?' selected':''}>${v}%${v===100?'（完成）':''}</option>`).join('')}</select></label>
+ <div class="pf pdept"><span>部門${t.origin&&t.origin!==t.dept?`<em class="mut">（由 ${h(dn(t.origin))} 移交）</em>`:''}</span><span class="pdv"><b class="pv" title="${h(dpath(t.dept)||'')}">${h(dpath(t.dept)||'—')}</b>${canMove(t)?`<button type="button" class="small" data-act="moveTask" data-id="${h(t.id)}" title="移交到其他部門">移交</button>`:''}</span></div></div>
  <section class="dsec"><h3>描述</h3><textarea data-f="desc" data-descpaste="1" rows="${Math.min(14,Math.max(3,String(t.desc||'').split('\n').length+1))}" placeholder="補充說明、驗收標準… 可以直接貼上截圖" ${dis}>${h(t.desc||'')}</textarea>
  ${(()=>{const di=descImgs(t);return di.length?`<div class="fgrid dimg">${di.map(fThumb).join('')}</div>`:''})()}</section>
  <section class="dsec"><h3>子任務${t.subtasks.length?` <span class="mut small">${t.subtasks.filter(x=>x.done).length}/${t.subtasks.length}</span>`:''}</h3>${t.subtasks.map(s=>`<div class="sub${s.done?' done':''}"><input type="checkbox" data-sub="${h(s.id)}" ${s.done?'checked':''} ${dis} style="width:18px;min-height:18px;accent-color:var(--ok)"><span>${h(s.t)}</span>${ro?'':`<button class="ghost small" data-act="delSub" data-id="${h(s.id)}" aria-label="刪除子任務">${I.x}</button>`}</div>`).join('')}${ro?'':'<input data-addsub="1" placeholder="＋ 新增子任務，按 Enter" style="margin-top:6px">'}</section>
@@ -1206,7 +1232,7 @@ function vDrawer(){
  ${CPEND.length?`<div class="cpend">${CPEND.map((f,i)=>`<span class="cpf">${h(f.name)}<button type="button" class="ghost small" data-act="cpDel" data-id="${i}" aria-label="移除">${I.x}</button></span>`).join('')}</div>`:''}
  <div class="acts"><button class="pri small" data-act="addCmt"${UPL?' disabled':''}>${UPL?'上傳中…':'送出回報'}</button><label class="btn small ghost">${I.clip||'📎'}附加檔案<input type="file" multiple hidden data-cupload="1" accept="${FACCEPT}"></label></div></div></div></section>
  <section class="hand dsec"><div class="acts" style="justify-content:space-between"><h3>指派</h3>${ro?'':`<button class="small" data-act="handoffNow" data-id="${h(t.id)}">指派給其他人…</button>`}</div>
- ${(t.handoffs||[]).length?`<details style="margin-top:4px"><summary class="small">指派紀錄（${t.handoffs.length}）</summary><div class="hist">${t.handoffs.slice().reverse().map(x=>`<div>${h(new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${h(uname(x.from)||'未指派')} → <b>${h(uname(x.to)||'未指派')}</b>${x.by&&x.by!==x.from?` <span class="mut">（${h(uname(x.by))} 指派）</span>`:''}${x.note?`<br><span class="mut">${h(x.note)}</span>`:''}</div>`).join('')}</div></details>`:'<p class="mut small" style="margin:0">需要別人接手時再指派，會留下紀錄。</p>'}</section></div>${ro?'':dBar()}`;
+ ${(t.handoffs||[]).length?`<details style="margin-top:4px"><summary class="small">指派紀錄（${t.handoffs.length}）</summary><div class="hist">${t.handoffs.slice().reverse().map(x=>`<div>${h(new Date(x.at).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'}))} · ${h(uname(x.from)||'未指派')} → <b>${h(uname(x.to)||'未指派')}</b>${x.by&&x.by!==x.from?` <span class="mut">（${h(uname(x.by))} 指派）</span>`:''}${x.toDept?` <span class="evb">${h(dn(x.fromDept)||'—')} → ${h(dn(x.toDept)||'—')}</span>`:''}${x.note?`<br><span class="mut">${h(x.note)}</span>`:''}</div>`).join('')}</div></details>`:'<p class="mut small" style="margin:0">需要別人接手時再指派，會留下紀錄。</p>'}</section></div>${ro?'':dBar()}`;
 }
 
 /* ---------- AI 會議記錄 ---------- */
@@ -1845,7 +1871,7 @@ document.addEventListener('click',e=>{
  myv:()=>{MYV=id;try{localStorage.setItem('mtg-myv',id)}catch(e){}force=true;render()},wlUser:()=>wlModal(id),healthAI:()=>healthAI(id),healthCopy:()=>copy(healthText(id,healthOf(id))),
  fillDetail:()=>fillDetail(id),
  openTask:()=>{if($('#modal').innerHTML)closeM();if(OT===id)return;const go=()=>{CPEND=[];OT=id;force=true;render()};if(OT)dLeave(go);else go()},closeTask:()=>dLeave(()=>{OT=null;force=true;render()}),
- dSave:()=>dSave(),
+ dSave:()=>dSave(),moveTask:()=>moveForm(id),
  wkPrev:()=>{WKS.off--;force=true;render()},wkNext:()=>{if(WKS.off<0)WKS.off++;force=true;render()},wkLast:()=>{WKS.off=-1;force=true;render()},wkThis:()=>{WKS.off=0;force=true;render()},
  wkTab:()=>{WKS.tab=id;force=true;render()},wkWho:()=>{WKS.who=id;WKS.tab='me';force=true;render();scrollTo(0,0)},
  wkCopy:()=>copy(wkPText(wkPerson(WKS.who||me.id,WKS.off))),wkAICopy:()=>{const [a]=wkRange(WKS.off),x=WKS.ai['p|'+(WKS.who||me.id)+'|'+a];if(x)copy(x.text)},
@@ -1955,7 +1981,7 @@ document.addEventListener('input',e=>{const t=e.target;if(OT&&(t.dataset.f==='ti
  if(t.id==='gs'){const q=t.value.trim().toLowerCase();$('#sr').innerHTML=q?[...vis('projects').filter(p=>p.name.toLowerCase().includes(q)).slice(0,4).map(p=>`<a href="#project-${h(p.id)}"><span class="sq" style="--c:${h(p.color)}"></span>${h(p.name)}</a>`),...vis('tasks').filter(x=>(x.title+' '+uname(x.assignee)).toLowerCase().includes(q)).slice(0,8).map(x=>`<a href="#" data-act="openTask" data-id="${h(x.id)}">${I.check}${h(x.title)} <span class="mut small">${h(pn(x.project))}</span></a>`)].join('')||'<a class="mut">找不到符合的項目</a>':''}
 });
 document.addEventListener('focusout',e=>{if(e.target.id==='gs')setTimeout(()=>{const s=$('#sr');if(s)s.innerHTML=''},200)});
-document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;if(t.dataset.wkdept!==undefined){WKS.dept=t.value;force=true;render();return}if(t.dataset.wkwho!==undefined){WKS.who=t.value;force=true;render();return}
+document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;if(t.dataset.movedept!==undefined){const d=t.value;$('#moveWho').innerHTML=memOpts(dHead(d),true,d);moveHint();return}if(t.id==='moveWho'){moveHint();return}if(t.dataset.wkdept!==undefined){WKS.dept=t.value;force=true;render();return}if(t.dataset.wkwho!==undefined){WKS.who=t.value;force=true;render();return}
  if(t.dataset.audio){const f=t.files[0];t.value='';importAudio(f);return}
  if(t.dataset.ifile){const fl=[...t.files],fm=t.closest('form');t.value='';(async()=>{const ta=fm.querySelector('[name=text]');for(const f of fl){try{const x=await readText(f);ta.value=(ta.value.trim()?ta.value.trim()+'\n\n':'')+x}catch(e){toast(`${f.name}：${e.message}`)}}refreshDetect(fm);if(fl.length)toast(`已讀入 ${fl.length} 個檔案`)})();return}
  if(t.name==='mode'&&t.closest('form[data-form=import]')){const fm=t.closest('form');fm.querySelectorAll('.seg label').forEach(l=>l.classList.toggle('on',l.querySelector('input').checked));refreshDetect(fm);return}
@@ -1984,7 +2010,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;if(t.dat
   else if(r==='admin'){preview=false;whoami()}
   else{const d=(udepts(me.id)[0]||{}).dept||(S.depts[0]||{}).id||'';me.role=r;me.depts=d?[d]:[];me.perm=d?{[d]:((roleOf(r)||{}).permissions||[]).slice()}:{};me.mgr=r==='manager'&&d?[d]:[];me.dept=d}
   t.blur();force=true;render()}
- if(t.dataset.prog){const tk=dv(S.tasks.find(x=>x.id===OT));t.blur();dSet(progO(tk,+t.value),true)}
+ if(t.dataset.prog||t.dataset.pgsel){const tk=dv(S.tasks.find(x=>x.id===OT));t.blur();dSet(progO(tk,+t.value),true)}
 });
 $('#fileIn').addEventListener('change',async e=>{const f=e.target.files[0];if(!f||!M)return;let t=await f.text();t=t.replace(/^WEBVTT.*$/m,'').replace(/^\d+\s*$/gm,'').replace(/^[\d:.,]+\s*-->\s*[\d:.,]+.*$/gm,'').replace(/\n{2,}/g,'\n').trim();M.transcript=(M.transcript?M.transcript+'\n':'')+t;e.target.value='';force=true;render();toast('已匯入逐字稿')});
 document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target,k=f.dataset.form,v=Object.fromEntries(new FormData(f));
@@ -2033,6 +2059,7 @@ document.addEventListener('submit',async e=>{e.preventDefault();const f=e.target
   if(!ch.length){toast('沒有變更');return}for(const r of ch)await put('roles',r);whoami();force=true;render();toast(`已更新 ${ch.length} 個角色`);return}
  if(k==='role-new'){const name=v.name.trim();if(!name)return;if(S.roles.some(r=>r.name===name)){toast('已經有同名的角色');return}const src=roleOf(v.copy);
   await put('roles',{id:'r_'+sid().replace(/[^a-z0-9]/g,'')+sid().replace(/[^a-z0-9]/g,'').slice(0,3),name,position:Math.max(0,...S.roles.map(r=>r.position||0))+10,permissions:src?src.permissions.slice():[],builtin:false});S.roles.sort((a,b)=>(a.position||0)-(b.position||0));force=true;render();toast(`已新增角色「${name}」，請勾選它的權限`);return}
+ if(k==='move'){const fd=new FormData(f);const ok=await moveTask(f.dataset.id,fd.get('dept'),fd.get('assignee')||'',String(fd.get('note')||'').trim());if(ok)closeM();return}
  if(k==='view'){const nm=(v.name||'').trim();if(!nm){toast('請輸入名稱');return}const old=VW.find(x=>x.id===f.dataset.id);const o={id:old?old.id:nid(),name:nm.slice(0,40),f:vFromForm(f),sort:old?old.sort:(VW.length+1)*10,owner:me.id,share:(f.querySelector('[name=share]')||{}).value||''};if(!o.f.rules.length)o.f.rules=[{}];closeM();if(await saveView(o)){location.hash='#view-'+o.id;force=true;render();toast(old?'已更新檢視':'已建立檢視「'+o.name+'」')}return}
  if(k==='meetingEdit'){const m=S.meetings.find(x=>x.id===f.dataset.id);if(!m)return;const t=(v.title||'').trim();if(!t||!v.date){toast('請填寫主題與日期');return}
   const lines=x=>String(x||'').split('\n').map(cleanItem).filter(Boolean).slice(0,50);
