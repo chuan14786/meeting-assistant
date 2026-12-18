@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-CN606wSk86Z43SA+hYQcWWu0O47Lm3aAV2JQd13SrHE='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-5L9hh7F+ea6PGMgqbp0wt8Ds5hl21Z+sJUdZQ03BlMM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -1357,12 +1357,15 @@ function agendaModal(id){const s=sr(id),d=agendaData(id);
  <div class="acts" style="margin-top:14px"><button class="pri" data-act="startSeries" data-id="${h(id)}">${I.mic}開始這次會議</button><button data-act="copyAgenda">複製文字版</button><button data-act="mailAgenda" data-id="${h(id)}">${I.mail}寄給與會者</button><button class="ghost" data-act="close">關閉</button></div></div>`)}
 
 function newM(seriesId){const s=sr(seriesId);M={id:'',series:s?s.id:'',title:s?s.name:'',dept:s?s.dept:(me.dept||(S.depts.find(d=>inScope(d)||me.role==='admin')||{}).id||''),project:'',date:today(),people:s?(s.attendees||[]).map(uname).filter(Boolean).join('、'):'',transcript:'',raw:'',result:null,busy:''}}
+/* 新增會議：先選部門，只列出這個部門的會議系列 */
+const mSeries=d=>d?vis('series').filter(x=>x.dept===d&&x.active!==false):[];
 function vEditor(){const r=M.result,s=sr(M.series),gl=glossaryOf(M),ed=can('confirm_meetings',M.dept);
  return `<header class="hd"><div><h1>${M.id?'審核會議記錄':'新增會議記錄'}</h1><div class="steps"><span class="${!M.transcript.trim()?'on':''}">1 錄音或匯入</span><span class="${M.transcript.trim()&&!r?'on':''}">2 校正逐字稿</span><span class="${r?'on':''}">3 AI 分析與確認</span></div></div><a class="btn" href="#meetings">返回</a></header>
  <div class="ed"><section class="fs card">
-  <label class="w">會議系列<select data-m="series"><option value="">（單次會議，不屬於系列）</option>${vis('series').map(x=>`<option value="${h(x.id)}"${x.id===M.series?' selected':''}>${h(x.name)}</option>`).join('')}</select></label>
+  <label>部門<select data-m="dept">${deptOpts(M.dept,['record_meetings','confirm_meetings'])}</select></label>
+  <label>會議系列${(()=>{const cur=sr(M.series),ss=mSeries(M.dept).concat(cur&&!mSeries(M.dept).some(x=>x.id===cur.id)?[cur]:[]);return `<select data-m="series"${M.dept?'':' disabled'}><option value="">${!M.dept?'（請先選部門）':ss.length?'（單次會議，不屬於系列）':'（這個部門還沒有會議系列）'}</option>${ss.map(x=>`<option value="${h(x.id)}"${x.id===M.series?' selected':''}>${h(x.name)}</option>`).join('')}</select>`})()}</label>
   <label class="w">會議主題<input data-m="title" value="${h(M.title)}" placeholder="例：每週店長會議"></label>
-  <label>部門<select data-m="dept">${deptOpts(M.dept,['record_meetings','confirm_meetings'])}</select></label><label>日期<input type="date" data-m="date" value="${h(M.date)}"></label>
+  <label>日期<input type="date" data-m="date" value="${h(M.date)}"></label>
   <label>相關專案<select data-m="project">${projOpts(M.project,M.dept)}</select></label><label>與會者<input data-m="people" value="${h(M.people)}" placeholder="以頓號分隔"></label>
   ${gl.length?`<div class="w gnote">${I.check}<span>已套用「${h(s.name)}」的 ${gl.length} 個專有名詞與會議背景，錄音時會即時改正常見誤寫。</span></div>`:(M.series?'':'<p class="w mut small" style="margin:0">選擇會議系列，可套用該系列的專有名詞與背景，提升轉錄與分析的準確度。</p>')}
   <div class="w recbox">${REC.on?`<div class="recbar"><span class="rdot"></span><b id="rtime">${mmss(Math.round((Date.now()-REC.t0)/1000))}</b><span class="lvl" title="收音音量"><i id="rlvl"></i></span><span id="rwarn" class="small"></span><button type="button" class="mic on" data-act="mic">${I.mic}停止錄音</button></div>`:
@@ -2014,7 +2017,7 @@ document.addEventListener('change',e=>{const t=e.target,c=t.dataset.chg;if(t.dat
  if(t.dataset.kid){const k=S.tasks.find(x=>x.id===t.dataset.kid);if(k){upT(k,progO(k,t.checked?100:(k.progress===100?0:k.progress)));force=true;render()}}
  if(t.dataset.secname){const p=pj(PID);put('projects',{...p,sections:p.sections.map(s=>s.id===t.dataset.secname?{...s,name:t.value.trim()||s.name}:s)})}
  if(t.dataset.pdesc){const p=pj(PID);put('projects',{...p,desc:t.value})}
- if(t.dataset.m==='dept'&&M){M.project='';force=true;render()}
+ if(t.dataset.m==='dept'&&M){M.project='';if(M.series&&!mSeries(M.dept).some(x=>x.id===M.series)){const o=sr(M.series);if(o){if(M.title===o.name)M.title='';if(M.people===(o.attendees||[]).map(uname).filter(Boolean).join('、'))M.people=''}M.series=''}force=true;render()}
  if(t.dataset.m==='series'&&M){const x=sr(t.value);if(x){M.dept=x.dept||M.dept;if(!M.title||vis('series').some(y=>y.name===M.title))M.title=x.name;if(!M.people)M.people=(x.attendees||[]).map(uname).filter(Boolean).join('、')}force=true;render()}
  if(t.dataset.t!==undefined&&t.dataset.k==='action'&&M&&M.result){const x=M.result.items[+t.dataset.t];if(x&&x.action==='mention'&&!x.match){const c=candTasks(M);x.match=bestMatch(x.title,c)||(c[0]||{}).id||''}force=true;render()}
  if(t.dataset.t!==undefined&&t.dataset.k==='match'){force=true;render()}
