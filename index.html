@@ -6,7 +6,7 @@
 <title>會議助手</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin-when-cross-origin">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-RyjcJF4SVufXUCE7ERuguxtLWh24tbpKEwytCwEx1WA='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'sha256-g/R2lyDP/JbpMGZvjK1jnbMXyA2II0KszvjBTRughHw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; connect-src 'self' https://kycnrhlzejbfebmarckl.supabase.co wss://kycnrhlzejbfebmarckl.supabase.co; img-src 'self' data: blob: https://kycnrhlzejbfebmarckl.supabase.co; media-src 'self' blob:; object-src 'none'; base-uri 'none'; form-action 'self'; upgrade-insecure-requests">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -128,7 +128,7 @@ main{padding:24px max(3vw,16px) 96px;max-width:1280px;width:100%}
 .wkai{margin-top:14px}.wkaitx{white-space:pre-wrap;line-height:1.7;font-size:14.5px}
 @media(max-width:900px){.wkcols{grid-template-columns:1fr}}
 @media(max-width:640px){.wkt{grid-template-columns:1fr auto}.wkd{grid-column:1/-1}.wks{grid-template-columns:repeat(2,1fr)!important}}
-.drawer .db{flex:1;min-height:0}.item input.vague{border-color:var(--warn);background:light-dark(#fff8e8,#3a2f16)}.vgw{margin:2px 0 0;font-size:12.5px;color:light-dark(#a35f00,#e8b04f)}.crumb{margin:0 0 2px;font-size:13px}.crumb .lnk{color:var(--acc);font-weight:500}.ptag{font-size:11.5px;color:var(--mut);margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:inline-block;vertical-align:bottom}.tr.kid .tn{padding-left:26px;position:relative}.tr.kid .tn:before{content:'';position:absolute;left:12px;top:0;bottom:50%;width:9px;border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-bottom-left-radius:4px}.kidrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kidrow .kt{flex:1;min-width:120px}.kidrow.done .kt{text-decoration:line-through;color:var(--mut)}.kmeta{white-space:nowrap}.llc{white-space:nowrap;font-size:13.5px}.pdv{display:flex;align-items:center;gap:4px;min-height:36px;min-width:0}.pdv .pv{min-height:0;flex:0 1 auto}.pdv button{min-height:28px;padding:2px 8px;flex:none}.pf em{font-style:normal;font-size:11.5px}.dsave{display:none;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);box-shadow:0 -6px 16px rgb(0 0 0/.06)}.dsave.on{display:flex}.dsn{font-size:13px;color:light-dark(#a35f00,#e8b04f);font-weight:600}
+.drawer .db{flex:1;min-height:0}.ktog{background:none;border:1px solid var(--line);border-radius:6px;min-height:22px;padding:0 6px;font-size:11.5px;color:var(--mut);cursor:pointer}.ktog:hover{color:var(--acc);border-color:var(--acc)}.sec.later>summary{font-weight:600}.lmh{padding:10px 12px 4px;font-size:13px;font-weight:600;color:var(--mut)}.item input.vague{border-color:var(--warn);background:light-dark(#fff8e8,#3a2f16)}.vgw{margin:2px 0 0;font-size:12.5px;color:light-dark(#a35f00,#e8b04f)}.crumb{margin:0 0 2px;font-size:13px}.crumb .lnk{color:var(--acc);font-weight:500}.ptag{font-size:11.5px;color:var(--mut);margin-left:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px;display:inline-block;vertical-align:bottom}.tr.kid .tn{padding-left:26px;position:relative}.tr.kid .tn:before{content:'';position:absolute;left:12px;top:0;bottom:50%;width:9px;border-left:1.5px solid var(--line);border-bottom:1.5px solid var(--line);border-bottom-left-radius:4px}.kidrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.kidrow .kt{flex:1;min-width:120px}.kidrow.done .kt{text-decoration:line-through;color:var(--mut)}.kmeta{white-space:nowrap}.llc{white-space:nowrap;font-size:13.5px}.pdv{display:flex;align-items:center;gap:4px;min-height:36px;min-width:0}.pdv .pv{min-height:0;flex:0 1 auto}.pdv button{min-height:28px;padding:2px 8px;flex:none}.pf em{font-style:normal;font-size:11.5px}.dsave{display:none;align-items:center;gap:8px;padding:10px 16px;border-top:1px solid var(--line);background:var(--bg);box-shadow:0 -6px 16px rgb(0 0 0/.06)}.dsave.on{display:flex}.dsn{font-size:13px;color:light-dark(#a35f00,#e8b04f);font-weight:600}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px 12px;margin:12px 0 6px}.pf{display:grid;gap:3px;min-width:0;margin:0}.pf>span{font-size:12px;color:var(--mut)}.pf select,.pf input{min-height:36px;padding:4px 8px;font-size:14px;width:100%}.pf .pv{font-size:14px;font-weight:500;min-height:36px;display:flex;align-items:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .prow{display:flex;align-items:center;gap:10px;margin:6px 0 4px;flex-wrap:wrap}.prow .rng{flex:1;min-width:140px}.prow #pval{min-width:44px;text-align:right;font-size:16px}.pq{display:flex;gap:2px}
 .dsec{margin-top:18px}.dsec>h3{margin:0 0 6px;font-size:15px}.dimg,.cimg{margin-top:8px}.cimg .fthumb{width:96px;height:72px}
@@ -721,8 +721,20 @@ const kids=id=>S.tasks.filter(x=>x.parent===id).sort((a,b)=>(a.created||0)-(b.cr
 const parT=t=>t&&t.parent?S.tasks.find(x=>x.id===t.parent):null;
 /* 清單排序後，把子任務接在母任務正下方（母任務不在清單裡的子任務照原位置） */
 function nestT(l){const ids=new Set(l.map(t=>t.id)),out=[];l.forEach(t=>{if(t.parent&&ids.has(t.parent))return;out.push(t);l.filter(k=>k.parent===t.id).forEach(k=>out.push(k))});return out}
-const kidInfo=t=>{const ks=kids(t.id);return ks.length?`<small title="子任務完成數">子任務 ${ks.filter(k=>k.done).length}/${ks.length}</small>`:''};
-const tRow=(t,showProj,nested)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}${t.parent&&nested?' kid':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}${showProj?`<span class="tb"><span class="ttl">${h(t.title)}</span>${t.parent&&!nested?`<span class="ptag" title="母任務">↳ ${h((parT(t)||{}).title||'母任務')}</span>`:''}${tsrc(t)}</span>`:`<span class="tb"><span class="ttl">${h(t.title)}</span>${t.parent&&!nested?`<span class="ptag" title="母任務">↳ ${h((parT(t)||{}).title||'母任務')}</span>`:''}</span>`}${kidInfo(t)}${n?`<small>回報 ${n}</small>`:''}${fcount(t.id)?`<small>附件 ${fcount(t.id)}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}</div><div class="tstc">${stChip(t)}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
+/* 目前焦點：年度計畫的任務很多，只有「快開始、快到期、已經在動、逾期」的才算目前要處理的。
+   子任務沒填日期時，沿用母任務的開始日／截止日。 */
+const effS=t=>t.start||((parT(t)||{}).start)||'',effD=t=>t.due||((parT(t)||{}).due)||'';
+const NOW_START=7,NOW_DUE=14;
+function isNow(t,ref){ref=ref||today();if(t.done)return false;const st=tstat(t),s0=effS(t),d0=effD(t);
+ if(d0&&d0<ref)return true;if(st==='doing'||st==='review'||tprog(t)>0)return true;
+ if(d0&&d0<=addD(NOW_DUE,ref))return true;if(s0&&s0<=addD(NOW_START,ref))return true;
+ return !s0&&!d0}
+const EXPK=new Set(),topN=l=>l.filter(t=>!(t.parent&&l.some(x=>x.id===t.parent))).length;
+/* 清單：子任務接在母任務下，預設收合；點「子任務 n/m」展開 */
+function listRows(l,showProj){const ids=new Set(l.map(t=>t.id));return nestT(l).map(t=>{const inL=!!t.parent&&ids.has(t.parent);if(inL&&!EXPK.has(t.parent))return '';return tRow(t,showProj,inL,ids)}).join('')}
+const kidInfo=(t,ids)=>{const ks=kids(t.id);if(!ks.length)return '';const lbl=`子任務 ${ks.filter(k=>k.done).length}/${ks.length}`;
+ return ids&&ks.some(k=>ids.has(k.id))?`<button type="button" class="ktog" data-act="kidTog" data-id="${h(t.id)}" aria-expanded="${EXPK.has(t.id)}">${EXPK.has(t.id)?'▾':'▸'} ${lbl}</button>`:`<small title="子任務完成數">${lbl}</small>`};
+const tRow=(t,showProj,nested,ids)=>{const n=ccount(t.id),o=uname(t.assignee);return `<div class="tr${t.done?' done':''}${t.parent&&nested?' kid':''}" data-act="openTask" data-id="${h(t.id)}"><div class="tn">${ckBtn(t)}${showProj?`<span class="tb"><span class="ttl">${h(t.title)}</span>${t.parent&&!nested?`<span class="ptag" title="母任務">↳ ${h((parT(t)||{}).title||'母任務')}</span>`:''}${tsrc(t)}</span>`:`<span class="tb"><span class="ttl">${h(t.title)}</span>${t.parent&&!nested?`<span class="ptag" title="母任務">↳ ${h((parT(t)||{}).title||'母任務')}</span>`:''}</span>`}${kidInfo(t,ids)}${n?`<small>回報 ${n}</small>`:''}${fcount(t.id)?`<small>附件 ${fcount(t.id)}</small>`:''}${mcount(t)?`<span class="chip" style="--c:var(--bad)" title="在會議中重複提出">再提 ${mcount(t)}</span>`:''}${t.needsAssign&&!t.done?'<span class="chip" style="--c:var(--warn)">待分配</span>':''}</div><div class="tstc">${stChip(t)}</div><div class="as">${av(o)}${h(o||'未指派')}</div><div class="due ${dueCls(t)}">${h(fmtD(t.due))}</div><div class="pgc">${pbar(tprog(t))}</div><div class="pr">${t.priority?`<span class="chip" style="--c:${PRI[t.priority]}">${h(t.priority)}</span>`:''}</div></div>`};
 const lhead=()=>`<div class="lh"><span>任務名稱</span><span>狀態</span><span>負責人</span><span>截止日</span><span>進度</span><span>優先</span></div>`;
 
 /* ---------- 首頁 ---------- */
@@ -771,7 +783,7 @@ function vHome(){
  const hr=new Date().getHours(),d=new Date();
  const mine=vis('tasks').filter(isMine),wk=vis('tasks').filter(t=>t.done&&t.doneAt>=addD(-7)).length;
  const people=new Set(vis('tasks').map(t=>t.assignee).filter(Boolean)).size;
- const lists={soon:sortT(mine.filter(t=>!t.done&&!late(t))),late:sortT(mine.filter(late)),done:mine.filter(t=>t.done).sort((a,b)=>a.doneAt<b.doneAt?1:-1)};
+ const lists={soon:sortT(mine.filter(t=>!t.done&&!late(t)&&isNow(t))),late:sortT(mine.filter(late)),done:mine.filter(t=>t.done).sort((a,b)=>a.doneAt<b.doneAt?1:-1)};
  const L=lists[hTab].slice(0,8),ps=vis('projects').filter(p=>p.status!=='已結案');
  return `${banner()}${(()=>{const dr=vis('meetings').filter(m=>m.status==='draft'&&can('confirm_meetings',m.dept)).length,na=vis('tasks').filter(t=>t.needsAssign&&!t.done&&can('edit_tasks',t.dept)).length;return dr||na?`<div class="note"><span>${dr?`有 ${dr} 場會議草稿等你確認。`:''}${na?`有 ${na} 項會議任務待分配負責人。`:''}</span><span class="acts">${dr?'<a class="btn" href="#meetings/drafts">確認會議</a>':''}${na?'<a class="btn" href="#meetings/issues/na">分配任務</a>':''}</span></div>`:''})()}<div class="greet"><p class="mut">${d.getMonth()+1}月${d.getDate()}日 星期${WK[d.getDay()]}</p><h1>${hr<11?'早安':hr<18?'午安':'晚安'}，${h(me.name)}</h1><div class="sum"><span>本週已完成 <b>${wk}</b> 項</span><span>逾期 <b>${vis('tasks').filter(late).length}</b> 項</span><span>協作者 <b>${people}</b> 位</span></div></div>
  ${(()=>{const rv=waitReview();return rv.length?`<section class="card" style="margin-bottom:16px"><div class="acts" style="justify-content:space-between"><h2>等我審核 <span class="mut small">${rv.length}</span></h2></div>${rv.slice(0,6).map(t=>`<div class="tr" data-act="openTask" data-id="${h(t.id)}" style="grid-template-columns:minmax(0,1fr) auto"><div class="tn"><span class="tb"><span class="ttl">${h(t.title)}</span>${tsrc(t)}</span></div><div class="mut small">${h(uname(t.assignee)||'')} 送審</div></div>`).join('')}</section>`:''})()}
@@ -784,12 +796,15 @@ function vHome(){
 }
 function vMy(){
  const mine=vis('tasks').filter(isMine),open=mine.filter(t=>!t.done);
- const G=[['逾期',open.filter(late)],['今天',open.filter(t=>t.due===today())],['接下來 7 天',open.filter(t=>t.due>today()&&t.due<=addD(7))],['稍後',open.filter(t=>t.due>addD(7))],['未設定截止日',open.filter(t=>!t.due)]];
+ const cur=open.filter(t=>isNow(t)),later=open.filter(t=>!isNow(t)).sort((a,b)=>(effS(a)||effD(a)||'9').localeCompare(effS(b)||effD(b)||'9'));
+ const G=[['逾期',cur.filter(t=>effD(t)&&effD(t)<today())],['今天',cur.filter(t=>effD(t)===today())],['接下來 7 天',cur.filter(t=>effD(t)>today()&&effD(t)<=addD(7))],['8–14 天內到期',cur.filter(t=>effD(t)>addD(7)&&effD(t)<=addD(14))],['14 天後到期（已開始或即將開始）',cur.filter(t=>effD(t)>addD(14))],['即將開始・未設定截止日',cur.filter(t=>!effD(t))]];
+ const lm={};later.forEach(t=>{const k=(effS(t)||effD(t)||'').slice(0,7)||'未排日期';(lm[k]=lm[k]||[]).push(t)});
  const dn_=mine.filter(t=>t.done);
  const vt=`<div class="seg sm" role="tablist">${[['list','清單'],['cal','行事曆']].map(([k,l])=>`<button class="${MYV===k?'on':''}" data-act="myv" data-id="${k}">${l}</button>`).join('')}</div>`;
  if(MYV==='cal')return `${banner()}<header class="hd"><div class="ptitle">${av(me.name)}<h1>我的任務</h1></div><div class="acts">${vt}<button class="pri" data-act="newTask">${I.plus}新增任務</button></div></header>${vCal(mine.filter(t=>!t.done||t.doneAt>=addD(-31)))}`;
  return `${banner()}<header class="hd"><div class="ptitle">${av(me.name)}<h1>我的任務</h1></div><div class="acts">${vt}<button data-act="emailLate">${I.mail}逾期提醒信</button><button class="pri" data-act="newTask">${I.plus}新增任務</button></div></header>
- <div class="lst">${lhead()}${G.filter(([n,l])=>l.length||n==='今天').map(([n,l])=>`<div class="sec"><div class="sech">${h(n)} <span class="mut small">${l.length}</span></div>${sortT(l).map(t=>tRow(t,true)).join('')}${n==='今天'?`<div class="addrow"><input data-add="mine" data-due="${today()}" placeholder="＋ 新增今天的任務，按 Enter"></div>`:''}</div>`).join('')}
+ <div class="lst">${lhead()}${G.filter(([n,l])=>l.length||n==='今天').map(([n,l])=>`<div class="sec"><div class="sech">${h(n)} <span class="mut small">${topN(l)}</span></div>${listRows(sortT(l),true)}${n==='今天'?`<div class="addrow"><input data-add="mine" data-due="${today()}" placeholder="＋ 新增今天的任務，按 Enter"></div>`:''}</div>`).join('')}
+ ${later.length?`<details class="sec later"><summary>排程中・之後才開始（${topN(later)}）<span class="mut small">　開始前 ${NOW_START} 天或到期前 ${NOW_DUE} 天會自動移到上面</span></summary>${Object.entries(lm).map(([k,l])=>`<div class="lmh">${k==='未排日期'?k:`${k.slice(0,4)} 年 ${+k.slice(5)} 月`} <span class="mut small">${l.length}</span></div>${listRows(l,true)}`).join('')}</details>`:''}
  ${dn_.length?`<details class="sec"><summary>已完成（${dn_.length}）</summary>${dn_.map(t=>tRow(t,true)).join('')}</details>`:''}</div>`;
 }
 
@@ -822,7 +837,7 @@ function pToolbar(p,ts){const mine=ts.filter(t=>t.assignee===me.id).length,nd=ts
 function vTasksFilter(ts){let r=ts;if(PFM)r=r.filter(t=>t.assignee===me.id);if(PG!=='status'&&PG!=='due'&&!showDone)r=r.filter(t=>!t.done);return r}
 function vList(p){
  const all=ptasks(p.id),ts=vTasksFilter(all),ed=can('edit_project',p.dept),at=can('add_task',p.dept),G=groupTasks(p,ts,PG);
- return `${pToolbar(p,all)}<div class="lst">${lhead()}${G.map(g=>{const l=sortT(g.tasks),col=PG==='status'&&g.key==='done'&&!showDone;return `<div class="sec${col?' collapsed':''}"><div class="sech">${g.color?`<span class="gdot" style="--c:${g.color}"></span>`:''}${PG==='section'&&ed?`<input data-secname="${h(g.key)}" value="${h(g.name)}" aria-label="區段名稱">`:`<b>${h(g.name)}</b>`}<span class="mut small">${l.length}</span>${PG==='section'&&ed&&!l.length&&p.sections.length>1?`<button class="ghost small" data-act="delSec" data-id="${h(g.key)}">刪除區段</button>`:''}${col&&l.length?`<button class="ghost small" data-act="showDone">展開</button>`:''}</div>${col?'':nestT(l).map(t=>tRow(t,false,!!t.parent&&l.some(x=>x.id===t.parent))).join('')}${at&&g.add&&!col&&(PG==='status'||PG==='section'||PG==='priority'||PG==='assignee')?`<div class="addrow"><input data-add="${h(JSON.stringify(g.add))}" placeholder="＋ 新增任務，按 Enter"></div>`:''}</div>`}).join('')}
+ return `${pToolbar(p,all)}<div class="lst">${lhead()}${G.map(g=>{const l=sortT(g.tasks),col=PG==='status'&&g.key==='done'&&!showDone;return `<div class="sec${col?' collapsed':''}"><div class="sech">${g.color?`<span class="gdot" style="--c:${g.color}"></span>`:''}${PG==='section'&&ed?`<input data-secname="${h(g.key)}" value="${h(g.name)}" aria-label="區段名稱">`:`<b>${h(g.name)}</b>`}<span class="mut small">${l.length}</span>${PG==='section'&&ed&&!l.length&&p.sections.length>1?`<button class="ghost small" data-act="delSec" data-id="${h(g.key)}">刪除區段</button>`:''}${col&&l.length?`<button class="ghost small" data-act="showDone">展開</button>`:''}</div>${col?'':listRows(l,false)+[''].join('')}${at&&g.add&&!col&&(PG==='status'||PG==='section'||PG==='priority'||PG==='assignee')?`<div class="addrow"><input data-add="${h(JSON.stringify(g.add))}" placeholder="＋ 新增任務，按 Enter"></div>`:''}</div>`}).join('')}
  ${PG==='section'&&ed?`<div class="addrow" style="padding-left:8px;border:0"><input data-addsec="1" placeholder="＋ 新增區段（階段或分類，例如：規劃、執行、收尾），按 Enter"></div>`:''}</div>`;
 }
 function vBoard(p){
@@ -1034,23 +1049,26 @@ function wkPerson(u,off){const [a,b]=wkRange(off),[na,nb]=wkRange(off+1),inR=d=>
   hs.forEach(x=>{const at=Date.parse(x.at);if(!inR(isoD(new Date(at))))return;if(x.to===u&&x.from!==u)got.push({t,at,by:x.by||x.from});if(x.from===u&&x.to!==u)out.push({t,at,to:x.to})})});
  const days=dayList(a,b).map(d=>{const ev=[...done.filter(t=>t.doneAt===d).map(t=>({k:'done',t,at:0})),...reps.filter(c=>cday(c)===d).map(c=>({k:'rep',t:byId.get(c.task),at:c.at,c})),
   ...got.filter(x=>isoD(new Date(x.at))===d).map(x=>({k:'got',t:x.t,at:x.at,by:x.by})),...out.filter(x=>isoD(new Date(x.at))===d).map(x=>({k:'out',t:x.t,at:x.at,to:x.to}))].sort((x,y)=>(x.k==='done'?-1:0)-(y.k==='done'?-1:0)||x.at-y.at);return {d,ev}});
- const open=mine.filter(t=>!t.done).sort((x,y)=>(x.due||'9').localeCompare(y.due||'9'));
- const next=dayList(na,nb).map(d=>({d,ts:open.filter(t=>t.due===d&&!late(t))}));
+ const open=mine.filter(t=>!t.done).sort((x,y)=>(effD(x)||'9').localeCompare(effD(y)||'9')),cur0=open.filter(t=>{const st=tstat(t),s0=effS(t),d0=effD(t);return late(t)||st==='doing'||st==='review'||tprog(t)>0||reps.some(c=>c.task===t.id)||(s0&&s0<=b)||(d0&&d0<=nb)||(!s0&&!d0)});
+ /* 週報裡沒有自己日期、也沒有自己動靜的子任務，併入母任務那一行 */
+ const quietKid=(t,L)=>t.parent&&!t.start&&!t.due&&tstat(t)==='todo'&&!tprog(t)&&!reps.some(c=>c.task===t.id)&&L.some(x=>x.id===t.parent);
+ const cur=cur0.filter(t=>!quietKid(t,cur0)&&!(effS(t)>b&&tstat(t)==='todo'&&!tprog(t)));
+ const nx0=open.filter(t=>!late(t)&&((effD(t)>=na&&effD(t)<=nb)||(effS(t)>=na&&effS(t)<=nb))),next=dayList(na,nb).map(d=>({d,ts:nx0.filter(t=>!quietKid(t,nx0)&&(effD(t)===d||(effS(t)===d&&!(effD(t)>=na&&effD(t)<=nb))))}));
  /* 分析 */
- const ref=Math.min(Date.now(),Date.parse(addD(1,b)+'T00:00:00'));
+ const ref2=Math.min(Date.now(),Date.parse(addD(1,b)+'T00:00:00'));
  const withDue=done.filter(t=>t.due),ontime=withDue.filter(t=>t.doneAt<=t.due);
- const active=[...new Set([...open.filter(t=>!t.start||t.start<=b||reps.some(c=>c.task===t.id)),...done])],covered=active.filter(t=>reps.some(c=>c.task===t.id));
+ const active=[...new Set([...cur,...done])],covered=active.filter(t=>reps.some(c=>c.task===t.id));
  const resp=got.map(x=>{const c=S.comments.filter(c=>c.task===x.t.id&&c.by===u&&c.at>=x.at).sort((p,q)=>p.at-q.at)[0];const end=c?c.at:(x.t.done&&x.t.doneAt?Date.parse(x.t.doneAt+'T18:00:00'):null);return {...x,h:end?Math.max(0,(end-x.at)/36e5):null}});
  const rh=resp.filter(x=>x.h!=null).map(x=>x.h).sort((p,q)=>p-q),med=rh.length?rh[Math.floor((rh.length-1)/2)]:null,noResp=resp.filter(x=>x.h==null&&!x.t.done);
  const ments=S.comments.filter(c=>c.by!==u&&(c.mentions||[]).includes(u)&&byId.has(c.task)&&inR(cday(c))).map(c=>({c,t:byId.get(c.task),ok:S.comments.some(r=>r.task===c.task&&r.by===u&&r.at>c.at)}));
  const lastAct=t=>Math.max(t.upd||0,...S.comments.filter(c=>c.task===t.id).map(c=>c.at),0);
- const stale=open.filter(t=>lastAct(t)&&ref-lastAct(t)>7*864e5),lateT=open.filter(late),nodue=open.filter(t=>!t.due);
+ const stale=cur.filter(t=>(tstat(t)==='doing'||tprog(t)>0)&&lastAct(t)&&ref2-lastAct(t)>7*864e5),lateT=open.filter(late),nodue=cur.filter(t=>!effD(t)&&!(effS(t)&&effS(t)>nb));
  const toReview=ts.filter(t=>t.reviewer===u&&tstat(t)==='review');
  const remind=[...lateT.map(t=>({lv:'bad',t,m:`逾期 ${md(t.due)}，還沒完成`})),...ments.filter(x=>!x.ok).map(x=>({lv:'bad',t:x.t,m:`${uname(x.c.by)} 在 ${md(cday(x.c))} 提到你，還沒回覆`})),
   ...noResp.map(x=>({lv:'warn',t:x.t,m:`${md(isoD(new Date(x.at)))} 接手後還沒有回報`})),...toReview.map(t=>({lv:'warn',t,m:'等你審核'})),
-  ...stale.filter(t=>!late(t)).map(t=>({lv:'warn',t,m:`超過 ${Math.floor((ref-lastAct(t))/864e5)} 天沒有更新`})),...nodue.map(t=>({lv:'info',t,m:'還沒有預計完成日'}))];
+  ...stale.filter(t=>!late(t)).map(t=>({lv:'warn',t,m:`超過 ${Math.floor((ref2-lastAct(t))/864e5)} 天沒有更新`})),...nodue.map(t=>({lv:'info',t,m:'還沒有預計完成日'}))];
  const seen=new Set();const rem=remind.filter(x=>{const k=x.t.id+x.lv;if(seen.has(k))return false;seen.add(k);return true});
- return {u,a,b,na,nb,done,reps,got,out,days,open,next,later:open.filter(t=>t.due&&t.due>nb),lateT,nodue,stale,ments,resp,med,noResp,withDue,ontime,active,covered,rem,toReview}}
+ return {u,a,b,na,nb,done,reps,got,out,days,open:cur,all:open,next,later:open.filter(t=>!cur0.includes(t)&&!nx0.includes(t)),lateT,nodue,stale,ments,resp,med,noResp,withDue,ontime,active,covered,rem,toReview}}
 function wkObs(P){const o=[],pct=(x,y)=>y?Math.round(x/y*100):null;
  if(!P.done.length&&!P.reps.length)o.push(['bad','這週沒有完成項目也沒有進度回報，主管看不到進展。建議至少為進行中的任務各寫一則回報。']);
  const cv=pct(P.covered.length,P.active.length);if(cv!=null&&P.active.length>=2)o.push(cv>=80?['ok',`${cv}% 的任務這週有回報，進度透明。`]:['warn',`只有 ${cv}% 的任務這週有回報（${P.covered.length}/${P.active.length}），其餘任務主管看不到進展。`]);
@@ -1064,8 +1082,8 @@ function wkObs(P){const o=[],pct=(x,y)=>y?Math.round(x/y*100):null;
 function wkPText(P){const L=[`【週報】${uname(P.u)}｜${P.a.replace(/-/g,'/')}～${md(P.b)}`,`完成 ${P.done.length} 項・進度回報 ${P.reps.length} 則・進行中 ${P.open.length} 項${P.lateT.length?`・逾期 ${P.lateT.length} 項`:''}`,'','一、本週工作紀錄'];
  P.days.forEach(D=>{if(!D.ev.length)return;L.push(`　${dlab(D.d)}`);D.ev.forEach(e=>L.push('　　・'+(e.k==='done'?`完成「${e.t.title}」${e.t.due&&e.t.doneAt>e.t.due?'（逾期完成）':''}`:e.k==='rep'?`回報「${e.t.title}」：${e.c.text.replace(/\s+/g,' ').slice(0,120)}`:e.k==='got'?`接手「${e.t.title}」（${uname(e.by)||'—'} 指派）`:`轉給 ${uname(e.to)||'—'}「${e.t.title}」`)))});
  if(!P.days.some(D=>D.ev.length))L.push('　（沒有紀錄）');
- L.push('','二、進行中事項');P.open.forEach(t=>L.push(`　・${t.title}｜${ST[tstat(t)][0]} ${tprog(t)}%｜${t.due?(late(t)?`逾期（原訂 ${md(t.due)}）`:`預計 ${md(t.due)} 完成`):'未定完成日'}`));if(!P.open.length)L.push('　（無）');
- L.push('',`三、下週計畫（${md(P.na)}～${md(P.nb)}）`);let n=0;P.next.forEach(D=>D.ts.forEach(t=>{n++;L.push(`　・${dlab(D.d)} ${t.title}（目前 ${tprog(t)}%）`)}));P.lateT.forEach(t=>{n++;L.push(`　・優先處理逾期：${t.title}`)});if(!n)L.push('　（下週沒有到期項目）');
+ L.push('','二、進行中事項');P.open.forEach(t=>L.push(`　・${t.title}｜${ST[tstat(t)][0]} ${tprog(t)}%｜${effD(t)?(late(t)?`逾期（原訂 ${md(effD(t))}）`:`預計 ${md(effD(t))} 完成`):'未定完成日'}`));if(!P.open.length)L.push('　（無）');
+ L.push('',`三、下週計畫（${md(P.na)}～${md(P.nb)}）`);let n=0;P.next.forEach(D=>D.ts.forEach(t=>{n++;L.push(`　・${dlab(D.d)} ${effS(t)===D.d&&effD(t)!==D.d?'開始':'到期'}：${t.title}（目前 ${tprog(t)}%）`)}));P.lateT.forEach(t=>{n++;L.push(`　・優先處理逾期：${t.title}`)});if(!n)L.push('　（下週沒有到期項目）');
  const need=P.rem.filter(x=>x.lv!=='info');if(need.length){L.push('','四、需要注意');need.forEach(x=>L.push(`　・${x.t.title}：${x.m}`))}
  return L.join('\n')}
 const SYS_WEEKLY=`你是週報助理。請依提供的紀錄，以「我」的第一人稱、繁體中文（台灣用語）寫一份給主管看的個人週報。
@@ -1081,7 +1099,7 @@ const wkEv=e=>{const T=x=>`<button type="button" class="lnk" data-act="openTask"
  :e.k==='rep'?`<li class="ev rep"><span class="evk">回報</span><span>${T(e.t)} <span class="mut small">${hm(e.at)}</span><span class="evt">${h(e.c.text.replace(/\s+/g,' ').slice(0,160))}</span></span></li>`
  :e.k==='got'?`<li class="ev got"><span class="evk">新接</span><span>${T(e.t)} <span class="mut small">${h(uname(e.by)||'')} 指派 · ${hm(e.at)}</span></span></li>`
  :`<li class="ev out"><span class="evk">轉出</span><span>${T(e.t)} <span class="mut small">→ ${h(uname(e.to)||'未指派')}</span></span></li>`};
-const wkTask=t=>`<div class="wkt${late(t)?' late':''}" data-act="openTask" data-id="${h(t.id)}"><span class="wkn">${h(t.title)}</span><span class="wkp"><span class="wkbar"><i style="width:${tprog(t)}%"></i></span>${tprog(t)}%</span><span class="wkd${late(t)?' bad':''}">${t.due?(late(t)?'逾期 ':'預計 ')+md(t.due):'未定完成日'}</span></div>`;
+const wkTask=(t,d)=>`<div class="wkt${late(t)?' late':''}" data-act="openTask" data-id="${h(t.id)}"><span class="wkn">${h(t.title)}${t.parent?`<span class="ptag">↳ ${h((parT(t)||{}).title||'')}</span>`:''}${kids(t.id).length?` <span class="mut small">（子任務 ${kids(t.id).filter(k=>k.done).length}/${kids(t.id).length}）</span>`:''}${d&&effS(t)===d&&effD(t)!==d?' <span class="evb ok">開始</span>':''}</span><span class="wkp"><span class="wkbar"><i style="width:${tprog(t)}%"></i></span>${tprog(t)}%</span><span class="wkd${late(t)?' bad':''}">${effD(t)?(late(t)?'逾期 ':'預計 ')+md(effD(t)):'未定完成日'}</span></div>`;
 function wkMeter(l,x,y,good,sub){const v=y?Math.round(x/y*100):null;return `<div class="mtr"><div class="mtrh"><span>${l}</span><b>${v==null?'—':`${x}/${y}`}</b></div><div class="mtrb"><i class="${v==null?'':v>=good?'ok':v>=good-30?'warn':'bad'}" style="width:${v||0}%"></i></div><span class="mut small">${sub}</span></div>`}
 function vWkPerson(){const ppl=wkPeople();if(!ppl.includes(WKS.who))WKS.who=me.id;const P=wkPerson(WKS.who,WKS.off),key='p|'+P.u+'|'+P.a,ai=WKS.ai[key],obs=wkObs(P);
  const dd=udepts(P.u).map(x=>dn(x.dept)).filter(Boolean).join('、');
@@ -1091,9 +1109,9 @@ function vWkPerson(){const ppl=wkPeople();if(!ppl.includes(WKS.who))WKS.who=me.i
   ${P.days.map(D=>`<div class="wd${D.ev.length?'':' empty'}${D.d===today()?' now':''}"><div class="wdh"><b>${dlab(D.d)}</b>${D.ev.length?`<span class="mut small">${[['done','完成'],['rep','回報'],['got','新接']].map(([k,l])=>{const n=D.ev.filter(e=>e.k===k).length;return n?`${l} ${n}`:''}).filter(Boolean).join('・')}</span>`:'<span class="mut small">沒有紀錄</span>'}</div>${D.ev.length?`<ul>${D.ev.map(wkEv).join('')}</ul>`:''}</div>`).join('')}</section>
  <div class="wkside"><section class="card"><h2>下週計畫 <span class="mut small">${md(P.na)}～${md(P.nb)}</span></h2>
   ${P.lateT.length?`<h4 class="bad">先處理逾期</h4>${P.lateT.map(wkTask).join('')}`:''}
-  ${P.next.filter(D=>D.ts.length).map(D=>`<h4>${dlab(D.d)}</h4>${D.ts.map(wkTask).join('')}`).join('')||(P.lateT.length?'':'<p class="mut small">下週沒有到期的任務。</p>')}
-  ${P.nodue.length?`<h4>進行中、未定完成日</h4>${P.nodue.map(wkTask).join('')}<p class="mut small" style="margin:4px 0 0">建議補上預計完成日，主管比較好排程。</p>`:''}
-  ${P.later.length?`<p class="mut small" style="margin:8px 0 0">之後還有 ${P.later.length} 項（最近 ${md(P.later[0].due)}）。</p>`:''}</section>
+  ${P.next.filter(D=>D.ts.length).map(D=>`<h4>${dlab(D.d)}</h4>${D.ts.map(t=>wkTask(t,D.d)).join('')}`).join('')||(P.lateT.length?'':'<p class="mut small">下週沒有到期的任務。</p>')}
+  ${P.nodue.length?`<h4>目前進行、未定完成日</h4>${P.nodue.map(wkTask).join('')}<p class="mut small" style="margin:4px 0 0">建議補上預計完成日，主管比較好排程。</p>`:''}
+  ${P.later.length?`<p class="mut small" style="margin:8px 0 0">排程中、之後才開始的還有 ${P.later.length} 項（最近 ${md([...P.later].map(t=>effS(t)||effD(t)).filter(Boolean).sort()[0]||'')}），不列入週報。</p>`:''}</section>
  <section class="card"><h2>提醒 ${P.rem.length?`<span class="cnt">${P.rem.length}</span>`:''}</h2>${P.rem.length?`<ul class="rem">${P.rem.slice(0,12).map(x=>`<li class="${x.lv}"><button type="button" class="lnk" data-act="openTask" data-id="${h(x.t.id)}">${h(x.t.title)}</button><span>${h(x.m)}</span></li>`).join('')}</ul>${P.rem.length>12?`<p class="mut small">還有 ${P.rem.length-12} 項</p>`:''}`:'<p class="mut small">沒有需要注意的事項 👍</p>'}</section>
  <section class="card"><h2>處理與回覆分析</h2>
   ${wkMeter('準時完成',P.ontime.length,P.withDue.length,80,'本週完成、且有截止日的任務')}
@@ -1908,7 +1926,7 @@ document.addEventListener('click',e=>{
  myv:()=>{MYV=id;try{localStorage.setItem('mtg-myv',id)}catch(e){}force=true;render()},wlUser:()=>wlModal(id),healthAI:()=>healthAI(id),healthCopy:()=>copy(healthText(id,healthOf(id))),
  fillDetail:()=>fillDetail(id),
  openTask:()=>{if($('#modal').innerHTML)closeM();if(OT===id)return;const go=()=>{CPEND=[];OT=id;force=true;render()};if(OT)dLeave(go);else go()},closeTask:()=>dLeave(()=>{OT=null;force=true;render()}),
- dSave:()=>dSave(),moveTask:()=>moveForm(id),
+ dSave:()=>dSave(),kidTog:()=>{EXPK.has(id)?EXPK.delete(id):EXPK.add(id);force=true;render()},moveTask:()=>moveForm(id),
  wkPrev:()=>{WKS.off--;force=true;render()},wkNext:()=>{if(WKS.off<0)WKS.off++;force=true;render()},wkLast:()=>{WKS.off=-1;force=true;render()},wkThis:()=>{WKS.off=0;force=true;render()},
  wkTab:()=>{WKS.tab=id;force=true;render()},wkWho:()=>{WKS.who=id;WKS.tab='me';force=true;render();scrollTo(0,0)},
  wkCopy:()=>copy(wkPText(wkPerson(WKS.who||me.id,WKS.off))),wkAICopy:()=>{const [a]=wkRange(WKS.off),x=WKS.ai['p|'+(WKS.who||me.id)+'|'+a];if(x)copy(x.text)},
