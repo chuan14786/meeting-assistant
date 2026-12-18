@@ -110,5 +110,23 @@ Deno.serve(async (req) => {
     return json({ id, email: u0.user.email, password });
   }
 
+  // 4. 刪除成員：連同登入帳號一起刪除（成員資料、部門關係隨之刪除；負責的任務變成未指派；進度回報保留）
+  if (action === "delete") {
+    const id = String(body.id ?? "");
+    if (!/^[0-9a-f-]{36}$/i.test(id)) return json({ error: "參數錯誤" }, 400);
+    if (id === user.id) return json({ error: "不能刪除自己的帳號" }, 400);
+    const { data: tp } = await admin.from("profiles").select("role").eq("id", id).maybeSingle();
+    if (tp?.role === "superadmin") return json({ error: "系統管理員帳號不能刪除" }, 403);
+    if (tp?.role === "admin") {
+      const { data: sup } = await sb.rpc("is_super");
+      if (sup !== true) return json({ error: "只有系統管理員可以刪除管理者" }, 403);
+    }
+    const { error } = await admin.auth.admin.deleteUser(id);
+    if (error && !/not.?found/i.test(error.message || "")) return json({ error: "刪除失敗：" + error.message }, 400);
+    // 登入帳號已不存在時，仍清掉殘留的成員資料
+    await admin.from("profiles").delete().eq("id", id);
+    return json({ id, deleted: true });
+  }
+
   return json({ error: "未知的操作" }, 400);
 });
