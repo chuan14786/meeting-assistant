@@ -26,6 +26,7 @@ csp = "; ".join([
     f"img-src 'self' data: blob: {host}",
     "media-src 'self' blob:",
     "object-src 'none'",
+    "frame-src blob:",  # PDF 預覽（附件下載後以 blob 顯示）
     "base-uri 'none'",
     "form-action 'self'",
     "upgrade-insecure-requests",
